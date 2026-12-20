@@ -61,24 +61,36 @@
   scene.held(b,h.x,h.y);
 
   const link=a.link,age=a.t-link.flash,rev=a.t-link.rescue;
+  // Linolschnitt: geschnittene Sterne und Platten statt Leuchtlinien
+  const zack=(x,y,R,n,j,s)=>{c.beginPath();for(let k=0;k<n;k++){const w=k/n*Math.PI*2,q=R*(k%2&&j>.3?.58:1)*(1+(((k*7919+s*31)%13)/13-.5)*j*.5),px=x+Math.cos(w)*q,py=y+Math.sin(w)*q;k?c.lineTo(px,py):c.moveTo(px,py)}c.closePath()};
+  const plakette=(txt,x,y,f,size)=>{c.font='400 '+size+'px GLTitel, Impact, sans-serif';c.textAlign='center';c.textBaseline='middle';const w=c.measureText(txt).width+22,h=size+12;c.fillStyle='#04141a';c.beginPath();c.moveTo(x-w/2-3,y-h/2+1);c.lineTo(x+w/2+3,y-h/2-2);c.lineTo(x+w/2+5,y+h/2+3);c.lineTo(x-w/2-1,y+h/2+4);c.closePath();c.fill();c.fillStyle=f;c.beginPath();c.moveTo(x-w/2,y-h/2+3);c.lineTo(x+w/2,y-h/2+1);c.lineTo(x+w/2+1,y+h/2);c.lineTo(x-w/2+2,y+h/2+1);c.closePath();c.fill();c.fillStyle='#04141a';c.fillText(txt,x,y+1)};
   if(age<.75||rev<1.6){
-   c.save();c.globalCompositeOperation='lighter';
+   c.save();c.globalCompositeOperation='source-over';
    if(age<.75){
-    const t=age/.75;
-    c.globalAlpha=1-t;
+    const t=age/.75,e=1-Math.pow(1-t,3);
+    c.globalAlpha=t<.7?1:1-(t-.7)/.3;
+    // Zwei Bänder aus Tinte treffen sich im Ziel
     for(const [i,v] of a.team.entries()){
-     c.strokeStyle=i?'#61e4cf':'#ffb737';c.lineWidth=3;
-     c.beginPath();c.moveTo(v.hero.x,v.hero.y);
-     c.quadraticCurveTo((v.hero.x+link.x)/2,(v.hero.y+link.y)/2+(i?-1:1)*45*(1-t),link.x,link.y);c.stroke();
+     const mx=(v.hero.x+link.x)/2,my=(v.hero.y+link.y)/2+(i?-1:1)*45*(1-e);
+     c.lineCap='round';c.beginPath();c.moveTo(v.hero.x,v.hero.y);c.quadraticCurveTo(mx,my,link.x,link.y);
+     c.strokeStyle='#04141a';c.lineWidth=9;c.stroke();
+     c.strokeStyle=i?'#65ead4':'#ffc23d';c.lineWidth=4;c.setLineDash([14,7]);c.lineDashOffset=-t*60;c.stroke();c.setLineDash([]);
     }
-    c.beginPath();c.arc(link.x,link.y,10+65*t,0,Math.PI*2);c.stroke();
-    c.fillStyle='#ffdb76';c.font='bold 15px GLText, sans-serif';c.textAlign='center';c.fillText('Resonanz ×'+link.count,link.x,link.y-25-t*35);
+    // Druckstern in versetzten Farben
+    const R=14+58*e,s=link.count;
+    zack(link.x+3,link.y+4,R,18,.55,s);c.fillStyle='#04141a';c.fill();
+    zack(link.x,link.y,R*.92,18,.55,s);c.fillStyle='#ffc23d';c.fill();
+    zack(link.x-2,link.y-1,R*.5,12,.6,s+5);c.fillStyle='#65ead4';c.fill();
+    zack(link.x,link.y,R*.2,8,.2,s+9);c.fillStyle='#dfead2';c.fill();
+    plakette('Resonanz ×'+link.count,link.x,link.y-R-16-e*8,'#ffc23d',17);
    }
    if(rev<1.6){
-    const h=a.team[link.saved].hero;
-    c.globalAlpha=1-rev/1.6;c.strokeStyle='#6bffce';c.lineWidth=5;
-    c.beginPath();c.arc(h.x,h.y,28+rev*38,0,Math.PI*2);c.stroke();
-    c.fillStyle='#b9ffdf';c.font='bold 19px GLText, sans-serif';c.textAlign='center';c.fillText('Gerettet!',h.x,h.y-60-rev*30);
+    const h=a.team[link.saved].hero,t=rev/1.6,R=30+t*44;
+    c.globalAlpha=t<.75?1:1-(t-.75)/.25;
+    zack(h.x,h.y,R,18,.18,3);c.lineWidth=9;c.strokeStyle='#04141a';c.stroke();c.lineWidth=4;c.strokeStyle='#65ead4';c.stroke();
+    // Lichtsplitter steigen auf
+    for(let k=0;k<6;k++){const w=k/6*Math.PI*2+t*1.5,d=R+6,y0=h.y-t*24;c.fillStyle=k%2?'#65ead4':'#dfead2';c.beginPath();c.moveTo(h.x+Math.cos(w)*d,y0+Math.sin(w)*d);c.lineTo(h.x+Math.cos(w+.12)*(d+13),y0+Math.sin(w+.12)*(d+13));c.lineTo(h.x+Math.cos(w-.1)*(d+9),y0+Math.sin(w-.1)*(d+9));c.closePath();c.fill()}
+    plakette('Gerettet',h.x,h.y-R-22,'#65ead4',21);
    }
    c.restore()
   }
@@ -87,7 +99,7 @@
   c.restore();
   for(let i=0;i<2;i++){
    const h=a.team[i].hero;
-   c.save();c.globalAlpha=1;c.globalCompositeOperation='source-over';c.textAlign='center';c.font='bold 13px GLText, sans-serif';
+   c.save();c.globalAlpha=1;c.globalCompositeOperation='source-over';c.textAlign='center';c.font='400 16px GLTitel, Impact, sans-serif';
    c.strokeStyle='#04141a';c.lineWidth=4;c.fillStyle=i?'#77f8de':'#ffce61';
    const label=i===me?'DU':'P'+(i+1);
    c.strokeText(label,h.x,h.y+48);c.fillText(label,h.x,h.y+48);c.restore();

@@ -325,7 +325,52 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px
 .synk{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid rgba(141,187,173,.18)}.synk strong{display:block;font-size:15px}.synk small{display:block;color:#8dbbad;font-size:12.5px;margin:1px 0 3px}.synk .txt{margin:0;font-size:13px}
 .synk.fremd{opacity:.55}.synb{display:flex;flex:none;min-width:44px;gap:2px;align-items:center}.synb .ding{width:30px;height:30px}.synb b{font:700 13px GLTitel,serif;color:#8dbbad}
 .synb.gest{width:30px;height:30px;min-width:30px;background:var(--f,#33565b);border:3px solid #04141a;border-radius:46% 54% 50% 50%/55% 45% 55% 45%}
-#rand.syn b{color:#ffc23d}#rand small{display:block;font-size:12px;opacity:.85;max-width:260px}
+#rand.syn b{color:#ffc23d}
+/* Synergien: Entdecken als Druck, Karten mit Zutaten (Claude, 20.12.2026) */
+#rand.gross{left:50%;right:auto;top:calc(58px + env(safe-area-inset-top));width:min(430px,92vw);max-width:none;flex-direction:column;gap:0;padding:12px 18px 16px;color:var(--schaum);background:var(--nacht);text-align:center;opacity:0;transform:translate(-50%,-26px) scale(.94);transition:transform .3s cubic-bezier(.2,1.5,.4,1),opacity .22s;clip-path:polygon(0 4%,18% 0,52% 3%,82% 0,100% 5%,99% 58%,100% 97%,64% 100%,30% 96%,2% 100%,0 55%)}
+#rand.gross.da{opacity:1;transform:translate(-50%,0) rotate(-.8deg)}
+#rand.gross.unten{top:auto;bottom:calc(100px + env(safe-area-inset-bottom))}
+#rand.gross:before{content:"";position:absolute;inset:0;background:var(--spaene);pointer-events:none}
+#rand.gross>*{position:relative}
+#rand.gross .sd-buehne{display:block;width:100%;height:94px;margin-bottom:2px}
+#rand.gross .sd-stern{position:absolute;left:50%;top:50%;width:124px;height:124px;margin:-62px 0 0 -62px;background:var(--ink);clip-path:polygon(50% -1%,61% 24%,87% 13%,77% 39%,102% 50%,77% 61%,83% 83%,60% 75%,50% 104%,39% 76%,12% 88%,27% 60%,0% 50%,26% 40%,14% 14%,40% 25%);transform:scale(0) rotate(-24deg);animation:sdStern .5s .3s cubic-bezier(.2,1.6,.4,1) forwards}
+#rand.gross .sd-stern:after{content:"";position:absolute;inset:6px 10px 12px 4px;background:var(--f,var(--gelb));clip-path:polygon(50% -1%,61% 24%,87% 13%,77% 39%,102% 50%,77% 61%,83% 83%,60% 75%,50% 104%,39% 76%,12% 88%,27% 60%,0% 50%,26% 40%,14% 14%,40% 25%)}
+#rand.gross .sd-teil{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px 0 0 -31px;padding:4px;background:var(--meer);box-shadow:4px 4px 0 var(--ink);clip-path:polygon(4% 0,100% 6%,95% 100%,0 94%);transform:translate(var(--x),0) rotate(calc(var(--s) * -4deg));animation:sdRein .55s cubic-bezier(.3,.7,.3,1) both}
+#rand.gross .sd-teil .ding{width:54px;height:54px}
+#rand.gross .ding>img,.synteile .ding>img{width:112%;height:112%;margin:-6%;max-width:none}
+#rand.gross .sd-zahl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:400 44px/1 var(--titel);color:var(--ink);animation:sdName .4s .5s cubic-bezier(.2,1.6,.4,1) both}
+#rand.gross .sd-text{display:block;font-weight:400}
+#rand.gross .sd-text b{display:block;font:700 13px/1.2 var(--text);color:var(--see)}
+#rand.gross .sd-text strong{display:block;font:400 clamp(30px,8.4vw,38px)/1 var(--titel);color:var(--f,var(--gelb));text-shadow:3px 3px 0 var(--ink);margin:3px 0 5px;animation:sdName .42s .42s cubic-bezier(.2,1.6,.4,1) both}
+#rand.gross .sd-text small{display:block;max-width:none;font-size:14px;line-height:1.3;opacity:1;color:var(--schaum)}
+#rand.gross .sd-tags{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:6px 0 4px}
+#rand.gross .sd-tags i{font:400 17px/1 var(--titel);font-style:normal;color:var(--ink);background:var(--f,var(--gelb));padding:4px 9px 5px;box-shadow:3px 3px 0 var(--ink);animation:sdName .35s calc(.45s + var(--i) * .08s) cubic-bezier(.2,1.6,.4,1) both}
+@keyframes sdRein{0%{opacity:0;transform:translate(calc(var(--x) * 3 + var(--s) * 70px),-16px) rotate(calc(var(--s) * 26deg))}55%{opacity:1;transform:translate(calc(var(--x) * .5),0) rotate(0)}70%{transform:translate(calc(var(--x) * 1.08),-6px) rotate(calc(var(--s) * -9deg))}100%{opacity:1;transform:translate(var(--x),0) rotate(calc(var(--s) * -4deg))}}
+@keyframes sdStern{to{transform:scale(1) rotate(8deg)}}
+@keyframes sdName{0%{opacity:0;transform:scale(1.7) rotate(-6deg)}100%{opacity:1;transform:none}}
+#rand.gross.still *{animation:none!important}#rand.gross.still .sd-stern{transform:scale(1) rotate(8deg)}
+.synliste{margin:4px 0 8px}
+.synkarte{display:flex;gap:12px;align-items:center;margin:7px 0;padding:10px 12px 11px 16px;background:var(--tief);position:relative;clip-path:polygon(0 3px,35% 0,70% 4px,100% 1px,100% calc(100% - 3px),62% 100%,28% calc(100% - 4px),0 100%)}
+.synkarte:before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--f,var(--gelb))}
+.synteile{display:flex;align-items:center;flex:none}
+.synteile .ding{width:40px;height:40px;padding:3px;background:var(--meer);box-shadow:3px 3px 0 var(--ink);clip-path:polygon(4% 0,100% 5%,96% 100%,0 95%)}
+.synteile .ding:nth-child(3){transform:rotate(3deg)}.synteile .ding:nth-child(1){transform:rotate(-3deg)}
+.synteile .plus{font:400 24px/1 var(--titel);font-style:normal;color:var(--f,var(--gelb));margin:0 2px;text-shadow:2px 2px 0 var(--ink)}
+.synteile .ding b{display:grid;place-items:center;height:100%;font:400 15px/1 var(--titel);color:var(--meer)}
+.synkarte strong{display:block;font:400 21px/1.05 var(--titel);color:var(--f,var(--gelb))}
+.synkarte small{display:block;color:var(--see);font-size:13px;margin:2px 0 3px}
+.synkarte .txt{margin:0;font-size:14px;line-height:1.32}
+.synkarte.fremd{background:var(--nacht)}.synkarte.fremd:before{background:var(--meer)}.synkarte.fremd strong{color:var(--see)}
+.synkarte.fremd .synteile .ding{background:var(--tief);box-shadow:none;outline:2px dashed var(--meer);outline-offset:-4px}
+.synkarte .synb.gest{width:40px;height:40px;min-width:40px}
+.schussvor{margin:6px 0 12px}
+.schussvor canvas{display:block;width:100%;max-width:600px;height:auto;aspect-ratio:600/210;clip-path:polygon(0 3px,40% 0,100% 4px,100% calc(100% - 3px),55% 100%,0 calc(100% - 4px))}
+.merkliste{list-style:none;padding:0;margin:9px 0 4px;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--see)}
+.merkliste li{display:flex;align-items:center;gap:6px}.merkliste b{color:var(--schaum);font-weight:700}
+.merkliste li:before{content:"";width:13px;height:13px;flex:none;background:var(--f);box-shadow:2px 2px 0 var(--ink);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.merkliste li.zopf:before{background:linear-gradient(90deg,var(--f) 50%,var(--g) 50%)}
+@media(max-width:420px){.synteile .ding{width:34px;height:34px}.synkarte{gap:9px;padding-left:13px}.synkarte strong{font-size:19px}}
+#rand small{display:block;font-size:12px;opacity:.85;max-width:260px}
 .seitez{position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);font:700 9px/1 GLText,sans-serif;padding:1px 3px;background:#04141a;color:#ffc23d;border-radius:3px;pointer-events:none;white-space:nowrap}
 .seitez.r{color:#8adcff}.seitez.aus{color:#8dbbad;opacity:.8}
 .waffeblock h4{margin:10px 0 2px;font:700 14px GLText,sans-serif}.waffeblock h4 small{color:#ffc23d;margin-left:4px}.synz small{color:#8dbbad}.gestz b{font-weight:700}
@@ -3091,7 +3136,7 @@ const FLUGFORM = { ziel:'spitz', durch:'nadel', prall:'kantig', rueckkehr:'siche
 GL.augLook = function(run, id, n, F){ const a = A(), B = GL.BASIS[id], st = art => Object.keys(n).filter(x => a[x].art === art).sort((x, y) => n[y] - n[x] || x.localeCompare(y));
   const tr = st('treffer'), flg = st('flug'), mu = st('muster'), hk = st('haken'), fc = st('fluch');
   return { c1:tr[0] ? a[tr[0]].f : B.farbe, c2:tr[1] ? a[tr[1]].f : tr[0] ? B.farbe : '#dfead2', form:flg[0] ? FLUGFORM[flg[0]] : 'rund', spur:fc.length ? 'rauch' : mu.includes('spirale') ? 'spirale' : flg.includes('beschl') ? 'strich' : mu.length ? 'punkte' : 'keine',
-    gross:1 + (n.blei ? .4 : 0) + (n.wachsen ? .2 : 0), fluch:fc.length > 0, schlicht:!tr.length && !flg.length && !mu.length && !fc.length && !hk.length, abz:Object.keys(n).sort((x, y) => n[y] - n[x] || x.localeCompare(y)).map(x => ({ id:x, art:a[x].art, f:a[x].f || GL.AUGART[a[x].art].farbe })), key:F.key }; };
+    gross:1 + (n.blei ? .4 : 0) + (n.wachsen ? .2 : 0), fluch:fc.length > 0, schlicht:!tr.length && !flg.length && !mu.length && !fc.length && !hk.length, abz:Object.keys(n).sort((x, y) => n[y] - n[x] || x.localeCompare(y)).map(x => ({ id:x, art:a[x].art, f:a[x].f || GL.AUGART[a[x].art].farbe, n:n[x] })), key:F.key }; };
 
 /* ---------- Muster: Liste der Schüsse eines Angriffs. a Winkel, p Anteil am Damage, t Verzögerung ---------- */
 GL.augMuster = function(b, s, a0){
@@ -4746,35 +4791,44 @@ const FIG = GL.FIGUR = {
   f_glut(c, t){ for (let i = 0; i < 9; i++){ const a = i / 9 * PI2, r = i % 3 ? 62 : 30, h = 34 + 16 * Math.sin(t * PI2 * 2 + i * 2.1), x = Math.cos(a) * r, y = Math.sin(a) * r * .62 + 14; F(c, `M${x - 17} ${y}C${x - 20} ${y - h * .5} ${x - 4} ${y - h * .6} ${x + 2} ${y - h}C${x + 6} ${y - h * .6} ${x + 20} ${y - h * .4} ${x + 17} ${y}Z`, i % 2 ? '#b8ea58' : '#8ecb3c'); F(c, `M${x - 8} ${y}C${x - 8} ${y - h * .3} ${x} ${y - h * .4} ${x + 1} ${y - h * .6}C${x + 4} ${y - h * .3} ${x + 9} ${y - h * .2} ${x + 8} ${y}Z`, '#f6ffe0', 0); } },
 
 
-  mira(c,t){
-    const v=Math.sin(t*PI2)*9;
-    S(c,'M-23 20Q-63 63 '+(-78+v)+' 85','#248999',18);
-    F(c,'M-26 -21Q-28 45 -53 98L-9 78L8 111L37 78L55 91L28 -20Z','#215475');
-    F(c,'M-51 -19Q-54 -77 3 -108Q55 -79 49 -20L13 5Z','#2ca1a7');
-    O(c,7,-46,30,'#102137'); O(c,0,-45,5,'#9bffff');O(c,22,-45,5,'#9bffff');
-    S(c,'M25 9L63 21L83 -36','#ac8750',9);
-    F(c,'M92 -71C30 -64 38 16 92 16Q46 -21 92 -71Z','#88f7ff');
-  },
-  roko(c,t){
-    for(const x of [-30,30]){S(c,'M'+x+' 44v46','#603d3e',31);O(c,x,89,20,'#997258');}
-    F(c,'M-55 -34L-74 27L-42 68H43L74 27L55 -34Z','#943e2d');
-    F(c,'M-40 -40V-87H-47V-102H44V-87H39V-40Z','#673b38');
-    O(c,0,-50,45,'#ce804a');O(c,0,-50,33,'#321f30');
-    for(const x of [-13,13])O(c,x,-50,6,'#ffe792');
-    O(c,0,22,32,'#402039');O(c,0,22,20+4*Math.sin(t*PI2),'#ff962d');
-    for(const x of [-67,67])O(c,x,30,19,'#cd7846');
-  },
-  siv(c,t){
-    const v=Math.sin(t*PI2)*10;
-    S(c,'M-7 12Q-77 20 -90 '+(63+v),'#a573c7',16);
-    for(const x of [-1,1])S(c,'M0 22L'+(x*28)+' 98','#44365c',21);
-    F(c,'M-29 -19L-42 57L0 41L37 67L25 -23Z','#774ca4');
-    S(c,'M-27 -57L-50 -108M24 -40L53 -99','#856e9b',7);
-    O(c,-50,-108,8,'#ffbfff');O(c,53,-99,8,'#ffbfff');
-    O(c,0,-45,43,'#503762');O(c,8,-45,29,'#142243');
-    S(c,'M-14 -43L-3 -43L4 -57L11 -33L18 -45H29','#faacff',5);
-    S(c,'M18 7L53 26L57 -54','#80589f',12);O(c,57,-54,16,'#e1acff');
-  },
+  /* Mira, die Gezeitenleserin: langer Mantel mit Wellensaum, Silberhaar in der Strömung, Mondsichel in der Hand (Claude, 20.12.2026) */
+  mira(c, t){ const w = Math.sin(t * PI2), z = n => n.toFixed(0);
+    for (let i = 0; i < 6; i++){ const p = []; for (let k = 0; k <= 7; k++){ const q = k / 7; p.push([-6 - q * (46 + i * 9) + Math.sin(t * PI2 + q * 4 + i) * (3 + 10 * q), -66 + i * 6 + q * (34 + i * 10)]); } band(c, p, 7, 1.5, ['#cfe6e8', '#a9c9cf', '#e8f4f2'][i % 3]); }
+    S(c, `M-6 70L-14 ${z(124 + w * 3)}M14 70L18 ${z(126 - w * 3)}`, '#1a2f3d', 13); F(c, `M-30 ${z(120 + w * 3)}h24l3 12h-28ZM8 ${z(122 - w * 3)}h24l3 12h-28Z`, '#0e1a20');
+    F(c, `M-24 -26C-42 14 -60 58 -${z(84 + w * 6)} 102C-70 96 -62 108 -54 104C-46 116 -36 104 -28 112C-18 102 -6 112 2 102C12 110 22 98 30 106C38 96 44 100 ${z(48 - w * 4)} 94C46 50 38 8 26 -26Z`, '#1f4a6a');
+    F(c, `M4 -26L2 102C12 110 22 98 30 106C38 96 44 100 ${z(48 - w * 4)} 94C46 50 38 8 26 -26Z`, '#2e6f8e');
+    S(c, `M-${z(76 + w * 5)} 92C-60 82 -44 92 -30 84C-16 92 0 82 14 90C26 82 36 88 ${z(44 - w * 3)} 82`, '#8fe9f0', 4.5);
+    F(c, 'M-20 -24L4 16L24 -24L12 -30H-8Z', '#cfe6e8'); S(c, 'M-26 30C-8 36 14 36 32 30', '#d0a75f', 6); O(c, 4, 32, 7, '#f5e6c8'); O(c, 4, 32, 3.5, '#61e4ed', 0);
+    F(c, 'M-34 34L-30 70L-20 68L-24 34Z', '#e3d3a8'); S(c, 'M-34 42H-22M-33 52H-22M-32 62H-21', '#8a6540', 2.5);
+    O(c, 6, -52, 21, '#c99a78'); F(c, 'M-20 -50C-26 -82 30 -92 30 -62C16 -70 0 -70 -8 -60C-12 -52 -12 -40 -20 -30C-26 -36 -22 -44 -20 -50Z', '#e8f4f2'); F(c, 'M-14 -76C0 -84 20 -84 30 -72L26 -66C14 -74 -2 -74 -12 -68Z', '#d0a75f'); F(c, 'M8 -92L14 -80L20 -92C18 -84 10 -84 8 -92Z', '#88f7ff');
+    S(c, 'M-18 -8L-40 28L-36 50', '#2e6f8e', 11); lat(c, -38, 52 + w * 3, .72);
+    S(c, `M24 -10L52 ${z(-2 + w * 3)}L72 ${z(-20 + w * 3)}`, '#2e6f8e', 11); O(c, 72, -20 + w * 3, 7, '#c99a78');
+    R(c, -.35 + w * .06, 74, -22 + w * 3, () => { S(c, 'M0 10V-18', '#8a6540', 6); F(c, 'M-6 -70C38 -60 44 6 -2 22C26 -6 24 -48 -6 -70Z', '#88f7ff'); F(c, 'M-6 -70C38 -60 44 6 -2 22C14 0 16 -40 -6 -70Z', '#dfffff'); L(c, 'M8 -50L16 -46M12 -24L20 -22M8 -2L14 4', '#2a9cae', 2.4); }); },
+  /* Roko, der Glasbläser: breit, Lederschurz, Schutzbrille auf der Stirn, Blasrohr mit glühendem Glas */
+  roko(c, t){ const w = Math.sin(t * PI2), z = n => n.toFixed(0), g = .5 + .5 * Math.sin(t * PI2 * 2);
+    S(c, `M-20 60L-28 ${z(124 + w * 3)}M22 60L28 ${z(126 - w * 3)}`, '#3d2b26', 22); F(c, `M-50 ${z(118 + w * 3)}h36l4 16h-42ZM10 ${z(120 - w * 3)}h36l4 16h-42Z`, '#1a120f');
+    F(c, 'M-52 -30C-70 10 -64 60 -40 72H48C66 50 66 6 50 -30Z', '#b34a34'); F(c, 'M6 -30V72H48C66 50 66 6 50 -30Z', '#d0644a');
+    F(c, 'M-30 -14C-34 26 -36 62 -40 92H44C40 62 38 26 34 -14Z', '#8a5a3a'); F(c, 'M4 -14V92H44C40 62 38 26 34 -14Z', '#a8714a'); S(c, 'M-30 -14L-44 -30M34 -14L48 -30', '#5a3a28', 5); for (const [x, y] of [[-26, 0], [30, 0]]) O(c, x, y, 4, '#e3bd72', 0); S(c, 'M-16 40H22', '#5a3a28', 4);
+    S(c, 'M-44 34H54', '#4a2e22', 9); for (const [x, f] of [[-40, '#7fe0cc'], [-26, '#b8ea58'], [40, '#8adcff']]){ F(c, `M${x - 6} 38h12v18c0 6 -12 6 -12 0Z`, f); F(c, `M${x - 3} 30h6v8h-6Z`, '#d9c9a4'); }
+    O(c, 6, -56, 26, '#e0a882'); F(c, 'M-22 -44C-26 -12 -4 6 14 4C32 2 38 -16 34 -36C24 -26 6 -24 -8 -32C-14 -36 -18 -40 -22 -44Z', '#8a3a24'); F(c, 'M6 -34C14 -28 26 -28 32 -36', '#e0a882'); F(c, 'M-24 -64C-18 -90 26 -92 34 -70C20 -78 -2 -78 -24 -64Z', '#5a3a28');
+    S(c, 'M-24 -72C-4 -80 20 -80 34 -72', '#3d2b26', 7); for (const x of [-4, 20]){ O(c, x, -76, 10, '#3d2b26'); O(c, x, -76, 7, '#ff9952', 0); O(c, x - 2, -78, 2.5, '#fff1c4', 0); }
+    S(c, 'M-40 -16L-62 22L-40 44', '#d0644a', 15); O(c, -40, 44, 11, '#4a2e22'); lat(c, 14, 62 + w * 3, .7);
+    S(c, 'M40 -14L66 14L82 4', '#d0644a', 15); O(c, 82, 4, 11, '#4a2e22');
+    R(c, -.55 + w * .04, 80, 4, () => { S(c, 'M-24 0H52', '#8a8f86', 6); L(c, 'M-24 0H52', '#dfead2', 1.6); for (const x of [6, 30]) S(c, `M${x} -4V4`, '#5a5f56', 4);
+      O(c, 68, 0, 18 + g * 3, '#ff9952'); O(c, 68, 0, 12 + g * 2, '#ffd45c', 0); O(c, 64, -5, 5, '#fff1c4', 0); L(c, `M58 -14C54 -26 62 -32 58 -${z(42 + g * 6)}M74 -16C72 -28 80 -32 76 -${z(46 + g * 6)}`, '#ffb27a', 2.6); }); },
+  /* Siv, die Funkerin: Funkgerät auf dem Rücken mit hohem Mast, Kopfhörer, Lochstreifen im Wind, Sender in der Hand */
+  siv(c, t){ const w = Math.sin(t * PI2), z = n => n.toFixed(0), blink = (t * 4 | 0) % 2;
+    const p = []; for (let k = 0; k <= 9; k++){ const q = k / 9; p.push([-66 - q * 52 + Math.sin(t * PI2 + q * 5) * 3, 20 + q * 40 + Math.sin(t * PI2 * 1.5 + q * 6) * (3 + 8 * q)]); } band(c, p, 4.5, 3.5, '#f1e6c6'); for (let k = 1; k < 9; k += 2) O(c, p[k][0], p[k][1], 1.4, TINTE, 0);
+    S(c, `M-8 62L-18 ${z(126 + w * 3)}M14 62L20 ${z(128 - w * 3)}`, '#3d2f55', 13); F(c, `M-34 ${z(122 + w * 3)}h26l3 13h-29ZM6 ${z(124 - w * 3)}h26l3 13h-29Z`, '#1a1424');
+    S(c, 'M-36 -28V-118', '#8a8f9a', 5); for (const y of [-50, -74, -98]) S(c, `M-44 ${y}H-28`, '#8a8f9a', 3.5); O(c, -36, -122, 6, blink ? '#ffbfff' : '#7a4f94'); if (blink) LI(c, 'M-48 -134A16 16 0 0 1 -24 -134M-54 -140A24 24 0 0 1 -18 -140', .8, '#ffbfff', 2.5);
+    F(c, 'M-70 -30H-24V40H-70Z', '#4a5560'); F(c, 'M-46 -30H-24V40H-46Z', '#5f6b76'); O(c, -58, -10, 7, '#2a3038'); O(c, -58, -10, 4, '#d4a0ff', 0); O(c, -38, -10, 5, '#2a3038'); S(c, 'M-64 12H-30M-64 22H-30', '#2a3038', 3); F(c, 'M-62 28h10v6h-10Z', blink ? '#b8ea58' : '#3d5a2a'); S(c, 'M-70 -22L-30 -22', '#c2574a', 4);
+    F(c, `M-22 -24C-36 16 -40 50 -${z(42 + w * 3)} 72H${z(40 - w * 3)}C38 40 34 8 26 -24Z`, '#5a3f7a'); F(c, `M4 -24V72H${z(40 - w * 3)}C38 40 34 8 26 -24Z`, '#7a56a0'); F(c, 'M-12 6h14v12h-14Z', '#d4a0ff'); L(c, 'M-12 6h14v12h-14Z', TINTE, 2); S(c, 'M-8 12L-4 9L0 15L2 11', TINTE, 2); F(c, 'M12 30h12v10h-12Z', '#c2574a'); S(c, 'M-24 46H34', '#2a2238', 6);
+    F(c, 'M-20 -26C-6 -18 14 -18 26 -26L22 -16C10 -12 -4 -12 -16 -16Z', '#e3bd72');
+    O(c, 6, -52, 21, '#e6c3a0'); F(c, 'M-18 -46C-24 -80 30 -86 30 -60C18 -68 2 -66 -6 -58C-10 -50 -12 -42 -18 -36Z', '#2a1c38'); F(c, 'M-18 -40L-26 -28L-14 -32Z', '#2a1c38');
+    S(c, 'M-14 -62C-8 -84 22 -86 28 -66', '#3a3f48', 6); O(c, -10, -52, 11, '#3a3f48'); O(c, -10, -52, 6.5, '#d4a0ff', 0); S(c, 'M-4 -46C6 -30 20 -32 30 -36', '#3a3f48', 3.5); O(c, 31, -36, 3.5, '#8a8f9a', 0);
+    S(c, 'M-16 -10L-30 26L-46 16', '#7a56a0', 11);
+    S(c, `M24 -10L48 ${z(-8 + w * 2)}L66 ${z(-22 + w * 2)}`, '#7a56a0', 11); O(c, 66, -22 + w * 2, 6.5, '#e6c3a0');
+    R(c, -.5 + w * .04, 68, -22 + w * 2, () => { F(c, 'M-6 -8H30V8H-6Z', '#4a5560'); F(c, 'M30 -5H58V5H30Z', '#8a8f9a'); F(c, 'M58 -12L74 0L58 12Z', '#d4a0ff'); for (let i = 0; i < 3; i++){ const r = 12 + i * 10 + ((t * 3) % 1) * 10; LI(c, `M${z(76 + r * .4)} -${z(r * .7)}A${z(r)} ${z(r)} 0 0 1 ${z(76 + r * .4)} ${z(r * .7)}`, .8 - i * .22, '#f8cbff', 3); } }); lat(c, -46, 30 + w * 3, .68); },
   ilva(c, t){ const w = Math.sin(t * PI2); F(c, `M-34 0C-60 40 -74 86 -${(92 + w * 8).toFixed(0)} 120L-50 106L-32 128L-8 108L16 124L26 60L28 0Z`, '#2b4f52'); F(c, `M0 0L2 108L16 124L26 60L28 0Z`, '#3d6a68'); S(c, `M-18 110L-30 ${(146 + w * 5).toFixed(0)}M8 112L4 ${(150 - w * 5).toFixed(0)}`, '#14292d', 15); F(c, 'M-34 -4C-34 -22 -10 -28 6 -26C24 -24 32 -14 32 4L24 34L-32 30Z', '#4b7f79'); O(c, 8, -48, 25, '#e7bd8e'); F(c, 'M-34 -52C-34 -96 46 -98 44 -60L72 -48C50 -44 -20 -40 -62 -30C-58 -40 -46 -48 -34 -52Z', '#d99b3d'); F(c, 'M-34 -52C-34 -96 46 -98 44 -60C20 -56 -10 -54 -34 -52Z', '#ffc65c'); O(c, 22, -46, 4, '#14292d'); S(c, `M22 -6L60 ${(6 + w * 3).toFixed(0)}`, '#4b7f79', 14); lat(c, 64, 8 + w * 3, 1); S(c, 'M-6 2L-2 30', '#ffc65c', 4); },
   bram(c, t){ const w = Math.sin(t * PI2); S(c, `M-22 70L-34 ${(124 + w * 4).toFixed(0)}M20 70L24 ${(126 - w * 4).toFixed(0)}`, '#33484a', 30); F(c, `M-58 ${(118 + w * 4).toFixed(0)}h46v18h-46ZM2 ${(118 - w * 4).toFixed(0)}h48v18h-48Z`, '#7c5c2c'); F(c, 'M-62 -14C-72 30 -60 80 -40 92L38 92C58 78 66 26 56 -14Z', '#54706d'); F(c, 'M6 -14L6 92L38 92C58 78 66 26 56 -14Z', '#6e8d85'); F(c, 'M-34 14H32V50H-34Z', '#7c5c2c'); F(c, 'M-28 20H26V34H-28Z', '#b58a45'); S(c, 'M-54 0C-84 18 -88 44 -78 64', '#54706d', 26); S(c, `M50 0L84 ${(16 + w * 3).toFixed(0)}`, '#6e8d85', 24); O(c, -2, -54, 50, '#b58a45'); F(c, 'M-2 -104A50 50 0 0 1 -2 -4A60 60 0 0 0 -2 -104Z', '#e3bd72'); O(c, 14, -54, 30, '#7c5c2c'); O(c, 14, -54, 24, '#0e2427'); O(c, 20, -60, 9, '#ffe9b0'); S(c, 'M-10 -54H38M14 -78V-30', '#7c5c2c', 4); F(c, 'M-64 -16C-60 -30 56 -30 60 -16L56 -2H-60Z', '#e3bd72'); for (const x of [-44, -16, 14, 42]) O(c, x, -12, 4.5, '#5a4322'); lat(c, 92, 18 + w * 3, 1.05); },
   nele(c, t){ const w = Math.sin(t * PI2); for (let i = 0; i < 3; i++){ const p = []; for (let k = 0; k <= 6; k++) p.push([-12 - k * 13, -56 + i * 9 + Math.sin(t * PI2 + k * .8 + i) * 8]); band(c, p, 10, 2, i === 1 ? '#b2563f' : '#8e4234'); } S(c, `M-10 74L-34 ${(128 + w * 7).toFixed(0)}M10 74L2 ${(134 - w * 7).toFixed(0)}`, '#1d4a50', 14); F(c, `M-24 -14C-34 20 -44 62 -${(52 + w * 5).toFixed(0)} 88L-20 80L0 94L22 82L26 20L24 -14Z`, '#2f7278'); F(c, 'M2 -14L2 92L22 82L26 20L24 -14Z', '#4a9a96'); c.strokeStyle = 'rgba(245,169,200,.55)'; c.lineWidth = 2.5; for (let i = 0; i < 4; i++){ c.beginPath(); c.moveTo(-30 - i * 3, 10 + i * 18); c.lineTo(24, 18 + i * 18); c.stroke(); } for (let i = 0; i < 4; i++){ c.beginPath(); c.moveTo(-20 + i * 12, -4); c.lineTo(-38 + i * 18, 78); c.stroke(); } O(c, 6, -46, 23, '#e0b088'); F(c, 'M-22 -44C-26 -78 26 -84 32 -56C18 -62 4 -58 -2 -48C-6 -38 -8 -30 -12 -26C-18 -30 -22 -36 -22 -44Z', '#b2563f'); O(c, 19, -45, 4, '#14292d'); S(c, `M22 -2L54 ${(-6 + w * 3).toFixed(0)}`, '#4a9a96', 12); S(c, `M40 34L74 -92C84 -110 104 -104 108 ${(-78 + w * 5).toFixed(0)}`, '#d8c08a', 5); lat(c, 108, -60 + w * 5, .85); },
@@ -4858,9 +4912,9 @@ const MEHR = {
   kesselkrake(c, t, o){ const z = o && o.phase > 0; LI(c, 'M-40 -80V22M40 -80V22', .5); for (const y of [-40, -10, 14]) { niete(c, -40, y, 3.500); niete(c, 40, y, 3.500); } for (let i = -3; i <= 3; i++){ niete(c, i * 23, -54 + Math.abs(i) * -2.500, 4.500); niete(c, i * 23, 28 - Math.abs(i) * 2.500, 4.500); } LI(c, 'M-70 -30C-66 -10 -70 4 -66 14M66 -40C70 -20 64 -6 70 10M-56 -84C-30 -92 30 -92 56 -84', .7, '#c98a58', 5); F(c, 'M54 -96V-118H66V-92Z', '#7d5d2f'); S(c, 'M60 -114C60 -128 84 -126 86 -108V-70', '#b58a45', 10); F(c, 'M-76 -18L-56 -14L-58 8L-78 6Z', '#6f8593'); for (const [x, y] of [[-72, -12], [-61, -9], [-73, 1], [-62, 3]]) niete(c, x, y, 2.600); LI(c, 'M-50 44C-30 56 30 56 50 44M-40 60C-20 70 20 70 40 60', .5); if (!z){ auge(c, -12, -14, 7.500); auge(c, 12, -14, 7.500); } LI(c, 'M-24 -32C-16 -38 -6 -40 2 -39', .9, '#e6f4ee', 3); },
   unlicht(c, t, o){ const ph = o ? o.phase : 0; LI(c, 'M-60 -30C-70 0 -62 30 -44 50M-50 -44C-40 -56 -22 -64 -6 -66', .8, '#31456a', 5); for (let i = 0; i < 9; i++){ const a = i / 9 * PI2 + .3; LI(c, `M${(Math.cos(a) * 50).toFixed(0)} ${(Math.sin(a) * 50).toFixed(0)}L${(Math.cos(a + .1) * 64).toFixed(0)} ${(Math.sin(a + .1) * 64).toFixed(0)}L${(Math.cos(a) * 74).toFixed(0)} ${(Math.sin(a) * 74).toFixed(0)}`, .7, ph ? '#a8483f' : '#31456a', 3); } },
 
-  mira(c,t){LI(c,'M-30 52L0 77L34 53M-22 20L0 41L23 22',.85,'#91ffff',5);},
-  roko(c,t){LI(c,'M-18 25L0 5L18 25L0 39Z',.9,'#ffef9a',5);},
-  siv(c,t){LI(c,'M-28 0L0 22L26 1M-29 17L0 39L27 17',.9,'#f8cbff',4);},
+  mira(c, t){ L(c, 'M28 -48L34 -42L27 -41M16 -36C20 -34 25 -35 28 -37', TINTE, 2.6); O(c, 20, -54, 3.6, TINTE, 0); LI(c, 'M8 -40L10 -38M14 -44L15 -42', .6, '#8a5a40', 2); LI(c, 'M-26 0C-10 6 10 6 28 0M-30 52C-8 58 18 58 38 52', .45, '#8fe9f0', 3); for (const [x, y] of [[-40, 70], [-10, 62], [22, 72]]) LI(c, `M${x} ${y}L${x + 4} ${y - 6}L${x + 8} ${y}`, .6, '#cfe6e8', 2.5); },
+  roko(c, t){ L(c, 'M30 -54L36 -48L29 -47', TINTE, 2.6); O(c, 22, -58, 3.8, TINTE, 0); LI(c, 'M-12 -26C-4 -18 8 -16 18 -20M-14 -14C-4 -6 10 -4 20 -8', .55, '#5a2414', 3); LI(c, 'M-20 60C-6 64 10 64 24 60M-18 74C-4 78 12 78 26 74', .4, '#5a3a28', 3); for (const [x, y] of [[-8, 6], [18, 20], [-14, 30]]) LI(c, `M${x} ${y}l6 4`, .5, '#5a3a28', 2.5); },
+  siv(c, t){ L(c, 'M28 -48L34 -42L27 -41M16 -38C20 -36 25 -37 28 -39', TINTE, 2.6); O(c, 20, -54, 3.6, TINTE, 0); LI(c, 'M-18 0C-4 6 14 6 30 0', .4, '#2a2238', 3); LI(c, 'M-50 -26C-60 -6 -56 16 -40 30', .7, '#2a3038', 2.5); LI(c, 'M8 -64L14 -66M2 -70L8 -74', .7, '#5a4a7a', 3); },
   ilva(c, t){ const w = Math.sin(t * PI2); LI(c, 'M-30 24C-40 60 -54 92 -62 112M-14 34C-18 66 -20 88 -18 104M14 40C14 70 12 90 10 110M-30 -60C0 -66 30 -62 56 -56', .55); F(c, 'M-18 -22C-2 -14 18 -14 26 -24L28 -12C14 -4 -8 -4 -20 -12Z', '#c2574a'); F(c, `M-20 -14L-38 ${(10 + w * 4).toFixed(0)}L-26 ${(12 + w * 4).toFixed(0)}L-10 -10Z`, '#c2574a'); for (const y of [4, 16, 28]) niete(c, 14, y, 3.200); LI(c, 'M-28 14L22 24', 1, '#7d5d2f', 5); F(c, 'M-34 14L-20 16L-22 34L-38 32Z', '#8a5f42'); L(c, 'M32 -44L37 -38L30 -37M22 -32C26 -30 30 -31 32 -33', TINTE, 2.600); LI(c, 'M-12 -44C-18 -36 -18 -28 -12 -22M-4 -42C-8 -34 -8 -28 -4 -22', .9, '#b2563f', 5); O(c, 22, -46, 3.600, TINTE, 0); LI(c, 'M-24 -74C-8 -86 18 -84 32 -70', .9, '#fff6dc', 4); },
   bram(c, t){ for (const x of [-44, -16, 14, 42]) niete(c, x, -12, 4.500); for (let i = 0; i < 6; i++){ const a = i / 6 * PI2 + .5; niete(c, 14 + Math.cos(a) * 27, -54 + Math.sin(a) * 27, 3); } O(c, -38, -60, 10, '#7c5c2c'); LI(c, 'M-40 -80C-30 -96 -10 -102 8 -100', .9, '#fff6dc', 5); S(c, 'M-40 -66C-76 -70 -88 -30 -66 -4', '#5b3a2c', 10); LI(c, 'M-22 27H20', .8, null, 2.500); F(c, 'M-48 58L-28 60L-30 80L-48 78Z', '#8a7350'); LI(c, 'M-44 62L-40 74M-38 62L-34 74', .8, '#e8dcb8', 2.400); F(c, 'M-58 62H56V74H-58Z', '#4a3322'); F(c, 'M-8 58H12V78H-8Z', '#b58a45'); F(c, 'M30 66L38 66L40 98L34 104L28 98Z', '#a9b6b4'); LI(c, 'M-52 10C-48 30 -50 44 -46 54M44 4C50 24 46 44 48 54', .5); pocke(c, -58, 30, 6); LI(c, 'M4 -66C8 -72 14 -74 20 -74', 1, '#ffffff', 4); },
   nele(c, t){ LI(c, 'M-20 20C-28 50 -34 70 -38 84M-4 24C-8 54 -10 74 -8 90M14 20C16 50 16 70 14 84', .45); LI(c, 'M28 -40L33 -34L27 -33M18 -30C22 -28 26 -29 28 -31', 1, null, 2.600); O(c, 20, -44, 3.600, TINTE, 0); for (const [x, y] of [[8, -38], [13, -35], [24, -38]]) O(c, x, y, 1.800, '#a5583c', 0); F(c, 'M-24 26L24 32L24 42L-26 36Z', '#7a5238'); F(c, 'M10 34C18 40 18 52 8 52C2 52 2 44 8 44', '#a9cfc4', 0); LI(c, 'M12 34C22 42 18 54 8 52', 1, '#cfe6dc', 3.500); F(c, 'M-16 -18C-2 -10 14 -10 24 -18L24 -6C10 0 -8 0 -18 -6Z', '#e6a93c'); LI(c, 'M-14 -66C-4 -76 14 -78 26 -66M-40 -52C-60 -54 -74 -46 -86 -48M-44 -38C-60 -36 -76 -40 -88 -34', .8, '#f0a37f', 3); O(c, 84, -104, 5, '#b58a45', 0); LI(c, 'M44 22L48 12M52 -4L56 -14M60 -30L64 -42', .9, '#7d5d2f', 6); },
@@ -4875,7 +4929,7 @@ for (const id in MEHR){ const alt = FIG[id]; FIG[id] = (c, t, o) => { alt(c, t, 
 /* Laterne: die Flamme brennt in der gewählten Farbe, n = 0 ist das Tranlicht vom Anfang */
 GL.FLAMME = { n:0, a:'#ffc65c', b:'#fff1c4' };
 function lat(c, x, y, s){ const ton = TON; TON = null; c.save(); c.translate(x, y); c.scale(s, s); S(c, 'M-11 -14C-11 -30 11 -30 11 -14', '#b58a45', 4); F(c, 'M-15 -14H15L11 -6H-11Z', '#b58a45'); F(c, 'M-11 -6H11L14 26H-14Z', GL.FLAMME.b); F(c, 'M-5 -2H5L7 24H-7Z', GL.FLAMME.n ? GL.FLAMME.a : '#ffffff'); S(c, 'M-12 -6L-15 26M12 -6L15 26', '#7c5c2c', 3.5); F(c, 'M-18 26H18V34H-18Z', '#b58a45'); c.restore(); TON = ton; }
-GL.LATERNE = { mira:[67,-2],roko:[0,14],siv:[54,-56], ilva:[64, 18], bram:[92, 28], nele:[108, -50], juno:[64, 18], tamsin:[-50, 62], kaspar:[14, 70], odile:[-36, 52], fenn:[64, 52], vesper:[4, 8] };
+GL.LATERNE = { mira:[-38,52],roko:[14,62],siv:[-46,30], ilva:[64, 18], bram:[92, 28], nele:[108, -50], juno:[64, 18], tamsin:[-50, 62], kaspar:[14, 70], odile:[-36, 52], fenn:[64, 52], vesper:[4, 8] };
 /* Augen leuchten auch im Dunkeln: [x, y, Größe] */
 GL.AUGEN = { kieferling:[[37,-35,1]], nesselhaube:[[-14,-24,1],[16,-24,1]], klammerkrabbe:[[-23,-79,.8],[25,-79,.8]], nadelhecht:[[64,-7,.9]], tintenspeier:[[50,2,1.1]], rostigel:[[0,0,1.8]], lichtschlucker:[[41,-45,1]], zwillingsaal:[[100,-50,.7],[100,42,.7]], jungaal:[[89,-11,1]], taucherhuelle:[[3,-62,.7],[20,-62,.7]], schattenrochen:[[58,-16,.8],[58,16,.8]], splitterfalter:[[52,0,1.1]], flutpriester:[[33,-76,.8]], grundwaechter:[[-17,-58,.8],[23,-58,.8]], augenschwarm:[[12,0,1.3]], leerling:[[8,-43,.9],[32,-43,.9]], altmuraene:[[57,-33,.8]], kesselassel:[[102,-10,.8],[98,18,.6]], spiegelqualle:[[4,-24,1]], glockenkrebs:[[-20,-12,.7],[24,-12,.7]], kesselkrake:[[0,-12,1.6]], unlicht:[[6,3,1]] };
 
@@ -5513,21 +5567,21 @@ class Szene{
       switch (e.t){
         case 'dmg': this.schadenszahl(e.a, e.b, e.c, e.d); if (e.c !== 4 && Math.random() < .5 && this.teil.length < 240) { const w = Math.random() * PI2; this.spritz(e.a.x + Math.cos(w) * e.a.r * .85, e.a.y + Math.sin(w) * e.a.r * .85, 2, KFARBE[e.c], 120, .25, 2.4, { g:1 }); }; if (e.d){ if (this.teil.length < 200) this.spritz(e.a.x + rnd(-1, 1) * e.a.r * .9, e.a.y - e.a.r * .8, 4, '#ffc65c', 220, .3, 3, { g:1, s:1 }); K('krit'); } else if (e.c !== 4) K('treffer'); break;
         case 'kill': { const g = e.a, f = GFARBE[g.typ] || '#9cc'; this.spritz(g.x, g.y, g.boss ? 60 : g.elite ? 30 : 9, f, g.boss ? 330 : 170, .7, g.r * .3, { s:2 }); this.spritz(g.x, g.y, g.boss ? 30 : 4, '#ffe9b0', 190, .4, 4, { g:1 }); this.ef({ t:'ring', x:g.x, y:g.y, r0:g.r * .6, r1:g.r * (g.boss ? 7 : 2.4), l:g.boss ? .9 : .28, f:g.boss ? '#ffe9b0' : f }); if (g.boss && !(g.d.koerper && g.typ !== 'grundherz')){ this.wackel = Math.max(this.wackel, 16); this.halt = .28; this.blitzA = .8; K('bosstod'); } else if (g.elite){ this.wackel = Math.max(this.wackel, 9); this.halt = .12; K('elitetod'); } else { if (e.c && this.halt <= 0 && Math.random() < .3) this.halt = .035; K('tot'); } break; }
-        case 'blitz': this.ef({ t:'blitz', x:e.a, y:e.b, x2:e.c, y2:e.d, l:.17, s:Math.random() * 99 }); K('blitz'); break;
+        case 'blitz': this.merkSpawn('blitz', e, h); this.ef({ t:'blitz', x:e.a, y:e.b, x2:e.c, y2:e.d, l:.17, s:Math.random() * 99 }); K('blitz'); break;
         case 'einschlag': this.ef({ t:'blitz', x:e.a + 20, y:e.b - 420, x2:e.a, y2:e.b, l:.26, s:3, dick:2.4 }); this.ef({ t:'ring', x:e.a, y:e.b, r0:6, r1:54, l:.3, f:'#8adcff' }); this.spritz(e.a, e.b, 8, '#8adcff', 260, .35, 4, { g:1 }); this.wackel = Math.max(this.wackel, 3); K('donner'); break;
         case 'boom': this.ef({ t:'boom', x:e.a, y:e.b, r:e.c, l:.34, f:e.d ? '#b8ea58' : '#ffb27a' }); this.spritz(e.a, e.b, 6, e.d ? '#b8ea58' : '#ff9a5c', 230, .4, 5, { g:1 }); this.wackel = Math.max(this.wackel, Math.min(4, e.c * .03)); K('boom'); break;
         case 'attacke': this.puls[e.a] = 1; { const s = b.sl[e.a]; if (s) K('w:' + s.s.id); } if (e.b) this.ef({ t:'ring', x:h.x, y:h.y, r0:20, r1:70, l:.3, f:'#ffc65c' }); break;
         case 'trap': this.ef({ t:'ring', x:e.a.x, y:e.a.y, r0:24, r1:8, l:.2, f:'#cfe6dc' }); break;
         case 'trapzug': this.ef({ t:'zug', x:e.a, y:e.b, x2:e.c, y2:e.d, l:.3 }); break;
         case 'schnapp': this.schnapp(e.a, e.b, e.c, K); break;
-        case 'entladung': if (e.b >= 1 && this.T - (this.entT || -9) > .2){ this.entT = this.T; this.ef({ t:'strahlen', x:h.x, y:h.y, r:60 + 26 * e.b, n:12, l:.3, f:'#ffb27a' }); this.wackel = Math.max(this.wackel, 5 * e.b); this.blitzA = Math.max(this.blitzA, .16); if (this.halt <= 0) this.halt = .045; } break;
+        case 'entladung': if (e.b >= 1 && this.T - (this.entT || -9) > .2){ this.merkSpawn('entladung', e, h); this.entT = this.T; this.ef({ t:'strahlen', x:h.x, y:h.y, r:60 + 26 * e.b, n:12, l:.3, f:'#ffb27a' }); this.wackel = Math.max(this.wackel, 5 * e.b); this.blitzA = Math.max(this.blitzA, .16); if (this.halt <= 0) this.halt = .045; } break;
         case 'sirene': this.ef({ t:'sirene', x:h.x, y:h.y, r:e.a, l:.75 }); break;
         case 'donner': this.ef({ t:'blitz', x:e.a + 30, y:e.b - 440, x2:e.a, y2:e.b, l:.36, s:Math.random() * 9, dick:4 }); this.ef({ t:'strahlen', x:e.a, y:e.b, r:78, n:13, l:.34, f:'#8adcff' }); this.spritz(e.a, e.b, 12, '#8adcff', 320, .4, 5, { g:1 }); break;
         case 'dampf': this.ef({ t:'dampf', x:h.x, y:h.y, a:e.a, r:e.b, b:e.c, l:.55 }); for (let k = 0; k < 16; k++){ const q = rnd(.2, 1), s = rnd(-1, 1) * e.c, X = h.x + Math.cos(e.a) * e.b * q - Math.sin(e.a) * s, Y = h.y + Math.sin(e.a) * e.b * q + Math.cos(e.a) * s; this.p(X, Y, Math.cos(e.a) * 90, Math.sin(e.a) * 90 - 30, rnd(.4, .8), rnd(8, 16), k % 3 ? '#eef6ee' : '#b8ea58', { g:k % 3 ? 0 : 1 }); } break;
         case 'glocke': this.ef({ t:'glocke', x:h.x, y:h.y, r:e.a, l:.6 }); this.ef({ t:'druck', x:h.x, y:h.y, r:e.a, l:.46, f:'#f5a9c8' }); this.wackel = Math.max(this.wackel, 7); break;
-        case 'schwung': this.ef({ t:'schwung', x:h.x, y:h.y, a:e.a, r:e.b, w:e.c, d:e.d ? -1 : 1, l:.22 }); break;
+        case 'schwung': this.merkSpawn('schwung', e, h); this.ef({ t:'schwung', x:h.x, y:h.y, a:e.a, r:e.b, w:e.c, d:e.d ? -1 : 1, l:.22 }); break;
         case 'schall': this.ef({ t:'schall', x:h.x, y:h.y, r:e.a, l:.5 }); break;
-        case 'flamme': for (let k = 0; k < 7; k++){ const a = e.a + rnd(-.48, .48), v = rnd(.6, 1) * e.b * 2.6; this.p(h.x + Math.cos(a) * 16, h.y + Math.sin(a) * 16, Math.cos(a) * v, Math.sin(a) * v, rnd(.28, .45), rnd(8, 15), k % 3 ? '#b8ea58' : '#eef8c8', { s:3 }); } break;
+        case 'flamme': this.merkSpawn('flamme', e, h); for (let k = 0; k < 7; k++){ const a = e.a + rnd(-.48, .48), v = rnd(.6, 1) * e.b * 2.6; this.p(h.x + Math.cos(a) * 16, h.y + Math.sin(a) * 16, Math.cos(a) * v, Math.sin(a) * v, rnd(.28, .45), rnd(8, 15), k % 3 ? '#b8ea58' : '#eef8c8', { s:3 }); } break;
         case 'stacheln': this.ef({ t:'stacheln', x:h.x, y:h.y, r:e.a, l:.26 }); break;
         case 'wurf': this.ef({ t:'wurf', x:e.a, y:e.b, x2:e.c, y2:e.d, l:e.f }); break;
         case 'schluepf': this.spritz(e.a, e.b, 7, '#f5a9c8', 110, .4, 4, { g:1 }); K('schluepf'); break;
@@ -5828,7 +5882,7 @@ class Szene{
       let F = pk.fl; if (!F){ F = []; for (const q of pk.procs){ const f = q.k === 'burn' ? '#b8ea58' : q.k === 'chain' ? '#8adcff' : q.k === 'expl' ? '#ff9a5c' : '#eef6ee'; if (!F.includes(f)) F.push(f); } pk.fl = F; }
       const l = Math.min(34, v * p.alt * .5); c.globalAlpha = .8; c.lineCap = 'round';
       const spur = (f, o, w, L) => { c.strokeStyle = f; c.lineWidth = w; c.beginPath(); c.moveTo(x - ux * 3, y - uy * 3); c.lineTo(x - ux * L - uy * o, y - uy * L + ux * o); c.stroke(); };
-      if (p.bild === 'aug') this.augSchuss(p, x, y, ux, uy, l, G, vp); else if (p.bild === 'licht'){ spur('#ffc65c', 0, 5, l); G('#ffc65c', x, y, 19, .9 * vp); G('#ffffff', x, y, 8, vp); }
+      const mW = p.bild !== 'aug' && p.bild !== 'licht' && p.bild !== 'perle' && this.merkW && this.merkW(b); if (mW){ c.save(); c.globalAlpha = 1; const mr = p.bild === 'wal' || p.bild === 'harpune' ? 9 : 6; this.augMerk(mW.look, mW.syn, x, y, ux, uy, mr, this.T, 0); this.augMerk(mW.look, mW.syn, x, y, ux, uy, mr, this.T, 1); c.restore(); c.globalAlpha = .8; c.lineCap = 'round'; } if (p.bild === 'aug') this.augSchuss(p, x, y, ux, uy, l, G, vp); else if (p.bild === 'licht'){ spur('#ffc65c', 0, 5, l); G('#ffc65c', x, y, 19, .9 * vp); G('#ffffff', x, y, 8, vp); }
       else if (p.bild === 'harpune'){ c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; spur('#04141a', 0, 7, 32); spur('#8a5f42', 0, 3.5, 30); c.strokeStyle = '#04141a'; c.lineWidth = 4; c.fillStyle = '#dfead2'; c.beginPath(); c.moveTo(x + ux * 15, y + uy * 15); c.lineTo(x - uy * 6, y + ux * 6); c.lineTo(x + uy * 6, y - ux * 6); c.closePath(); c.stroke(); c.fill(); c.globalCompositeOperation = 'lighter'; G('#ffe9b0', x, y, 14, .4); }
       else if (p.bild === 'perle'){ spur('#f5a9c8', 0, 2, l * .6); G('#ffd9e6', x, y, 11, .9); c.globalAlpha = 1; c.fillStyle = '#fff3f7'; c.beginPath(); c.arc(x, y, 4, 0, PI2); c.fill(); }
       else if (p.bild === 'wal'){ c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; spur('#04141a', 0, 13, 62); spur('#8a5f42', 0, 7, 60); c.save(); c.translate(x, y); c.rotate(Math.atan2(uy, ux)); c.strokeStyle = '#04141a'; c.lineWidth = 6; c.lineJoin = 'round'; c.fillStyle = '#dfead2'; c.beginPath(); c.moveTo(38, 0); c.lineTo(2, -19); c.lineTo(9, -7); c.lineTo(-10, -5); c.lineTo(-10, 5); c.lineTo(9, 7); c.lineTo(2, 19); c.closePath(); c.stroke(); c.fill(); c.fillStyle = '#8dbbad'; c.beginPath(); c.moveTo(38, 0); c.lineTo(2, 19); c.lineTo(9, 7); c.lineTo(-10, 5); c.lineTo(-10, 0); c.fill(); c.restore(); c.globalCompositeOperation = 'lighter'; G('#ffe9b0', x, y, 34, .5); }
@@ -5933,6 +5987,86 @@ const form = (c, art, x, y, r) => { c.beginPath();
   else if (art === 'fluch'){ for (let i = 0; i < 10; i++){ const a = i / 10 * PI2, R = i % 2 ? r * .5 : r; c.lineTo(x + Math.cos(a) * R, y + Math.sin(a) * R); } }
   else c.arc(x, y, r, 0, PI2);
   c.closePath(); };
+/* Merkmale am Schuss (Claude, 20.12.2026): Jedes Augment hinterlässt ein eigenes Zeichen am Schuss, mehr Stacks machen es größer.
+ Synergien verflechten die Farben ihrer Zutaten, besondere Synergien haben ein eigenes Bild. Ebene 0 hinter dem Körper, 2 auf dem Körper, 1 darum herum.
+ Alles nur Zeichnung, keine Spiellogik. Gezeichnet in Schussrichtung: +x ist vorn. */
+const MERK_MAX = 8;
+const stern4 = (c, R) => { c.beginPath(); for (let i = 0; i < 8; i++){ const a = i / 8 * PI2, q = i % 2 ? R * .3 : R; c.lineTo(Math.cos(a) * q, Math.sin(a) * q); } c.closePath(); };
+const druck = (c, f, g) => { c.save(); c.translate(1.3, 1.5); c.fillStyle = TINTE; g(); c.fill(); c.restore(); c.fillStyle = f; g(); c.fill(); };
+const linie = (c, f, w, g) => { c.strokeStyle = TINTE; c.lineWidth = w + 2.2; g(); c.stroke(); c.strokeStyle = f; c.lineWidth = w; g(); c.stroke(); };
+const zunge = (c, R, t, L, y0, i, F) => { const w = Math.sin(t * 18 + i * 2) * R * .3; const g = q => { c.beginPath(); c.moveTo(-R * .2, y0 - R * .45 * q); c.quadraticCurveTo(-L * .6, y0 + w - R * .4 * q, -L * q, y0 + w); c.quadraticCurveTo(-L * .6, y0 + w + R * .4 * q, -R * .2, y0 + R * .45 * q); c.closePath(); };
+  c.fillStyle = TINTE; g(1.15); c.fill(); c.fillStyle = F[0]; g(1); c.fill(); c.fillStyle = F[1]; g(.55); c.fill(); };
+const dorn = { eb:0, f:(c, R, t) => { c.rotate(t * .6); const g = k => { c.beginPath(); for (let i = 0; i < 14; i++){ const a = i / 14 * PI2, q = (i % 2 ? R * 1.05 : R * 1.65) * k; c.lineTo(Math.cos(a) * q, Math.sin(a) * q); } c.closePath(); }; c.fillStyle = TINTE; g(1.1); c.fill(); c.fillStyle = '#c8231a'; g(1); c.fill(); } };
+const MERK = {
+  slow:{ eb:1, f:(c, R, t, f, s) => { for (let i = 0; i < 3; i++){ c.save(); c.rotate(i / 3 * PI2 + t * 1.5); c.translate(R * 1.05, 0); druck(c, '#dff6ff', () => { c.beginPath(); c.moveTo(R * .9 * s, 0); c.lineTo(0, -R * .28); c.lineTo(0, R * .28); c.closePath(); }); c.restore(); } } },
+  kette:{ eb:1, f:(c, R, t, f, s) => { const fl = Math.floor(t * 14); for (let i = 0; i < 2; i++){ c.save(); c.rotate(((fl * 7 + i * 13) % 10) / 10 * PI2); linie(c, f, 1.6, () => { c.beginPath(); c.moveTo(R * .8, 0); c.lineTo(R * 1.35, R * .3); c.lineTo(R * 1.6, -R * .25); c.lineTo(R * (1.85 + .35 * s), R * .15); }); c.restore(); } } },
+  burn:{ eb:0, f:(c, R, t, f, s) => { for (let i = 0; i < 2; i++) zunge(c, R, t, R * (1.8 + .6 * s) + Math.sin(t * 23 + i) * R * .3, (i ? -1 : 1) * R * .35, i, ['#ff8a3c', '#ffd45c']); } },
+  schild:{ eb:1, f:(c, R, t, f, s) => linie(c, f, 1.8 + .4 * s, () => { c.beginPath(); for (let i = 0; i < 6; i++){ const a = i / 6 * PI2 + t * .8; c.lineTo(Math.cos(a) * R * 1.55, Math.sin(a) * R * 1.55); } c.closePath(); }) },
+  krit:{ eb:1, f:(c, R, t, f, s) => { c.translate(R * .9, -R * .35); c.rotate(t * 3); const q = R * (.6 + .25 * s) * (.8 + .2 * Math.sin(t * 9)); druck(c, '#fff6d0', () => stern4(c, q)); } },
+  gift:{ eb:0, f:(c, R, t, f, s) => { for (let i = 1; i <= 3; i++){ const d = R * (.9 + i * .75), w = Math.sin(t * 8 + i * 1.7) * R * .45, q = R * (.42 - .08 * i) * (.8 + .15 * s); druck(c, f, () => { c.beginPath(); c.arc(-d, w, q, 0, PI2); }); c.fillStyle = '#e9ffd0'; c.beginPath(); c.arc(-d - q * .3, w - q * .3, q * .3, 0, PI2); c.fill(); } } },
+  magnet:{ eb:1, f:(c, R, t, f, s) => { const Q = R * 1.75; c.strokeStyle = f; c.lineWidth = 1.4; c.setLineDash([3, 4]); c.beginPath(); c.arc(0, 0, Q, 0, PI2); c.stroke(); c.setLineDash([]); for (let i = 0; i < 2; i++){ const a = t * 4 + i * Math.PI; druck(c, f, () => { c.beginPath(); c.arc(Math.cos(a) * Q, Math.sin(a) * Q, R * (.24 + .04 * s), 0, PI2); }); } } },
+  spaltung:{ eb:0, f:(c, R, t, f, s) => { for (const g of [-1, 1]){ c.save(); c.translate(-R * 1.1, g * R * (.95 + .1 * Math.sin(t * 6))); c.rotate(g * .5); druck(c, f, () => { c.beginPath(); c.moveTo(R * .55 * s, 0); c.lineTo(-R * .35, -R * .3); c.lineTo(-R * .2, R * .3); c.closePath(); }); c.restore(); } } },
+  explosion:{ eb:1, f:(c, R, t, f, s) => { c.strokeStyle = TINTE; c.lineWidth = R * .3; c.beginPath(); c.moveTo(-R * .15, -R * .8); c.lineTo(-R * .15, R * .8); c.stroke(); c.lineWidth = 2; c.beginPath(); c.moveTo(-R * .8, 0); c.quadraticCurveTo(-R * 1.2, -R * .5, -R * 1.5, -R * .2); c.stroke(); c.translate(-R * 1.5, -R * .2); c.rotate(t * 12); druck(c, Math.sin(t * 30) > 0 ? '#ffd45c' : '#ff5340', () => stern4(c, R * (.4 + .12 * s))); } },
+  mark:{ eb:1, f:(c, R, t, f, s) => { const Q = R * (1.55 + .12 * Math.sin(t * 5)); c.rotate(-t * 1.2); linie(c, f, 1.5, () => { c.beginPath(); c.arc(0, 0, Q, 0, PI2); for (let i = 0; i < 4; i++){ const a = i * Math.PI / 2; c.moveTo(Math.cos(a) * Q * .72, Math.sin(a) * Q * .72); c.lineTo(Math.cos(a) * Q * 1.25, Math.sin(a) * Q * 1.25); } }); } },
+  flutstoss:{ eb:1, f:(c, R, t, f, s) => { for (let i = 0; i < 2; i++){ const d = R * (1.4 + i * .55 + .15 * Math.sin(t * 10)); linie(c, f, 1.7, () => { c.beginPath(); c.arc(d - R * .9, 0, R * .9, -.9, .9); }); } } },
+  betaeubung:{ eb:1, f:(c, R, t, f, s) => { for (let i = 0; i < 3; i++){ const a = t * 5 + i / 3 * PI2; c.save(); c.translate(Math.cos(a) * R * 1.5, Math.sin(a) * R * .9 - R * .2); c.rotate(t * 6); druck(c, '#fff1a8', () => { c.beginPath(); for (let j = 0; j < 10; j++){ const w = j / 10 * PI2, q = j % 2 ? R * .14 : R * .34; c.lineTo(Math.cos(w) * q, Math.sin(w) * q); } c.closePath(); }); c.restore(); } } },
+  aderlass:{ eb:1, f:(c, R, t, f, s) => { for (const g of [-1, 1]) druck(c, '#fff4ea', () => { c.beginPath(); c.moveTo(R * .5, g * R * .78); c.lineTo(R * (1.3 + .15 * s), g * R * .22); c.lineTo(R * .85, g * R * .88); c.closePath(); }); c.fillStyle = '#c8231a'; c.beginPath(); c.arc(-R * .3, R * .95 + Math.sin(t * 7) * R * .15, R * .17, 0, PI2); c.fill(); } },
+  ziel:{ eb:2, f:(c, R) => { c.fillStyle = '#fff9e8'; c.beginPath(); c.ellipse(R * .15, 0, R * .42, R * .3, 0, 0, PI2); c.fill(); c.fillStyle = TINTE; c.beginPath(); c.arc(R * .3, 0, R * .17, 0, PI2); c.fill(); } },
+  durch:{ eb:0, f:(c, R, t, f, s) => druck(c, f, () => { c.beginPath(); c.moveTo(R * (1.9 + .3 * s), 0); c.lineTo(R * .3, -R * .42); c.lineTo(R * .3, R * .42); c.closePath(); }) },
+  prall:{ eb:1, f:(c, R, t, f) => { const q = 1 + .12 * Math.sin(t * 16); linie(c, f, 2.6, () => { c.beginPath(); c.ellipse(0, 0, R * 1.35 * q, R * 1.35 / q, 0, 0, PI2); }); } },
+  rueckkehr:{ eb:0, f:(c, R, t, f) => { c.rotate(Math.sin(t * 4) * .3); linie(c, f, 2.6, () => { c.beginPath(); c.arc(-R * .2, 0, R * 1.45, 1.9, 4.4); }); const x = -R * .2 + Math.cos(4.4) * R * 1.45, y = Math.sin(4.4) * R * 1.45; druck(c, f, () => { c.beginPath(); c.moveTo(x, y - R * .1); c.lineTo(x + R * .55, y + R * .05); c.lineTo(x + R * .05, y + R * .45); c.closePath(); }); } },
+  wachsen:{ eb:0, f:(c, R, t, f) => { for (let i = 0; i < 2; i++){ const q = (t * 1.6 + i * .5) % 1; c.save(); c.globalAlpha *= 1 - q; linie(c, f, 1.6, () => { c.beginPath(); c.arc(0, 0, R * (1 + q * 1.2), 0, PI2); }); c.restore(); } } },
+  beschl:{ eb:0, f:(c, R, t, f, s) => { for (let i = -1; i <= 1; i++){ const L = R * (2 + .7 * s) * (i ? .7 : 1), o = (t * 40) % (R * .8); linie(c, f, 1.5, () => { c.beginPath(); c.moveTo(-R * 1.1 - o * .3, i * R * .6); c.lineTo(-R * 1.1 - L, i * R * .6); }); } } },
+  schlange:{ eb:0, f:(c, R, t, f) => { const g = () => { c.beginPath(); for (let i = 0; i <= 10; i++){ const d = R * .6 + i * R * .35; c.lineTo(-d, Math.sin(t * 14 - i * .9) * R * .55 * (i / 10 + .3)); } }; c.lineCap = 'round'; c.strokeStyle = TINTE; c.lineWidth = R * .55; g(); c.stroke(); c.strokeStyle = f; c.lineWidth = R * .28; g(); c.stroke(); } },
+  blei:{ eb:2, f:(c, R) => { c.fillStyle = '#3d4b50'; c.beginPath(); c.arc(-R * .1, R * .05, R * .38, 0, PI2); c.fill(); c.fillStyle = '#7d8f93'; c.beginPath(); c.arc(-R * .22, -R * .08, R * .12, 0, PI2); c.fill(); } },
+  streu:{ eb:1, f:(c, R, t, f) => { for (let i = 0; i < 4; i++){ const a = i / 4 * PI2 + .4 + Math.sin(t * 3 + i) * .2; druck(c, f, () => { c.beginPath(); c.arc(Math.cos(a) * R * 1.3 - R * .3, Math.sin(a) * R * 1.3, R * .18, 0, PI2); }); } } },
+  glas:{ eb:2, f:(c, R) => { c.strokeStyle = '#ffffff'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(-R * .5, -R * .2); c.lineTo(R * .1, -R * .62); c.moveTo(-R * .2, R * .12); c.lineTo(R * .45, -R * .3); c.stroke(); } },
+  hitz:{ eb:2, f:(c, R, t) => { c.fillStyle = Math.sin(t * 20) > 0 ? '#ff5340' : '#ffd45c'; c.beginPath(); c.arc(0, 0, R * .3, 0, PI2); c.fill(); } },
+  fernrohr:{ eb:1, f:(c, R) => { linie(c, '#cfe8ff', 1.6, () => { c.beginPath(); c.arc(R * 1.8, 0, R * .5, 0, PI2); }); c.strokeStyle = TINTE; c.lineWidth = 2; c.beginPath(); c.moveTo(R * .9, 0); c.lineTo(R * 1.3, 0); c.stroke(); } },
+  duennwand:{ eb:2, f:(c, R) => { c.strokeStyle = TINTE; c.lineWidth = 1.4; c.beginPath(); c.moveTo(-R * .7, -R * .4); c.lineTo(-R * .1, 0); c.lineTo(-R * .4, R * .6); c.moveTo(-R * .1, 0); c.lineTo(R * .5, -R * .2); c.stroke(); } },
+  hohlspitze:{ eb:2, f:(c, R) => { c.fillStyle = TINTE; c.beginPath(); c.arc(R * .35, 0, R * .28, 0, PI2); c.fill(); } },
+  blutsiegel:dorn, zwilling:dorn, fluchkette:dorn, hunger:dorn, totenglocke:dorn
+};
+GL.MERKNAME = { slow:'Eiszacken', kette:'Funkenbögen', burn:'Flammenzungen', schild:'Wabenring', krit:'Glanzstern', gift:'Giftblasen', magnet:'Magnetkreis', spaltung:'Splitter an der Seite', explosion:'Zündschnur', mark:'Fadenkreuz', flutstoss:'Bugwelle', betaeubung:'Sternchen', aderlass:'Fänge', ziel:'Auge', durch:'Speerspitze', prall:'Gummiring', rueckkehr:'Rücklaufbogen', wachsen:'Wachstumsringe', beschl:'Fahrtstreifen', schlange:'Schlangenschwanz', blei:'Bleikern', streu:'Schrot', glas:'Glasschliff', hitz:'Glutkern', fernrohr:'Linse', duennwand:'Risse', hohlspitze:'Hohlspitze', blutsiegel:'Dornenkranz', zwilling:'Dornenkranz', fluchkette:'Dornenkranz', hunger:'Dornenkranz', totenglocke:'Dornenkranz' };
+/* Farben der Zutaten einer Synergie */
+GL.synFarben = y => { const F = (y.a || []).map(a => GL.AUGMENTE[a] && GL.AUGMENTE[a].f).filter(Boolean); if (y.h) F.unshift('#65ead4'); if (y.g) F.unshift('#ff8a3c'); while (F.length < 2) F.push(F[0] || '#ffc23d'); return F; };
+/* Zopf: die Farben der Zutaten verflechten sich hinter dem Schuss */
+const zopf = (c, R, t, F, i) => { const g = sg => { c.beginPath(); for (let j = 0; j <= 12; j++){ const d = R * .4 + j * R * .32; c.lineTo(-d, sg * Math.sin(t * 12 - j * .8) * R * (.45 + .04 * j) + (i - 1) * R * .12); } }; c.lineCap = 'round'; for (const [sg, col] of [[1, F[0]], [-1, F[1]]]){ c.strokeStyle = TINTE; c.lineWidth = R * .42; g(sg); c.stroke(); c.strokeStyle = col; c.lineWidth = R * .22; g(sg); c.stroke(); } };
+const SYNMERK = {
+  nebel:{ eb:0, f:(c, R, t, F) => { for (let i = 0; i < 4; i++){ const d = R * (1 + i * .8), q = R * (.5 + i * .12) * (1 + .1 * Math.sin(t * 5 + i)); druck(c, i % 2 ? F[0] : '#b6e86a', () => { c.beginPath(); c.arc(-d, Math.sin(t * 3 + i) * R * .4, q, 0, PI2); }); } } },
+  frost:{ eb:0, f:(c, R, t) => { for (let i = 0; i < 2; i++) zunge(c, R, t, R * 2.5 + Math.sin(t * 23 + i) * R * .3, (i ? -1 : 1) * R * .35, i, ['#7fd8ff', '#f2fdff']); } },
+  gabel:{ eb:1, f:(c, R, t, F) => { const fl = Math.floor(t * 12) % 3; linie(c, F[1], 1.7, () => { c.beginPath(); c.moveTo(R * .8, 0); c.lineTo(R * 1.5, R * .2 * (fl - 1)); c.lineTo(R * 2, -R * .5); c.moveTo(R * 1.5, R * .2 * (fl - 1)); c.lineTo(R * 2.1, R * .55); }); } },
+  stern:{ eb:1, f:(c, R, t, F) => { for (let i = 0; i < 2; i++){ const a = t * 3.5 + i * Math.PI; c.save(); c.translate(Math.cos(a) * R * 1.7, Math.sin(a) * R * 1.7); c.rotate(-t * 4); druck(c, F[i], () => { c.beginPath(); for (let j = 0; j < 10; j++){ const w = j / 10 * PI2, q = j % 2 ? R * .2 : R * .5; c.lineTo(Math.cos(w) * q, Math.sin(w) * q); } c.closePath(); }); c.restore(); } } },
+  strudel:{ eb:0, f:(c, R, t, F) => { c.rotate(-t * 6); for (let i = 0; i < 3; i++) linie(c, F[i % 2], 1.6, () => { c.beginPath(); c.arc(0, 0, R * (1.3 + i * .35), i * 2.1, i * 2.1 + 1.6); }); } },
+  welle:{ eb:0, f:(c, R, t, F) => { for (let i = 0; i < 3; i++){ const d = R * (1.1 + i * .7); linie(c, F[i % 2], 1.8, () => { c.beginPath(); c.arc(-d, Math.sin(t * 8 + i) * R * .3, R * .55, -2.4, -.6); }); } } },
+  schleif:{ eb:0, f:(c, R, t, F) => { c.strokeStyle = '#8a5a2e'; c.lineWidth = 2.4; c.setLineDash([4, 3]); c.beginPath(); c.moveTo(-R * .8, 0); c.quadraticCurveTo(-R * 2.2, Math.sin(t * 6) * R * .8, -R * 3.4, 0); c.stroke(); c.setLineDash([]); } },
+  sog:{ eb:1, f:(c, R, t, F) => { linie(c, F[0], 1.4, () => { c.beginPath(); c.ellipse(0, 0, R * 2, R * .8, 0, 0, PI2); }); const a = t * 5; druck(c, F[1], () => { c.beginPath(); c.arc(Math.cos(a) * R * 2, Math.sin(a) * R * .8, R * .3, 0, PI2); }); } }
+};
+/* Merkmale auch an den eigenen Angriffen der Charaktere: Fische, Fallen und über merkSpawn an Hieben, Blitzen, Flammen und Entladungen */
+const lookVon = b => { for (const s of (b && b.sl) || []) if (s && s.s && s.s.aug && s.s.aug.look) return s.s.aug; return null; };
+const bw0 = SP.brutwesen; if (bw0) SP.brutwesen = function(b, f, al){ const W = lookVon(b); if (!W || f.typ === 'schatten' || f.typ === 'boje') return bw0.call(this, b, f, al); const x = f.px + (f.x - f.px) * al, y = f.py + (f.y - f.py) * al, ux = (f.x - f.px) || 1, uy = f.y - f.py; this.augMerk(W.look, W.syn, x, y, ux, uy, 7.5, this.T, 0); const res = bw0.call(this, b, f, al); this.augMerk(W.look, W.syn, x, y, ux, uy, 5.5, this.T, 2); this.augMerk(W.look, W.syn, x, y, ux, uy, 7.5, this.T, 1); return res; };
+const tr0 = SP.traps; if (tr0) SP.traps = function(b, G){ const res = tr0.call(this, b, G), W = lookVon(b); if (W && b.fa) for (const t of b.fa){ const ux = Math.cos(this.T * .7 + t.x), uy = Math.sin(this.T * .7 + t.x); this.augMerk(W.look, W.syn, t.x, t.y, ux, uy, 8, this.T, 0); this.augMerk(W.look, W.syn, t.x, t.y, ux, uy, 6, this.T, 2); this.augMerk(W.look, W.syn, t.x, t.y, ux, uy, 8, this.T, 1); } return res; };
+/* Varianten für Muster- und Form-Augments: auch sie hinterlassen ein Zeichen */
+const geist = (c, R, x, y, f) => { c.save(); c.globalAlpha *= .75; c.strokeStyle = TINTE; c.lineWidth = 3; c.beginPath(); c.arc(x, y, R * .45, 0, PI2); c.stroke(); c.strokeStyle = f; c.lineWidth = 1.6; c.stroke(); c.restore(); };
+Object.assign(MERK, {
+  doppel:{ eb:0, f:(c, R, t, f) => { geist(c, R, -R * .9, -R * 1.05, f); geist(c, R, -R * .9, R * 1.05, f); } },
+  faecher:{ eb:0, f:(c, R, t, f) => { for (const a of [-.45, 0, .45]) linie(c, f, 1.4, () => { c.beginPath(); c.moveTo(-R * 1.05, 0); c.lineTo(-R * 1.05 - Math.cos(a) * R * 1.3, Math.sin(a) * R * 1.3); }); } },
+  rueck:{ eb:0, f:(c, R, t, f) => druck(c, f, () => { c.beginPath(); c.moveTo(-R * 2.1, 0); c.lineTo(-R * 1.3, -R * .45); c.lineTo(-R * 1.45, 0); c.lineTo(-R * 1.3, R * .45); c.closePath(); }) },
+  spirale:{ eb:1, f:(c, R, t, f) => { c.rotate(t * 7); linie(c, f, 1.5, () => { c.beginPath(); for (let i = 0; i <= 16; i++){ const a = i / 16 * PI2 * 1.25, q = R * (1 + i * .05); c.lineTo(Math.cos(a) * q, Math.sin(a) * q); } }); } },
+  salve:{ eb:0, f:(c, R, t, f) => { for (let i = 1; i <= 3; i++) druck(c, f, () => { c.beginPath(); c.rect(-R * (1 + i * .7), -R * .12, R * .45, R * .24); }); } },
+  kreuz:{ eb:2, f:(c, R, t, f) => { c.rotate(t * 2); linie(c, f, 1.6, () => { c.beginPath(); c.moveTo(-R * .45, 0); c.lineTo(R * .45, 0); c.moveTo(0, -R * .45); c.lineTo(0, R * .45); }); } },
+  kranz:{ eb:1, f:(c, R, t, f) => { c.rotate(-t * 2.5); for (let i = 0; i < 6; i++){ const a = i / 6 * PI2; druck(c, f, () => { c.beginPath(); c.arc(Math.cos(a) * R * 1.45, Math.sin(a) * R * 1.45, R * .16, 0, PI2); }); } } },
+  geschoss:{ eb:2, f:(c, R, t, f) => { c.strokeStyle = TINTE; c.lineWidth = 1.6; c.beginPath(); c.arc(0, 0, R * .62, 0, PI2); c.stroke(); } },
+  nahkampf:{ eb:1, f:(c, R, t, f) => { for (const g of [-1, 1]) druck(c, '#dfead2', () => { c.beginPath(); c.moveTo(-R * .3, g * R * .85); c.quadraticCurveTo(R * .5, g * R * 1.55, R * 1.2, g * R * .95); c.quadraticCurveTo(R * .4, g * R * 1.15, -R * .3, g * R * .85); c.closePath(); }); } },
+  schwarm:{ eb:0, f:(c, R, t, f) => { const w = Math.sin(t * 16) * R * .3; druck(c, f, () => { c.beginPath(); c.moveTo(-R * .7, 0); c.lineTo(-R * 1.6, -R * .6 + w); c.lineTo(-R * 1.35, w * .5); c.lineTo(-R * 1.6, R * .6 + w); c.closePath(); }); } },
+  falle:{ eb:1, f:(c, R, t, f) => { c.rotate(t * 1.5); c.fillStyle = TINTE; c.beginPath(); for (let i = 0; i < 16; i++){ const a = i / 16 * PI2, q = i % 2 ? R * 1.12 : R * 1.42; c.lineTo(Math.cos(a) * q, Math.sin(a) * q); } c.closePath(); c.lineWidth = 2.2; c.strokeStyle = '#dfead2'; c.stroke(); } },
+  ladung:{ eb:1, f:(c, R, t, f) => { const n = 1 + Math.floor((t * 3) % 3); for (let i = 0; i < n; i++) linie(c, '#ffd45c', 1.4, () => { c.beginPath(); c.arc(0, 0, R * (1.15 + i * .28), -.7, .7); }); } },
+  strahl:{ eb:0, f:(c, R, t, f) => { c.strokeStyle = TINTE; c.lineWidth = R * .5; c.beginPath(); c.moveTo(R * .5, 0); c.lineTo(R * 2.6, 0); c.stroke(); c.strokeStyle = '#fff1c4'; c.lineWidth = R * .22; c.stroke(); } },
+  bumerang:{ eb:1, f:(c, R, t, f) => { const a = t * 5; c.translate(Math.cos(a) * R * 1.55, Math.sin(a) * R * 1.55); c.rotate(t * 12); druck(c, f, () => { c.beginPath(); c.arc(0, 0, R * .75, .4, 5.9); c.arc(R * .3, 0, R * .55, 5.7, .6, true); c.closePath(); }); } },
+  orbit:{ eb:1, f:(c, R, t, f) => { const a = t * 6; druck(c, f, () => { c.beginPath(); c.arc(Math.cos(a) * R * 1.6, Math.sin(a) * R * 1.6, R * .26, 0, PI2); }); } }
+});
+Object.assign(GL.MERKNAME, { doppel:'Zwillingsring', faecher:'Fächerkerben', rueck:'Heckspitze', spirale:'Spiralband', salve:'Salvenstriche', kreuz:'Kreuzschnitt', kranz:'Perlenkranz', geschoss:'Kernring', nahkampf:'Klingen', schwarm:'Flosse', falle:'Sägezahn', ladung:'Ladebögen', strahl:'Lichtnadel', bumerang:'Sichel', orbit:'Trabant' });
+SP.merkW = function(b){ return lookVon(b); };
 Object.assign(SP, {
   /* Ein Schuss der Waffe */
   augSchuss(p, x, y, ux, uy, l, G, vp){ const c = this.c, X = p.ax || {}, L = X.look || { c1:'#ffe9b0', c2:'#dfead2', form:'rund', spur:'keine' }, r = Math.max(3.5, p.r), T = this.T;
@@ -5944,6 +6078,8 @@ Object.assign(SP, {
     else if (L.spur === 'rauch'){ c.globalCompositeOperation = 'source-over'; c.fillStyle = '#1a0606'; for (let i = 1; i <= 3; i++){ c.globalAlpha = .45 - i * .1; c.beginPath(); c.arc(x - ux * i * 8 + Math.sin(T * 9 + i) * 2, y - uy * i * 8, r * (.55 + i * .15), 0, PI2); c.fill(); } c.globalCompositeOperation = 'lighter'; }
     else { c.globalAlpha = .6; c.strokeStyle = L.c2; c.lineWidth = r * .7; c.beginPath(); c.moveTo(x, y); c.lineTo(x - ux * 11, y - uy * 11); c.stroke(); }
     G(L.c1, x, y, r * 2.8, .75 * vp);
+    /* Merkmale der Augments und Synergien hinter dem Körper */
+    const SY = X.s && X.s.s && X.s.s.aug && X.s.s.aug.syn; c.globalAlpha = 1; this.augMerk(L, SY, x, y, ux, uy, r * 1.25, T, 0);
     /* Körper */
     c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; c.save(); c.translate(x, y); c.rotate(X.typ === 'bumerang' || X.klinge ? T * 16 : Math.atan2(uy, ux));
     const koerper = (f, k) => { c.fillStyle = f; c.beginPath(); const R = r * k;
@@ -5957,12 +6093,13 @@ Object.assign(SP, {
     koerper(L.fluch ? '#c8231a' : TINTE, 1.32); koerper(L.c1, 1); koerper(L.c2, .45);
     if (X.klinge){ c.strokeStyle = TINTE; c.lineWidth = 4; for (let i = 0; i < 3; i++){ const a = i / 3 * PI2; c.beginPath(); c.moveTo(Math.cos(a) * r, Math.sin(a) * r); c.lineTo(Math.cos(a + .5) * X.klinge * .9, Math.sin(a + .5) * X.klinge * .9); c.stroke(); } c.strokeStyle = L.c2; c.lineWidth = 2; for (let i = 0; i < 3; i++){ const a = i / 3 * PI2; c.beginPath(); c.moveTo(Math.cos(a) * r, Math.sin(a) * r); c.lineTo(Math.cos(a + .5) * X.klinge * .9, Math.sin(a + .5) * X.klinge * .9); c.stroke(); } }
     if (L.form === 'ringe'){ c.strokeStyle = L.c1; c.lineWidth = 1.6; c.globalAlpha = .7; c.beginPath(); c.arc(0, 0, r * 1.9 + Math.sin(T * 12) * 2, 0, PI2); c.stroke(); }
-    c.restore(); c.globalAlpha = 1; },
+    c.restore(); c.globalAlpha = 1; this.augMerk(L, SY, x, y, ux, uy, r * 1.25, T, 2); this.augMerk(L, SY, x, y, ux, uy, r * 1.25, T, 1); },
   /* Orbit-Kugeln und Abzeichen am Helden */
   augHeld(b, x, y){ const c = this.c, T = this.T;
     /* Gestalten: drei Augments einer Familie verwandeln die Figur. Je Familie ein eigenes Motiv in Linolschnitt */
     for (const s of b.sl){ if (!s || !s.s.aug || !s.s.aug.gestalt || !s.s.aug.gestalt.length) continue; s.s.aug.gestalt.forEach((f, k) => this.gestalt(f, x, y, T, k)); break; }
-    for (const s of b.sl){ if (!s || !s.s.aug) continue; const W = s.s.aug, L = W.look;
+    for (const s of b.sl){ if (!s || !s.s.aug || !s.s.aug.syn || !s.s.aug.syn.length) continue; this.synKranz(b, s.s.aug.syn, x, y); break; }
+    for (const s of b.sl){ if (!s || !s.s.aug) continue; const W = s.s.aug, L = W.look; this.lookJ = L; this.synJ = W.syn;
       if (s.orb || s.zusatzSlot?.orb) for (const o of s.orb || s.zusatzSlot.orb){ const X = o.x - b.hero.x + x, Y = o.y - b.hero.y + y, art = s.zusatzSlot?.orb ? s.zusatzSlot.s.aug.art : W.art, r = art === 'orbit' ? 13 : art === 'minen' ? 10 : 8;
         c.globalAlpha = .35; c.strokeStyle = L.c2; c.lineWidth = 1.5; c.setLineDash([3, 5]); c.beginPath(); c.moveTo(x, y); c.lineTo(X, Y); c.stroke(); c.setLineDash([]); c.globalAlpha = 1;
         c.save(); c.translate(X, Y); c.rotate(T * (art === 'orbit' ? 9 : 2));
@@ -5970,19 +6107,54 @@ Object.assign(SP, {
         else if (art === 'minen'){ for (const [f, k] of [[TINTE, 1.3], ['#ff5340', 1]]){ c.fillStyle = f; c.beginPath(); c.arc(0, 0, r * k, 0, PI2); c.fill(); } c.fillStyle = '#ffc23d'; c.beginPath(); c.arc(0, 0, 3, 0, PI2); c.fill(); }
         else if (art === 'reigen'){ c.rotate(-T * 2 + Math.atan2(Y - y, X - x) + 1.57); for (const [f, k] of [[TINTE, 1.25], [L.c1, 1]]){ c.fillStyle = f; c.beginPath(); c.ellipse(0, 0, r * k, r * .5 * k, 0, 0, PI2); c.fill(); } }
         else { for (const [f, k] of [[TINTE, 1.35], [L.c1, 1], [L.c2, .4]]){ c.fillStyle = f; c.beginPath(); c.arc(0, 0, r * k, 0, PI2); c.fill(); } }
-        c.restore(); }
+        c.restore(); this.augMerk(L, W.syn, X, Y, -(Y - y), X - x, r * .7, T, 0); this.augMerk(L, W.syn, X, Y, -(Y - y), X - x, r * .7, T, 1); }
       /* Abzeichen: an Schultern und Laterne, die stärksten zuerst */
       const alle = L.abz || [], start=alle.length>8 ? Math.floor(T/2)*8%alle.length : 0, A=alle.length>8 ? Array.from({length:8},(_,i)=>alle[(i+start)%alle.length]) : alle, n = A.length; for (let i = 0; i < n; i++){ const a = -2.75 + i / Math.max(1, n - 1) * 2.4 * Math.min(1, n / 5), X = x + Math.cos(a) * 31, Y = y - 6 + Math.sin(a) * 26 + Math.sin(T * 2 + i) * 1.2, R = i < 2 ? 5.6 : 4.4;
         c.fillStyle = A[i].art === 'fluch' ? '#c8231a' : TINTE; form(c, A[i].art, X, Y, R + 2); c.fill(); c.fillStyle = A[i].f; form(c, A[i].art, X, Y, R); c.fill(); }
       if (L.fluch){ c.globalAlpha = .22 + .08 * Math.sin(T * 3); c.strokeStyle = '#c8231a'; c.lineWidth = 3; c.beginPath(); c.arc(x, y, 36, 0, PI2); c.stroke(); c.globalAlpha = 1; } } },
   /* Effekte der Waffe */
-  augEffekt(f, k, q, G){ const c = this.c;
+  augEffekt(f, k, q, G){ const c = this.c; if (f.t === 'augmerkp'){ const x = f.x + Math.cos(f.a) * f.v * q, y = f.y + Math.sin(f.a) * f.v * q; c.save(); c.globalAlpha = Math.min(1, k * 1.8); for (const eb of [0, 2, 1]) this.augMerk(f.lk, f.sy, x, y, Math.cos(f.a), Math.sin(f.a), f.r, this.T, eb); c.restore(); return true; } if (f.lk && (f.t === 'aughieb' || f.t === 'augring')) this.merkBogen(f, k, q); if (f.lk && f.t === 'augstrahl') this.merkStrahl(f, k, q);
     if (f.t === 'augstrahl'){ c.save(); c.translate(f.x, f.y); c.rotate(f.a); c.globalCompositeOperation = 'lighter'; const w = f.br * (.6 + .4 * k); c.globalAlpha = .55 * k; c.fillStyle = f.c1; c.fillRect(0, -w, f.len, w * 2); c.globalAlpha = .9 * k; c.fillStyle = f.c2; c.fillRect(0, -w * .3, f.len * (.4 + .6 * Math.min(1, q * 4)), w * .6); c.restore(); c.globalCompositeOperation = 'source-over'; return true; }
     if (f.t === 'aughieb'){ c.globalAlpha = k * .8; c.strokeStyle = f.f; c.lineWidth = 4 + 6 * k; c.beginPath(); c.arc(f.x, f.y, f.r * (.7 + .3 * q), f.a - f.w, f.a + f.w); c.stroke(); c.globalAlpha = 1; return true; }
     if (f.t === 'augring'){ c.globalAlpha = k * .85; c.strokeStyle = TINTE; c.lineWidth = (f.dick ? 9 : 6) * k + 2; c.beginPath(); c.arc(f.x, f.y, f.r * (.25 + .75 * Math.min(1, q * 1.6)), 0, PI2); c.stroke(); c.strokeStyle = f.f; c.lineWidth = (f.dick ? 6 : 3.5) * k + 1; c.stroke(); c.globalAlpha = 1; return true; }
     if (f.t === 'augbiss'){ c.globalAlpha = k; c.strokeStyle = f.f; c.lineWidth = 3; c.beginPath(); c.moveTo(f.x, f.y); c.lineTo(f.x2, f.y2); c.stroke(); c.globalAlpha = 1; return true; }
     if (f.t === 'augmagnet'){ c.globalAlpha = k * .6; c.strokeStyle = '#b7a0ff'; c.lineWidth = 2; c.setLineDash([4, 6]); c.beginPath(); c.arc(f.x, f.y, f.r * k, 0, PI2); c.stroke(); c.setLineDash([]); c.globalAlpha = 1; return true; }
     return false; },
+  /* Synergien im Kampf: geschnittene Sterne kreisen um die Figur, zu Beginn drucken sich die Namen nacheinander auf */
+  synKranz(b, L, x, y){ const c = this.c, T = this.T, F = { aug:'#ffc23d', held:'#65ead4', mod:'#ff8a3c' }, n = Math.min(8, L.length);
+    for (let i = 0; i < n; i++){ const s = GL.SYNERGIEN[L[i]]; if (!s) continue; const a = T * .8 + i / n * PI2, px = x + Math.cos(a) * 42, py = y + 6 + Math.sin(a) * 15, r = 6 + 2 * (Math.sin(a) + 1) / 2;
+      c.save(); c.translate(px, py); c.rotate(T * 2 + i);
+      for (const [f, k] of [[TINTE, 1.45], [F[s.art] || '#ffc23d', 1]]){ c.fillStyle = f; c.beginPath(); for (let j = 0; j < 8; j++){ const w = j / 8 * PI2, q = (j % 2 ? .42 : 1) * r * k; c.lineTo(Math.cos(w) * q, Math.sin(w) * q); } c.closePath(); c.fill(); }
+      c.restore(); }
+    const t0 = b.t || 0; if (t0 > 5) return;
+    c.save(); c.font = '400 15px GLTitel, Impact, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    L.slice(0, 5).forEach((id, i) => { const s = GL.SYNERGIEN[id], t = t0 - .3 - i * .4; if (!s || t < 0 || t > 2.4 - i * .25) return; const tEnde = 2.4 - i * .25;
+      const e = Math.min(1, t / .16), k = 1.6 - .6 * e, w = c.measureText(s.n).width + 16, h = 21, px = x + (i % 2 ? 12 : -12), py = y - 60 - i * 25 - t * 6;
+      c.globalAlpha = t > tEnde - .4 ? (tEnde - t) / .4 : 1; c.save(); c.translate(px, py); c.rotate((i % 2 ? 1 : -1) * .06); c.scale(k, k);
+      c.fillStyle = TINTE; c.beginPath(); c.moveTo(-w / 2 - 2, -h / 2 + 1); c.lineTo(w / 2 + 3, -h / 2 - 1); c.lineTo(w / 2 + 4, h / 2 + 3); c.lineTo(-w / 2 + 1, h / 2 + 3); c.closePath(); c.fill();
+      c.fillStyle = F[s.art] || '#ffc23d'; c.beginPath(); c.moveTo(-w / 2, -h / 2 + 2); c.lineTo(w / 2, -h / 2); c.lineTo(w / 2 + 1, h / 2); c.lineTo(-w / 2 + 2, h / 2 + 1); c.closePath(); c.fill();
+      c.fillStyle = TINTE; c.fillText(s.n, 0, 1); c.restore(); });
+    c.restore(); },
+  /* Merkmale aller Augments und Synergien an einem Punkt in Flugrichtung. eb: 0 hinter dem Körper, 2 auf dem Körper, 1 darum */
+  augMerk(L, SY, x, y, ux, uy, r, T, eb){ const M = L && L.abz; if (!M || !M.length) return; const c = this.c, ph = (x * .013 + y * .017) % PI2, liste = M.filter(m => MERK[m.id]).slice(0, MERK_MAX);
+    c.save(); c.globalCompositeOperation = 'source-over'; c.translate(x, y); c.rotate(Math.atan2(uy, ux)); c.lineCap = 'round'; c.lineJoin = 'round';
+    for (const m of liste){ const d = MERK[m.id]; if (d.eb !== eb) continue; c.save(); d.f(c, r, T + ph, m.f || '#ffc23d', Math.min(2.2, .8 + .2 * (m.n || 1))); c.restore(); }
+    if (SY && SY.length) for (let i = 0; i < Math.min(3, SY.length); i++){ const y0 = GL.SYNERGIEN[SY[i]]; if (!y0) continue; const d = y0.sp && SYNMERK[y0.sp.art], F = GL.synFarben(y0);
+      if (d){ if (d.eb === eb){ c.save(); d.f(c, r, T + ph + i, F); c.restore(); } } else if (eb === 0){ c.save(); zopf(c, r, T + ph + i * 2.1, F, i); c.restore(); } }
+    c.restore(); },
+  /* Merkmale auch an Hieben und Ringen: entlang des Bogens */
+  merkBogen(f, k, q){ const c = this.c, P = []; if (f.t === 'aughieb'){ const rr = f.r * (.7 + .3 * q); for (let i = 0; i < 3; i++){ const a = f.a - f.w + (i + .5) / 3 * 2 * f.w; P.push([f.x + Math.cos(a) * rr, f.y + Math.sin(a) * rr, a + 1.57]); } }
+    else { const rr = f.r * (.25 + .75 * Math.min(1, q * 1.6)); for (let i = 0; i < 6; i++){ const a = i / 6 * PI2 + .3; P.push([f.x + Math.cos(a) * rr, f.y + Math.sin(a) * rr, a + 1.57]); } }
+    c.save(); c.globalAlpha = Math.min(1, k * 1.4); for (const [x, y, a] of P) for (const eb of [0, 2, 1]) this.augMerk(f.lk, f.sy, x, y, Math.cos(a), Math.sin(a), 5.5, this.T, eb); c.restore(); },
+  /* Kurze Merkmal-Punkte an Angriffen ohne eigenes Geschoss */
+  merkSpawn(t, e, h){ const L = this.lookJ; if (!L || !L.abz || !L.abz.some(m => MERK[m.id])) return; const S = this.synJ, P = (x, y, a, v, l, r) => this.ef({ t:'augmerkp', x, y, a, v, l, r, lk:L, sy:S });
+    if (t === 'blitz'){ P(e.c, e.d, Math.atan2(e.d - e.b, e.c - e.a), 0, .25, 5); }
+    else if (t === 'schwung'){ for (let i = 0; i < 3; i++){ const a = e.a - e.c + (i + .5) / 3 * 2 * e.c; P(h.x + Math.cos(a) * e.b * .85, h.y + Math.sin(a) * e.b * .85, a + 1.57, 0, .22, 5.5); } }
+    else if (t === 'flamme'){ for (let i = -1; i <= 1; i++){ const a = e.a + i * .3; P(h.x + Math.cos(a) * 16, h.y + Math.sin(a) * 16, a, e.b * 2.1, .4, 5); } }
+    else if (t === 'entladung' && e.b >= 1){ for (let i = 0; i < 6; i++){ const a = i / 6 * PI2; P(h.x, h.y, a, 60 + 26 * e.b, .3, 5.5); } } },
+  /* Strahl: Zeichen entlang der Linie */
+  merkStrahl(f, k, q){ const n = Math.max(2, Math.min(6, f.len / 45 | 0)), ux = Math.cos(f.a), uy = Math.sin(f.a), c = this.c; c.save(); c.globalAlpha = Math.min(1, k * 1.6);
+    for (let i = 0; i < n; i++){ const d = f.len * (i + .5) / n * Math.min(1, q * 4 + .3); for (const eb of [0, 2, 1]) this.augMerk(f.lk, f.sy, f.x + ux * d, f.y + uy * d, ux, uy, Math.max(4.5, f.br * .55), this.T + i * .7, eb); } c.restore(); },
   /* Motiv einer Gestalt um die Figur: Glut Flammen, Strom Funken, Tiefe Blasen, Schwarm Fische, Spiegel Scherben, Gold Münzen */
   gestalt(f, x, y, T, k){ const c = this.c, F = GL.FAMILIEN[f], col = F.farbe, n = 5, R = 30 + k * 7;
     const tinte = (g) => { c.fillStyle = TINTE; g(1.35); c.fill(); c.fillStyle = col; g(1); c.fill(); };
@@ -6000,9 +6172,9 @@ Object.assign(SP, {
   augEreignis(e, h, K){
     switch (e.t){
       case 'auggold': this.spritz(e.a, e.b, 5, '#ffc23d', 120, .4, 3); return true;
-      case 'augstrahl': this.ef({ t:'augstrahl', x:e.a, y:e.b, a:e.c, len:e.d, br:e.f, c1:e.g.c1 || e.g, c2:e.g.c2 || '#fff1c4', l:.2 }); return true;
-      case 'aughieb': this.ef({ t:'aughieb', x:e.a, y:e.b, a:e.c, r:e.d, w:e.f, f:e.g, l:.2 }); return true;
-      case 'augring': this.ef({ t:'augring', x:e.a, y:e.b, r:e.c, f:e.d, l:.3 }); return true;
+      case 'augstrahl': this.ef({ t:'augstrahl', x:e.a, y:e.b, a:e.c, len:e.d, br:e.f, c1:e.g.c1 || e.g, c2:e.g.c2 || '#fff1c4', l:.2, lk:this.lookJ, sy:this.synJ }); return true;
+      case 'aughieb': this.ef({ t:'aughieb', x:e.a, y:e.b, a:e.c, r:e.d, w:e.f, f:e.g, l:.2, lk:this.lookJ, sy:this.synJ }); return true;
+      case 'augring': this.ef({ t:'augring', x:e.a, y:e.b, r:e.c, f:e.d, l:.3, lk:this.lookJ, sy:this.synJ }); return true;
       case 'augglocke': this.ef({ t:'augring', x:e.a, y:e.b, r:e.c, f:'#c8231a', l:.6, dick:1 }); K('glocke'); return true;
       case 'auglaich': this.spritz(e.a, e.b, 14, e.c, 200, .5, 4); return true;
       case 'augbiss': this.ef({ t:'augbiss', x:e.a, y:e.b, x2:e.c, y2:e.d, f:e.f, l:.12 }); return true;
@@ -7049,6 +7221,12 @@ const qA = it => it && it.k && it.k[0] === 'w' ? ` data-q="${[it.k, it.l || 1, i
 /* Text mit erklärbaren Begriffen. mk für Fließtext, mn für Beschriftungen auf Knöpfen */
 const mk = (t, it) => GL.mark(t, { it }), mn = t => GL.mark(t, { nm:1 });
 const ding = (k, n, cls) => `<span class="ding ${cls || ''}"><img src="${bildUrl(k)}" alt="" draggable="false">${n ? kerben(+String(n).replace(',', '.')) : ''}</span>`;
+/* Synergie-Karten: Zutaten als gedruckte Marken, Farbe nach Art (Augment gelb, Charakter türkis, Mod orange) */
+const SYNFARBE = { aug:'#ffc23d', held:'#65ead4', mod:'#ff8a3c' };
+const synZutaten = y => [...(y.h ? ['h:' + y.h] : []), ...(y.g ? ['g:' + y.g] : []), ...(y.a || []).map(a => 'a:' + a)];
+const heldBilder = {}, heldUrl = id => heldBilder[id] || (heldBilder[id] = (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 120; const c = cv.getContext('2d'); c.translate(60, 66); c.scale(.42, .42); try { GL.FIGUR[id](c, .4); } catch (e) {} return cv.toDataURL(); })());
+const zutat = k => k[0] === 'h' ? `<span class="ding held"><img src="${heldUrl(k.slice(2))}" alt="" draggable="false"></span>` : ding(k);
+const synKarte = y => `<div class="synkarte" style="--f:${SYNFARBE[y.art] || '#ffc23d'}"><span class="synteile">${synZutaten(y).map(zutat).join('<i class="plus">+</i>')}</span><div><strong>${esc(y.n)}</strong><small>${esc(GL.synBed(y))}</small><p class="txt">${mk(GL.synText(y, wenig()))}</p></div></div>`;
 const artName = { w:'Waffe', g:'Mod', r:'Relic', s:'Blessing', d:'Duo-Blessing', c:'Charm', a:'Augment' };
 const FARBEN = ['', '#8dbbad', '#dfead2', '#ffc23d', '#0a1d23', '#dfead2'];
 const besitzN = k => { const r = A.run, i = k.slice(2); if (k[0] === 'a') return GL.augStapel(r)[i] || 0; return k[0] === 'r' ? r.relics[i] || 0 : k[0] === 's' ? r.boons[i] || 0 : k[0] === 'd' ? (r.duos.includes(i) ? 1 : 0) : (GL.findeGleich(r, k) || { l:0 }).l; };
@@ -7067,7 +7245,7 @@ function synBlock(r){ if (!r.aug) return ''; const L = GL.synLage(r), Y = L.akti
   const gabe=GL.gabeVon(r);
   const gabeText=gabe?'<h4>'+esc(gabe.n)+'</h4><p class="txt">'+esc(gabe.t)+'</p>':'';
   return gabeText+(r.akt>=2?'<h4>Tiefendruck · ×'+GL.tiefenFaktor(r,L).toFixed(2).replace('.',',')+'</h4><p class="txt">Augments, Synergien und Gestalten verstärken ab Akt III deinen Waffenschaden.</p>':'')+zusatz+info+(g.length ? `<p class="txt gestz">${g.map(x => `<b style="color:${x.farbe}">${esc(x.gestalt)}</b>: ${mk(GL.primText(x.e))}.`).join(' ')}</p>` : '')
-    + (Y.length ? `<h4>${mk('Synergien')} <small>${Y.length}</small></h4>${Y.map(y => `<p class="txt synz"><b>${esc(y.n)}</b> <small>${esc(GL.synBed(y))}</small><br>${mk(GL.synText(y,wenig()))}</p>`).join('')}` : '')
+    + schussVorschau() + (Y.length ? `<h4>${mk('Synergien')} <small>${Y.length}</small></h4><div class="synliste">${Y.map(synKarte).join('')}</div>` : '')
     + (m.length ? `<p class="txt leise">${mk('Mods an der Waffe')}: ${m.join(', ')}.</p>` : '')
     + (L.sp.deck && L.sp.deck.karte ? `<p class="txt">${mk('Lochkarte')}: ${mk('beim ersten Schuss zählt')} ${esc(GL.AUGMENTE[L.sp.deck.karte].n)} ×${GL.num(L.sp.deck.f)}.</p>` : '')
     + (r.kapsel ? `<p class="txt">${mk('Speicherkapsel')}: ${esc(GL.def(r.kapsel.k).n)} ${mk('wartet an der Werkbank.')}</p>` : ''); }
@@ -7142,7 +7320,7 @@ function bankKnopf(){ const r = A.run, n = r.aug ? 0 : r.teile.length, b = r.aug
 /* Ein Mythic liegt im Reward, sein Auftritt lief noch nicht */
 const mythDran = () => { const r = A.run; return !!(r && r.phase === 'belohnung' && r.d && r.d.myth && !r.d.myth.da); };
 /* Unlocks im Run: kleine Meldung am Rand, eine nach der anderen. Antippen schließt sie */
-const rand = []; let randUhr = 0; function randZeig(z){ if (z) rand.push(...z); const R = $('#rand'); if (!rand.length || R.classList.contains('da')) return; R.classList.toggle('unten', !!A.modal); const q0 = rand.shift(); if (q0 && q0.syn === 'aender'){ R.innerHTML = `<span class="ding synb gest" style="--f:#ff5340"></span><span><b>${q0.form ? 'Neue Form' : 'Synergie beendet'}</b>${esc(q0.form || q0.weg.join(', '))}${q0.form && q0.weg.length ? `<small>Beendet: ${esc(q0.weg.join(', '))}</small>` : ''}</span>`; R.classList.add('da', 'syn'); clearTimeout(randUhr); randUhr = setTimeout(randZu, 4600); return; } if (q0 && q0.syn === 'viele'){ const n = q0.l.map(x => x.startsWith('gestalt:') ? GL.FAMILIEN[x.slice(8)].gestalt : GL.SYNERGIEN[x].n); R.innerHTML = `<span class="ding synb gest" style="--f:#ffc23d"></span><span><b>${n.length} Synergien entdeckt</b>${esc(n.slice(0, 4).join(', '))}${n.length > 4 ? ` und ${n.length - 4} mehr` : ''}<small>${mk('Alles dazu im Build und im Codex.')}</small></span>`; R.classList.add('da', 'syn'); clearTimeout(randUhr); randUhr = setTimeout(randZu, 5200); K('gold'); return; } if (q0 && q0.syn){ const id = q0.syn, g = id.startsWith('gestalt:') ? GL.FAMILIEN[id.slice(8)] : null, y = g ? null : GL.SYNERGIEN[id]; R.innerHTML = `${g ? `<span class="ding synb gest" style="--f:${g.farbe}"></span>` : ding(y.a && y.a.length ? 'a:' + y.a[0] : 'g:' + y.g)}<span><b>${g ? 'Verwandlung' : 'Synergie entdeckt'}</b>${esc(g ? g.gestalt : y.n)}<small>${mk(g ? GL.primText(g.e) : GL.synText(y))}</small></span>`; R.classList.add('da'); R.classList.add('syn'); clearTimeout(randUhr); randUhr = setTimeout(randZu, 4600); if (klang) K('gold'); return; } R.classList.remove('syn'); const q = GL.ZIELE[q0]; R.innerHTML = `${q.kosm ? KRONE : ding(q.gibt.find(k => k[0] !== 'h') || 'w:handlaterne')}<span><b>Unlocked</b>${q.kosm ? mk(q.kosm) : esc(q.gibt.map(k => GL.def(k).n).join(', '))}${q.spaet ? '<small>ab dem nächsten Run</small>' : ''}</span>`; R.classList.add('da'); clearTimeout(randUhr); randUhr = setTimeout(randZu, 4600); }
+const rand = []; let randUhr = 0; function randZeig(z){ $('#rand').classList.remove('gross', 'still'); if (z) rand.push(...z); const R = $('#rand'); if (!rand.length || R.classList.contains('da')) return; R.classList.toggle('unten', !!A.modal); const q0 = rand.shift(); if (q0 && q0.syn === 'aender'){ R.innerHTML = `<span class="ding synb gest" style="--f:#ff5340"></span><span><b>${q0.form ? 'Neue Form' : 'Synergie beendet'}</b>${esc(q0.form || q0.weg.join(', '))}${q0.form && q0.weg.length ? `<small>Beendet: ${esc(q0.weg.join(', '))}</small>` : ''}</span>`; R.classList.add('da', 'syn'); clearTimeout(randUhr); randUhr = setTimeout(randZu, 4600); return; } if (q0 && q0.syn === 'merk'){ R.innerHTML = `${ding('a:' + q0.l[0])}<span><b>Neu am Schuss</b>${esc([...new Set(q0.l.map(x => GL.MERKNAME[x]))].join(', '))}<small>von ${esc(q0.l.map(x => GL.AUGMENTE[x].n).join(', '))}. Im Build unter „Dein Schuss“.</small></span>`; R.classList.add('da', 'syn'); clearTimeout(randUhr); randUhr = setTimeout(randZu, 4200); return; } if (q0 && q0.syn === 'viele'){ const n = q0.l.map(x => x.startsWith('gestalt:') ? GL.FAMILIEN[x.slice(8)].gestalt : GL.SYNERGIEN[x].n); R.style.setProperty('--f', '#ffc23d'); R.innerHTML = `<span class="sd-buehne"><i class="sd-stern"></i><span class="sd-zahl">${n.length}</span></span><span class="sd-text"><b>Synergien entdeckt</b><span class="sd-tags">${n.slice(0, 6).map((x, i) => `<i style="--i:${i}">${esc(x)}</i>`).join('')}</span><small>${n.length > 6 ? `und ${n.length - 6} mehr. ` : ''}${mk('Alles dazu im Build und im Codex.')}</small></span>`; R.classList.add('da', 'syn', 'gross'); R.classList.toggle('still', OPT.fund === 'aus'); clearTimeout(randUhr); randUhr = setTimeout(randZu, 5200); K('gold'); return; } if (q0 && q0.syn){ const id = q0.syn, g = id.startsWith('gestalt:') ? GL.FAMILIEN[id.slice(8)] : null, y = g ? null : GL.SYNERGIEN[id]; const teile = g ? g.l.slice(0, 3).map(a => 'a:' + a) : synZutaten(y).slice(0, 3), nT = teile.length; R.style.setProperty('--f', g ? g.farbe : SYNFARBE[y.art] || '#ffc23d'); R.innerHTML = `<span class="sd-buehne"><i class="sd-stern"></i>${teile.map((k, i) => { const m = i - (nT - 1) / 2; return `<span class="sd-teil" style="--x:${m * 66}px;--s:${Math.sign(m)}">${zutat(k)}</span>`; }).join('')}</span><span class="sd-text"><b>${g ? 'Verwandlung' : 'Synergie entdeckt'}</b><strong>${esc(g ? g.gestalt : y.n)}</strong><small>${mk(g ? GL.primText(g.e) : GL.synText(y))}</small></span>`; R.classList.add('da', 'syn', 'gross'); R.classList.toggle('still', OPT.fund === 'aus'); clearTimeout(randUhr); randUhr = setTimeout(randZu, 5400); if (klang) K('gold'); return; } R.classList.remove('syn'); const q = GL.ZIELE[q0]; R.innerHTML = `${q.kosm ? KRONE : ding(q.gibt.find(k => k[0] !== 'h') || 'w:handlaterne')}<span><b>Unlocked</b>${q.kosm ? mk(q.kosm) : esc(q.gibt.map(k => GL.def(k).n).join(', '))}${q.spaet ? '<small>ab dem nächsten Run</small>' : ''}</span>`; R.classList.add('da'); clearTimeout(randUhr); randUhr = setTimeout(randZu, 4600); }
 function randZu(){ clearTimeout(randUhr); const R = $('#rand'); if (!R.classList.contains('da')) return; R.classList.remove('da'); setTimeout(randZeig, 350); }
 /* Schmale Zeilen über den Optionen: gefundener Kern, Pakt, Truhe */
 const kernZeile = T => { const zu = A.run.funde.some(f => f.t === T.t && f.id === T.id) || A.taucht; return zu ? `<div class="zl zu"><img src="${GL.kernUrl(T.id)}" alt=""><span>Etwas glimmt</span></div>` : `<button class="zl" data-a="mehr" data-i="${['t', T.t, T.id, T.s].join()}"><img src="${GL.teilUrl(T, 120)}" alt=""><span><b>${mk(GL.SELTEN[T.s] + ' ' + GL.KERNE[T.id].n)}</b><span class="er"> liegt an der ${mk('Werkbank')}</span></span><i>i</i></button>`; };
@@ -7283,10 +7461,10 @@ const frei = k => k[0] === 'h' && GL.HELDEN[k.slice(2)].sperre === 'banner' ? ko
 /* Synergien im Codex: Zähler, Entdecktes mit Bedingung und Wirkung, der Rest als ??? */
 GL.synGefunden = () => (META.syn || []).filter(x => !x.startsWith('gestalt:')).length;
 function synCodex(){ const F = new Set(META.syn || []), Y = Object.values(GL.SYNERGIEN), N = Y.length, z = Y.filter(y => F.has(y.id)).length, fz = Object.keys(GL.FAMILIEN).filter(f => F.has('gestalt:' + f)).length;
-  const karte = y => F.has(y.id) ? `<div class="synk"><span class="synb">${(y.a || []).map(a => ding('a:' + a)).join('')}${y.g ? ding('g:' + y.g) : ''}</span><div><strong>${esc(y.n)}</strong><small>${esc(GL.synBed(y))}</small><p class="txt">${mk(GL.synText(y,wenig()))}</p></div></div>` : `<div class="synk fremd"><span class="synb"><b>???</b></span><div><strong>???</strong><small>${y.h ? esc(GL.HELDEN[y.h].n) + ' mit ???' : y.g ? 'ein Mod mit ???' : '??? + ???'}</small></div></div>`;
+  const karte = y => F.has(y.id) ? synKarte(y) : `<div class="synkarte fremd"><span class="synteile"><span class="ding"><b>???</b></span></span><div><strong>???</strong><small>${y.h ? esc(GL.HELDEN[y.h].n) + ' mit ???' : y.g ? 'ein Mod mit ???' : '??? + ???'}</small></div></div>`;
   let h = `<p class="synzahl"><b>${z}</b> von ${N} Synergien entdeckt, ${fz} von ${Object.keys(GL.FAMILIEN).length} Gestalten</p><p class="leise">${mk('Augments, Mods und dein Charakter wirken zusammen. Eine Karte mit Funke passt zu etwas, das du schon hast. Drei Augments einer Familie verwandeln dich in eine Gestalt.')}</p>`;
-  h += `<h3>Gestalten</h3>` + Object.entries(GL.FAMILIEN).map(([f, x]) => F.has('gestalt:' + f) ? `<div class="synk"><span class="synb gest" style="--f:${x.farbe}"></span><div><strong>${esc(x.gestalt)}</strong><small>${GL.GESTALTN} aus ${esc(x.l.map(a => GL.AUGMENTE[a].n).join(', '))}</small><p class="txt">${mk(GL.primText(x.e) + '.')}</p></div></div>` : `<div class="synk fremd"><span class="synb gest"></span><div><strong>???</strong><small>${GL.GESTALTN} Augments der Familie ${esc(x.n)}</small></div></div>`).join('');
-  for (const art of ['aug', 'held', 'mod']) h += `<h3>${GL.SYNART[art]}</h3>` + Y.filter(y => y.art === art).map(karte).join('');
+  h += `<h3>Gestalten</h3><div class="synliste">` + Object.entries(GL.FAMILIEN).map(([f, x]) => F.has('gestalt:' + f) ? `<div class="synkarte" style="--f:${x.farbe}"><span class="synb gest" style="--f:${x.farbe}"></span><div><strong>${esc(x.gestalt)}</strong><small>${GL.GESTALTN} aus ${esc(x.l.map(a => GL.AUGMENTE[a].n).join(', '))}</small><p class="txt">${mk(GL.primText(x.e) + '.')}</p></div></div>` : `<div class="synkarte fremd"><span class="synb gest"></span><div><strong>???</strong><small>${GL.GESTALTN} Augments der Familie ${esc(x.n)}</small></div></div>`).join('') + '</div>';
+  for (const art of ['aug', 'held', 'mod']) h += `<h3>${GL.SYNART[art]}</h3><div class="synliste">` + Y.filter(y => y.art === art).map(karte).join('') + '</div>';
   return h; }
 /* Mythics im Codex: was noch fehlt, bleibt ein Rätsel */
 function mythCodex(){ const M = GL.MYTH, pz = x => GL.num(x) + ' %'; return `<h3>Mythics</h3><p class="leise">${mk(`Die seltensten Relics, höchstens eins pro Run. Chance je Reward: Fight ${pz(M.kampf)}, Elite ${pz(M.elite)}, Boss ${pz(M.boss)}. Nach ${M.pech} Runs bis Act 2 ohne Mythic ist eins sicher. Gerade: ${Math.min(M.pech, META.mythPech || 0)} von ${M.pech}.`)}</p><div class="gitter mythen">${GL.MYTHICS.map(id => META.mythen.includes(id) ? `<button data-k="r:${id}" data-n="1" aria-label="${esc(GL.def('r:' + id).n)}">${ding('r:' + id)}<span>${esc(GL.def('r:' + id).n)}</span></button>` : '<button data-a="mythZu" class="fremd" aria-label="Noch nicht entdeckt"><span class="ding"><b>???</b></span><span>???</span></button>').join('')}</div>`; }
@@ -7369,9 +7547,22 @@ function mitFund(f, danach){ const x=f(); if(!x || x==="voll") return x; speiche
 /* ---------- Ablauf ---------- */
 function synMelden(){ const r = A.run; if (!r || !r.aug) return; synVergleich(r); const neu = GL.synPruefen(r); if (!neu.length) return; META.syn = META.syn || []; const frisch = neu.filter(x => !META.syn.includes(x)); for (const x of frisch) META.syn.push(x); if (frisch.length){ spMeta(); randZeig(frisch.length > 2 ? [{ syn:'viele', l:frisch }] : frisch.map(x => ({ syn:x }))); } }
 /* Was sich seit dem letzten Bild an der Waffe geändert hat: neue Form oder beendete Synergien. Eine kleine Meldung am Rand */
-function synVergleich(r){ const L = GL.synLage(r), key = GL.waffenForm(r).key, jetzt = { r, key, aktiv:L.aktiv.concat(L.gestalt.map(f => 'gestalt:' + f)) }, v = A.synVor; A.synVor = jetzt; if (!v || v.r !== r) return;
+/* Dein Schuss im Build: der aktuelle Schuss groß, mit allen Merkmalen und woher sie kommen */
+function schussVorschau(){ const r = A.run; if (!r || !r.aug || !GL.Szene || !GL.MERKNAME) return ''; let sl; try { sl = GL.blatt(r).slots.find(s => s && s.aug); } catch (e) { return ''; } if (!sl || !sl.aug.look) return '';
+  const M = (sl.aug.look.abz || []).filter(m => GL.MERKNAME[m.id]).slice(0, 7), SY = (sl.aug.syn || []).slice(0, 3);
+  const li = M.map(m => `<li style="--f:${m.f}"><b>${esc(GL.MERKNAME[m.id])}</b>${esc(GL.AUGMENTE[m.id].n)}</li>`).concat(SY.map(id => { const y = GL.SYNERGIEN[id], F = GL.synFarben(y); return `<li class="zopf" style="--f:${F[0]};--g:${F[1]}"><b>${y.sp ? 'Eigenes Bild' : 'Verflochten'}</b>${esc(y.n)}</li>`; }));
+  setTimeout(() => schussLauf(sl), 0);
+  return `<h4>${mk('Dein Schuss')}</h4><div class="schussvor"><canvas width="600" height="210" aria-hidden="true"></canvas>${li.length ? `<ul class="merkliste">${li.join('')}</ul><p class="leise">${mk('Jedes Augment hinterlässt ein Zeichen am Schuss, mehr Stacks machen es größer. Synergien verflechten ihre Farben.')}</p>` : `<p class="leise">${mk('Noch schlicht. Jedes Augment hinterlässt ein Zeichen am Schuss.')}</p>`}</div>`; }
+function schussLauf(sl){ const cv = document.querySelector('.schussvor canvas'); if (!cv) return; const c = cv.getContext('2d'), sc = Object.create(GL.Szene.prototype); sc.c = c;
+  const p = { ax:{ s:{ s:sl }, look:sl.aug.look, typ:'' }, r:8 }, t0 = performance.now(), G = () => {};
+  const lauf = now => { if (!cv.isConnected) return; const T = (now - t0) / 1000; sc.T = T; c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.fillStyle = '#0b2b31'; c.fillRect(0, 0, 600, 210);
+    c.fillStyle = '#174d4f'; for (let i = 0; i < 9; i++){ const x = 600 - ((T * 160 + i * 71) % 640), y = 24 + (i * 37) % 170; c.fillRect(x, y, 26 + (i % 3) * 10, 3); }
+    c.setTransform(4.2, 0, 0, 4.2, 0, 0); try { sc.augSchuss(p, 84, 25 + Math.sin(T * 2) * 2, 1, 0, 10, G, 1); } catch (e) { return; } requestAnimationFrame(lauf); };
+  requestAnimationFrame(lauf); }
+function synVergleich(r){ const L = GL.synLage(r), key = GL.waffenForm(r).key, jetzt = { r, key, aktiv:L.aktiv.concat(L.gestalt.map(f => 'gestalt:' + f)), merk:GL.MERKNAME ? Object.keys(GL.augStapel(r)).filter(id => GL.MERKNAME[id]) : [] }, v = A.synVor; A.synVor = jetzt; if (!v || v.r !== r) return;
   const weg = v.aktiv.filter(x => !jetzt.aktiv.includes(x)), name = id => id.startsWith('gestalt:') ? GL.FAMILIEN[id.slice(8)].gestalt : GL.SYNERGIEN[id].n;
-  if (key !== v.key || weg.length) randZeig([{ syn:'aender', form:key !== v.key ? GL.formInfo(key).n : null, weg:weg.map(name) }]); }
+  if (key !== v.key || weg.length) randZeig([{ syn:'aender', form:key !== v.key ? GL.formInfo(key).n : null, weg:weg.map(name) }]);
+  const neuM = jetzt.merk.filter(x => !(v.merk || []).includes(x)); if (neuM.length) randZeig([{ syn:'merk', l:neuM }]); }
 function zeige(a){ if (A.neuBei && A.neuBei !== a){ A.neuFrei = null; A.neuBei = null; } A.ansicht = a; $('#ebene').classList.remove('abgrund'); tipWeg(); if (erkl) erkl.zu(0); A.wahl = null; const E = $('#ebene'); E.innerHTML = ANS[a](); if (A.neuFrei && A.neuFrei.length && (a === 'tot' || a === 'sieg')){ const q = $('.haupt'); if (q){ q.insertAdjacentHTML('afterbegin', neuHtml()); A.neuBei = a; } } E.classList.toggle('frei', a === 'kampf'); A.figNeu = 1; if (klang) klang.stimmung = a === 'kampf' ? (A.b && A.b.enc.boss ? 'boss' : 'kampf') : a === 'titel' ? 'titel' : 'ruhe'; leisteAn(); passe(); if (a !== 'titel') synMelden();
   /* Funde, die noch niemand gesehen hat: auch nach einem Reload */
   if (A.run && A.run.funde && A.run.funde.length && a !== 'kampf' && MITL.has(a) && !A.kino && !A.taucht) fundeZeigen(() => neu()); else if (a === 'belohnung' && mythDran() && !A.kino) mythZeigen(); }

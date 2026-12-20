@@ -8,7 +8,9 @@ const db=test?new(require('@electric-sql/pglite').PGlite)():new(require('pg').Po
 if(!test)db.on('error',()=>console.error('PostgreSQL-Verbindung unterbrochen'));
 const query=(text,values=[])=>db.query(text,values);
 const read=file=>fs.readFileSync(path.join(__dirname,file),'utf8');
-const pages=new Map([['/',read('hafen.html')],['/solo',src],['/spiel',game],['/team.js',read('team.js')],['/bruecke.js',read('bruecke.js')]]);
+// Die Schriften des Spiels für Hafen und Teamfahrt, ohne die ganze Spieldatei zu laden
+const fonts=(src.match(/@font-face\{[^}]*\}/g)||[]).join('\n');
+const pages=new Map([['/',read('hafen.html')],['/schrift.css',fonts],['/solo',src],['/spiel',game],['/team.js',read('team.js')],['/bruecke.js',read('bruecke.js')]]);
 const play=read('fahrt.html'),live=new Map(),limits=new Map(),loads=new Map();
 const key=()=>crypto.randomBytes(24).toString('hex'),hash=x=>crypto.createHash('sha256').update(x).digest('hex');
 const mac=x=>crypto.createHmac('sha256',signing).update(x).digest('hex');
@@ -78,7 +80,7 @@ async function handler(req,res){
  res.setHeader('Content-Security-Policy',"default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; frame-ancestors 'self'; connect-src 'self'; base-uri 'none'; object-src 'none'");
  if(get&&p==='/healthz')return res.end('ok');
  if(!get&&(req.method!=='POST'||req.headers.origin!==origin))return fail(403);
- const page=value=>{res.setHeader('Content-Type',(p.endsWith('.js')?'text/javascript':'text/html')+'; charset=utf-8');res.end(value)};
+ const page=value=>{res.setHeader('Content-Type',(p.endsWith('.js')?'text/javascript':p.endsWith('.css')?'text/css':'text/html')+'; charset=utf-8');res.end(value)};
  if(get&&pages.has(p))return page(pages.get(p));
  const ip=String(req.headers['x-forwarded-for']||req.socket.remoteAddress).split(',').pop().trim();
  if(!get&&['/neu','/beitritt','/zurueck','/import'].includes(p)){

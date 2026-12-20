@@ -1,9 +1,55 @@
 <!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Grundlicht · Hafen</title>
+<link rel="stylesheet" href="/schrift.css">
+<script>/* Geschnittene Druckplatten wie im Spiel, als CSS-Rahmenbilder */
+(()=>{let a=11;const rnd=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},rr=(x,y)=>x+(y-x)*rnd(),r=v=>rr(-v,v),z=n=>n.toFixed(1),u=s=>'url("data:image/svg+xml,'+encodeURIComponent(s)+'")';
+const platte=(fl,li,hohl)=>{const P=[],rand=(x0,y0,x1,y1)=>{for(let i=0;i<5;i++){const k=i/5,f=i?1:0;P.push([x0+(x1-x0)*k+(x0===x1?r(2.4)*f:r(3)),y0+(y1-y0)*k+(y0===y1?r(2.4)*f:r(3))])}};rand(9,6,111,5);rand(114,9,115,111);rand(111,115,9,114);rand(6,111,5,9);const d='M'+P.map(p=>p.map(z).join(' ')).join('L')+'Z';let t='';for(let i=0;i<15;i++){const s=i%4,k=rr(16,104),l=rr(7,22),o=rr(9,13);const [x,y,X,Y]=s===0?[k,o,k+l,o+r(1)]:s===1?[120-o,k,120-o+r(1),k+l]:s===2?[k,120-o,k+l,120-o+r(1)]:[o,k,o+r(1),k+l];t+='<path d="M'+z(x)+' '+z(y)+'L'+z(X)+' '+z(Y)+'" stroke="'+li+'" stroke-width="'+z(rr(1,2.2))+'" stroke-linecap="round"/>'}return u('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><path d="'+d+'" fill="'+(hohl?'none':fl)+'" '+(hohl?'stroke="'+li+'" stroke-width="3.4"':'')+' stroke-linejoin="round"/>'+(hohl?'':t)+'</svg>')};
+const spaene=(f,n)=>{let t='';for(let i=0;i<n;i++){const x=rr(0,290),y=rr(0,290),l=rr(6,26),w=rr(.8,2.4);t+='<path d="M'+z(x)+' '+z(y)+'l'+z(l)+' '+z(r(3))+'l'+z(-l*.4)+' '+z(w)+'Z"/>'}return u('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300"><g fill="'+f+'">'+t+'</g></svg>')};
+const strahlen=(f,n)=>{let t='';for(let i=0;i<n;i++){const w=(i+rr(-.25,.25))/n*6.283,b=rr(.03,.075),r0=rr(70,110),r1=rr(230,400);t+='M'+z(400+Math.cos(w)*r0)+' '+z(400+Math.sin(w)*r0)+'L'+z(400+Math.cos(w-b)*r1)+' '+z(400+Math.sin(w-b)*r1)+'L'+z(400+Math.cos(w+b)*r1)+' '+z(400+Math.sin(w+b)*r1)+'Z'}return u('<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800"><path d="'+t+'" fill="'+f+'"/></svg>')};
+const V={'--p-gelb':platte('#ffc23d','#a86f10'),'--p-nacht':platte('#0b2b31','#2f6f6c'),'--spaene':spaene('#0b2b31',70),'--strahl':strahlen('#174d4f',26)};
+for(const k in V)document.documentElement.style.setProperty(k,V[k])})();</script>
 <style>
-*{box-sizing:border-box}body{margin:0;display:grid;place-items:center;min-height:100dvh;background:radial-gradient(ellipse at 50% 0,#294f50,#09222b 53%,#020b10);color:#e6efda;font:16px/1.45 system-ui}main{width:min(94vw,490px);padding:24px 12px;text-align:center}small{color:#8ed6c4;letter-spacing:4px;font-weight:800}h1{font:900 clamp(40px,11vw,72px)/1 system-ui;letter-spacing:-.06em;margin:10px 0 26px;color:#ffce61;text-shadow:0 6px #542e16}a,button,input{width:100%;display:block;border:1px solid #456870;border-radius:12px;padding:13px;font:inherit;color:inherit;background:#102e36;margin:10px 0}a,button,summary{font-weight:bold;cursor:pointer;text-decoration:none}a{background:#ffcb54;color:#111e21}a:hover,button:hover{filter:brightness(1.25)}section{background:#0414199e;border:1px solid #2e5054;border-radius:18px;padding:10px 16px;margin-top:18px}input{background:#04161d;font-family:monospace;text-align:center}form{display:flex;gap:8px}form button{width:auto}details,p{font-size:14px;color:#b1d6ce}details{margin:16px 0}#error{color:#ffb599}#resume:empty{display:none}svg{width:82px;display:block;margin:auto}button:disabled{opacity:.55}
-</style><main><svg viewBox="0 0 90 102" aria-hidden="true"><circle cx="45" cy="51" r="44" fill="#ffc650" opacity=".09"/><path d="M37 24V15Q45 3 53 15V24M27 30H63L59 79H31ZM25 84H65M29 24H61" fill="none" stroke="#95ccbd" stroke-width="5"/><path fill="#ffb632" d="M45 35Q66 63 45 74Q23 66 45 35"/><path fill="#fff5aa" d="M44 48Q55 67 45 71Q34 66 44 48"/></svg><small>DER HAFEN</small><h1>Grundlicht</h1>
-<a href="/solo">Einzelspieler</a>
-<section><small>KOOP · 2 SPIELER</small><button id="new">Lobby erstellen</button>
+:root{color-scheme:dark;--ink:#04141a;--nacht:#071f25;--tief:#0b2b31;--meer:#174d4f;--see:#8dbbad;--schaum:#dfead2;--gelb:#ffc23d;--rot:#ff5340;--tuerkis:#65ead4;--titel:GLTitel,Impact,sans-serif;--text:GLText,"Trebuchet MS",sans-serif}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{min-height:100dvh;display:grid;place-items:center;background:var(--ink) var(--spaene);color:var(--schaum);font:17px/1.4 var(--text)}
+main{width:min(94vw,440px);padding:18px 0 34px;text-align:center}
+.lampe{position:relative;width:250px;height:170px;margin:0 auto;background:var(--strahl) center/300px 300px no-repeat}
+.lampe svg{position:absolute;left:50%;top:12px;width:104px;transform:translateX(-50%)}
+.ort{font:400 24px/1 var(--titel);color:var(--see);margin-top:2px}
+h1{font:400 clamp(58px,17vw,88px)/.92 var(--titel);color:var(--gelb);text-shadow:4px 4px 0 var(--meer);margin:4px 0 22px}
+h2{font:400 32px/1 var(--titel);color:var(--schaum)}
+a,button{display:block;width:100%;font:400 21px/1.05 var(--titel);color:var(--schaum);text-align:center;text-decoration:none;cursor:pointer;background:none;min-height:50px;padding:6px 12px 7px;border:12px solid transparent;border-image:var(--p-nacht) 24 fill/16px/3px round;transition:transform .07s}
+a:hover,button:hover{transform:rotate(-1.2deg) scale(1.02)}a:active,button:active{transform:translateY(3px)}
+.gelb{color:var(--ink);font-size:27px;border-image-source:var(--p-gelb)}
+button:disabled{opacity:.45;transform:none;cursor:default}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--schaum);outline-offset:2px}
+.koop{margin-top:24px;padding:20px 18px 14px;background:var(--nacht);position:relative;clip-path:polygon(0 10px,22% 2px,51% 8px,78% 0,100% 7px,100% calc(100% - 8px),70% 100%,38% calc(100% - 6px),0 100%)}
+.koop>p.leise{margin:6px 0 14px}
+.koop>.gelb{margin-bottom:6px}
+form{display:flex;gap:8px;align-items:stretch;margin:6px 0}form button{width:auto;flex:none}
+input{display:block;width:100%;min-height:52px;border:0;padding:8px 12px;background:var(--ink);color:var(--schaum);font:400 25px/1 var(--titel);letter-spacing:2px;text-align:center;clip-path:polygon(0 4px,30% 0,64% 5px,100% 1px,99% 52%,100% calc(100% - 2px),58% 100%,24% calc(100% - 5px),1% 100%)}
+input::placeholder{color:#4c7c77;letter-spacing:0}
+input[type=password]{font:400 17px/1 var(--text);letter-spacing:1px}
+input[type=file]{font:15px var(--text);padding:14px 10px;cursor:pointer}
+input[type=file]::file-selector-button{font:400 18px var(--titel);color:var(--ink);background:var(--gelb);border:0;padding:6px 12px;margin-right:10px;cursor:pointer;clip-path:polygon(0 3px,100% 0,98% 100%,2% calc(100% - 2px))}
+details{text-align:left;margin:10px 0 0;border-top:3px dashed var(--meer);padding-top:4px}
+summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:10px;font:700 16px/1.2 var(--text);color:var(--see)}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font:400 28px/1 var(--titel);color:var(--gelb);width:18px;flex:none}
+details[open]>summary::before{content:"–"}
+details>p{font-size:15px;color:var(--see);margin:0 0 6px}
+details>button,details>input{margin:8px 0}
+#resume:empty{display:none}#resume details>button{font-size:19px}
+p.leise,main>p{font-size:15px;color:var(--see)}
+main>p{margin-top:14px}
+#error{font:700 16px/1.3 var(--text);color:var(--rot);min-height:1em;margin-top:16px}
+@media(max-height:640px){.lampe{height:120px;background-size:220px 220px}.lampe svg{width:76px;top:6px}h1{margin-bottom:14px}}
+@media(prefers-reduced-motion:reduce){a,button{transition:none}}
+</style>
+<main>
+<div class="lampe" aria-hidden="true"><svg viewBox="0 0 100 124"><path d="M38 26V16Q50 2 62 16V26" fill="none" stroke="#04141a" stroke-width="11" stroke-linecap="round"/><path d="M38 26V16Q50 2 62 16V26" fill="none" stroke="#8dbbad" stroke-width="5" stroke-linecap="round"/><path d="M27 27L74 25L69 92L31 94Z" fill="#04141a"/><path d="M33 33L67 31.5L63 86L36 87.5Z" fill="#ffc23d"/><path d="M50 40Q66 63 51 79Q35 71 50 40Z" fill="#ff5340"/><path d="M50 55Q58 67 51 75Q44 69 50 55Z" fill="#dfead2"/><path d="M21 22L80 20L78 31L23 32ZM24 92L77 90L80 103L20 105Z" fill="#04141a"/><path d="M26 24L76 23L75 28L27 29ZM27 95L75 93L76 100L24 101Z" fill="#8dbbad"/><path d="M38 36L36 60M43 35L42 46" stroke="#fff0a8" stroke-width="2.4" stroke-linecap="round"/></svg></div>
+<div class="ort">Der Hafen</div><h1>Grundlicht</h1>
+<a class="gelb" href="/solo">Einzelspieler</a>
+<section class="koop"><h2>Koop</h2><p class="leise">Zwei Taucher, eine Route, zwei Builds.</p><button id="new" class="gelb">Lobby erstellen</button>
 <form><input aria-label="Lobbycode" placeholder="Lobbycode" maxlength="12" required><button>Beitreten</button></form>
 <div id="resume"></div>
 <details><summary>Auf einem anderen Gerät weiterspielen</summary><p>Dein persönlicher Rückkehrcode öffnet deinen Platz. Bewahre ihn privat auf.</p><input id="key" aria-label="Rückkehrcode" type="password" placeholder="Persönlicher Rückkehrcode"><button id="back">Platz öffnen</button></details>
@@ -25,7 +71,7 @@ $('#back').onclick=()=>enter('zurueck',{code:$('#key').value.trim()});
 $('#file').onchange=async e=>{try{const f=e.target.files[0];if(f.size>1800000)throw Error();await enter('import',JSON.parse(await f.text()))}catch{$('#error').textContent='Keine gültige Datei.'}};
 for(const item of list()){
  const [id,n]=item.split('.'),box=document.createElement('details'),caption=document.createElement('summary'),go=document.createElement('button'),copy=document.createElement('button');
- caption.textContent='Lobby '+id+' · Platz '+n;go.textContent='Fortsetzen';go.onclick=()=>enter('zurueck',{code:item});copy.textContent='Rückkehrcode kopieren';copy.onclick=async()=>{try{await navigator.clipboard.writeText(item);copy.textContent='Kopiert'}catch{prompt('Nur für dich',item)}};
+ caption.textContent='Lobby '+id+' · Platz '+n;go.textContent='Fortsetzen';go.className='gelb';go.onclick=()=>enter('zurueck',{code:item});copy.textContent='Rückkehrcode kopieren';copy.onclick=async()=>{try{await navigator.clipboard.writeText(item);copy.textContent='Kopiert'}catch{prompt('Nur für dich',item)}};
  box.append(caption,go,copy);$('#resume').append(box)
 }
 if(/^#[A-F0-9]{12}$/.test(location.hash)){$('form input').value=location.hash.slice(1);history.replaceState(null,'','/');$('form button').focus()}
