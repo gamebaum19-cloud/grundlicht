@@ -1,0 +1,114 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Grundlicht · Teamfahrt</title>
+<style>
+*{box-sizing:border-box}body{margin:0;height:100dvh;background:radial-gradient(ellipse at top,#163539,#061219 72%);color:#e5efdc;font:16px system-ui;display:flex;flex-direction:column}header{background:#091b23;border-bottom:1px solid #24515c;padding:7px 12px;display:flex;align-items:center;justify-content:space-between;gap:7px;font-size:13px}header b,h1,button strong{color:#ffcb54}header span{flex:1;text-align:center}button{background:#112e34;color:inherit;border:1px solid #38636a;border-radius:12px;padding:8px;font:inherit;cursor:pointer}button:enabled:hover,button[aria-pressed=true]{background:#374035;border-color:#ffc349}main{overflow:auto;width:min(760px,100%);margin:auto;text-align:center;padding:12px 18px}h1{font-size:clamp(28px,5vw,47px);letter-spacing:1px;margin:6px}p{color:#b4d7cf;margin:9px auto}section{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}canvas{display:block;width:min(100%,94px);margin:auto}strong{display:block}small{font-size:13px;letter-spacing:2px;color:#7fe0cc}#start{font-weight:bold;background:#ffca53;color:#061219;width:100%;padding:12px}button:disabled{opacity:.55}iframe{border:0;width:100%;flex:1;min-height:0}iframe[hidden]{display:block;position:absolute;visibility:hidden;inset:0;height:100%}#finish{background:#4f2321;text-align:center;padding:5px}a{color:#ffc349}@media(max-height:700px){canvas{width:53px}main{padding:5px 15px}section{margin:7px 0}h1{font-size:24px}}@media(max-width:550px){header{font-size:11px;padding:4px}header button{padding:6px}section{font-size:13px}}
+</style>
+<header><a href="/">Hafen</a><a href="export" download>Export</a><b id="slot"></b><span id="status">Verbinde …</span><button id="copy" hidden>Gastlink kopieren</button><button id="restart" hidden>Neuer Run</button></header>
+<details id="bond" hidden style="background:#0d252c;padding:4px 12px;font-size:13px;color:#93e5d8"><summary style="cursor:pointer"></summary><p id="effects"></p><p>Trefft denselben Gegner innerhalb von 1,2 Sekunden. Beide Effekte lösen zusammen aus, danach 5 Sekunden Abklingzeit. Die Rettung gibt 30 % Leben zurück und beiden 6 Schild. Sie gilt einmal pro Akt nach persönlichen Rettungen.</p><p id="save"></p></details>
+<div id="finish" hidden></div>
+<main><small id="code">KOOP · ZWEI TAUCHER</small><h1>Grundlicht</h1><p>Eine Route, zwei Builds. Eine Rettung pro Akt, solange der Partner lebt.</p><section></section><p id="desc"></p><p id="preview" style="color:#ffce61"></p><button id="start" disabled>Bereit</button><p id="link"></p></main>
+<iframe hidden title="Grundlicht"></iframe>
+<script>
+const $=q=>document.querySelector(q),me=location.search==='?p=2'?1:0,other=1-me,frame=$('iframe');
+const auth='?p='+(me+1)+'&t='+(crypto.randomUUID?.()||Array.from(crypto.getRandomValues(new Uint8Array(18)),v=>v.toString(16).padStart(2,'0')).join('')),es=new EventSource('strom'+auth);
+let G,selected=['ilva','bram'][me],last,info,active=false,queue=Promise.resolve(),time=0,lastTime=0,connected=false;
+document.title+=' · '+(me+1);$('#slot').textContent='P'+(me+1);
+function send(type,extra={}){
+ const body=JSON.stringify({type,session:last.session,round:last.round,...extra});
+ queue=queue.then(async()=>{const r=await fetch('aktion'+auth,{method:'POST',body});if(!r.ok)throw Error('Aktion fehlgeschlagen')}).catch(()=>{$('#finish').hidden=false;location.reload()});
+}
+function koSave(run,ops){send('save',{ops,phase:run.phase,alt:!!run.alternativ,done:run.phase!=='kampf',leave:run.phase==='karte'})}
+function koVote(id,run){send('vote',{id})}
+function koSpeed(){return info?.speed||1}
+function koZeit(){return time+(connected&&info?.online.every(Boolean)&&!info.paused.some(Boolean)?Math.min(3*koSpeed()-1,Math.floor((performance.now()-lastTime)*.03*koSpeed())):0)}
+function select(id){
+ selected=id;
+ $('#preview').textContent='Resonanz · '+frame.contentWindow.teamBattle.effects[id];
+ for(const b of $('section').children)b.setAttribute('aria-pressed',String(b.id===id));
+ $('#desc').textContent=G.HELDEN[id].rolle+' · '+G.HELDEN[id].hp+' HP · '+G.GABEN[id].n+' oder '+G.PFADE[id].n;
+}
+function koInit(){
+ G=frame.contentWindow.GL;
+ for(const [id,h] of Object.entries(G.HELDEN)){
+  const b=document.createElement('button');b.id=id;b.innerHTML='<canvas width="180" height="150"></canvas><strong>'+h.n+'</strong>';
+  const c=b.firstChild.getContext('2d');c.translate(82,73);c.scale(.54,.54);G.FIGUR[id](c,.4);
+  b.onclick=()=>select(id);$('section').append(b);
+ }
+ select(selected);$('#start').disabled=!!last?.heroes[me];
+ if(last)join();
+}
+function join(){
+ if(!G)return;
+ if(!last.run){if(active)return location.reload();return}
+ active=true;$('#bond').hidden=false;$('#restart').hidden=false;$('main').hidden=true;frame.hidden=false;
+ frame.contentWindow.dispatchEvent(new Event('resize'));
+ frame.contentWindow.koJoin(last,me);
+}
+$('#copy').onclick=async()=>{
+ if(!info?.invite)return;
+ try{await navigator.clipboard.writeText(info.invite);$('#copy').textContent='Link kopiert';setTimeout(()=>$('#copy').textContent='Gastlink kopieren',2400)}
+ catch{prompt('Einmaligen Gastlink kopieren',info.invite)}
+};
+$('#start').onclick=()=>{if(!last)return;send('ready',{id:selected})};
+$('#restart').onclick=()=>{if(last)send('again')};
+es.addEventListener('sync',e=>{
+ const data=JSON.parse(e.data);if(active&&last&&data.session!==last.session)return location.reload();
+ last=data;time=data.tick;lastTime=performance.now();join();
+});
+es.addEventListener('info',e=>{
+ info=JSON.parse(e.data);$('#copy').hidden=!info.invite;time=info.tick;lastTime=performance.now();connected=true;
+ document.querySelector('#code').textContent=info.code?'Lobby '+info.code:'';const {online,heroes,again,votes,phases,finished}=info;
+ if(active&&G.UI.OPT.tempo!==info.speed){
+  G.UI.OPT.tempo=info.speed;
+  for(const el of frame.contentDocument.querySelectorAll('.tempo button'))el.classList.toggle('an',+el.dataset.i===info.speed);
+ }
+ if(active&&document.hidden&&G.UI.A.ansicht==='kampf'&&G.UI.A.b?.team&&!G.UI.A.pause){
+  const b=G.UI.A.b;
+  if(b.tick<time)G.vorspulen(b,time);
+  if(b.ende){G.UI.A.ein=null;G.UI.koFertig()}
+ }
+ const partner=heroes[other]?G?.HELDEN[heroes[other]]?.n:'Partner';
+ $('#restart').textContent=again[me]?'Abbrechen':'Neuer Run';
+ const label={karte:'auf der Karte',kampf:'im Kampf',belohnung:'wählt Beute',laden:'im Laden',rast:'rastet',wrack:'am Wrack',ereignis:'beim Ereignis',sieg:'Sieg',tot:'gefallen'};
+ let msg=partner+' · '+(label[phases[other]]||'verbunden');
+ if(!active){
+  msg=heroes[me]?'Bereit · warte auf Partner':heroes[other]?partner+' ist bereit':'Bitte Figur wählen';
+  $('#link').innerHTML=online[other]?'Beide Plätze verbunden':me===1?'Warte auf Gastgeber …':info.invite?'Kopiere den Einladungslink oder teile den Lobbycode.':info.privateGame?'Warte auf den Gast. Bei Bedarf den Server für einen neuen Link neu starten.':'<a target="_blank" rel="noopener" href="/?p='+(other+1)+'">Zweiten Platz öffnen</a>';
+  if(G&&heroes[me]){select(heroes[me]);$('#start').disabled=true;for(const b of $('section').children)b.disabled=true}
+ }else if(!online[other])msg='Partner offline · Kampf pausiert';
+ else if(phases[me]==='karte')msg=votes[me]?(votes[other]?'Andere Wahl · gleiche Tür antippen':'Deine Wahl steht · warte auf Partner'):votes[other]?'Partner wählt Türkis · gleiche Tür antippen':'Wählt dieselbe Tür';
+ if(active&&phases[me]==='ereignis'&&['krabbe','spiegelwrack','laichkammer'].includes(G.UI.A.run?.d?.id)&&G.UI.A.run.d.erg===null){
+  msg=votes[me]?(votes[other]?'Uneinig · dieselbe Option wählen':'Warte auf Partner'):'Kampf oder Ausweg gemeinsam wählen';
+ }
+ if(again.some(Boolean))msg=again[me]?'Warte auf Neustartbestätigung':'Partner möchte neu starten';
+ if(!active||G.UI.A.ansicht!=='kampf'||!online[other]||again.some(Boolean))$('#status').textContent=msg;
+ $('#finish').hidden=!finished;
+ $('#finish').textContent=finished==='sieg'?'Gemeinsamer Sieg · für eine neue Fahrt beide bestätigen':'Team ausgeschieden · für eine neue Fahrt beide bestätigen';
+});
+setInterval(()=>{
+ if(!G||!active||!info)return;
+ const a=G.UI.A,b=a.b;
+ if(info.heroes.every(Boolean)){
+  const preview=info.heroes.map(id=>G.HELDEN[id].n+' · '+frame.contentWindow.teamBattle.effects[id]).join('   /   ');
+  if($('#effects').textContent!==preview)$('#effects').textContent=preview;
+ }
+ const live=a.ansicht==='kampf'&&b?.team,link=live?b.link:null;
+ const used=live?link.used:a.run?.rettungAkt===a.run?.akt;
+ const saved=info.savedAt?new Date(info.savedAt).toLocaleTimeString('de-DE'):'…';
+ const txt=(link?'Resonanz ×'+link.count+' · ':'Teamband · ')+(used?'Rettung verbraucht':'Rettung bereit')+(info.saveError?' · SPEICHERFEHLER':' · Gesichert '+saved);
+ if($('summary').textContent!==txt)$('summary').textContent=txt;
+ $('#save').textContent=info.saveError?'Speichern fehlgeschlagen. Prüfe den freien Speicher und das Serverfenster.':'Den persönlichen Rückkehrcode im Hafen sichern. Für eine neue Fahrt müssen beide bestätigen.';
+
+ if(a.ansicht==='kampf'&&b?.team){
+  $('#slot').textContent=b.team.map((x,i)=>(i===me?'Du':G.HELDEN[x.run.held].n)+' '+Math.ceil(x.hero.hp)+' HP').join(' · ');
+  if(connected&&info.online.every(Boolean)&&!info.again.some(Boolean))$('#status').textContent=info.paused.some(Boolean)?'Pause · P'+(info.paused.indexOf(true)+1):'P'+(b.front+1)+' führt · '+b.team.map(x=>Math.round(x.total)).join(' / ')+' DMG';
+ }else $('#slot').textContent='P'+(me+1)+' · '+G.HELDEN[last.run.held].n;
+ for(const el of frame.contentDocument.querySelectorAll('[data-a=betrete],[data-a=ereignis]')){
+  if(el.dataset.i===info.votes[me])el.dataset.stimme='ich';
+  else if(el.dataset.i===info.votes[other])el.dataset.stimme='partner';
+  else delete el.dataset.stimme;
+ }
+},160);
+es.onerror=()=>{connected=false;$('#status').textContent='Verbindung unterbrochen …'};
+es.addEventListener('besetzt',()=>{es.close();$('#status').textContent='Platz belegt. Den anderen Tab schließen und neu laden.';$('#start').disabled=true});
+frame.src='/spiel';
+</script></html>

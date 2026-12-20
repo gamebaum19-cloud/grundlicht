@@ -1,0 +1,32 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Grundlicht · Hafen</title>
+<style>
+*{box-sizing:border-box}body{margin:0;display:grid;place-items:center;min-height:100dvh;background:radial-gradient(ellipse at 50% 0,#294f50,#09222b 53%,#020b10);color:#e6efda;font:16px/1.45 system-ui}main{width:min(94vw,490px);padding:24px 12px;text-align:center}small{color:#8ed6c4;letter-spacing:4px;font-weight:800}h1{font:900 clamp(40px,11vw,72px)/1 system-ui;letter-spacing:-.06em;margin:10px 0 26px;color:#ffce61;text-shadow:0 6px #542e16}a,button,input{width:100%;display:block;border:1px solid #456870;border-radius:12px;padding:13px;font:inherit;color:inherit;background:#102e36;margin:10px 0}a,button,summary{font-weight:bold;cursor:pointer;text-decoration:none}a{background:#ffcb54;color:#111e21}a:hover,button:hover{filter:brightness(1.25)}section{background:#0414199e;border:1px solid #2e5054;border-radius:18px;padding:10px 16px;margin-top:18px}input{background:#04161d;font-family:monospace;text-align:center}form{display:flex;gap:8px}form button{width:auto}details,p{font-size:14px;color:#b1d6ce}details{margin:16px 0}#error{color:#ffb599}#resume:empty{display:none}svg{width:82px;display:block;margin:auto}button:disabled{opacity:.55}
+</style><main><svg viewBox="0 0 90 102" aria-hidden="true"><circle cx="45" cy="51" r="44" fill="#ffc650" opacity=".09"/><path d="M37 24V15Q45 3 53 15V24M27 30H63L59 79H31ZM25 84H65M29 24H61" fill="none" stroke="#95ccbd" stroke-width="5"/><path fill="#ffb632" d="M45 35Q66 63 45 74Q23 66 45 35"/><path fill="#fff5aa" d="M44 48Q55 67 45 71Q34 66 44 48"/></svg><small>DER HAFEN</small><h1>Grundlicht</h1>
+<a href="/solo">Einzelspieler</a>
+<section><small>KOOP · 2 SPIELER</small><button id="new">Lobby erstellen</button>
+<form><input aria-label="Lobbycode" placeholder="Lobbycode" maxlength="12" required><button>Beitreten</button></form>
+<div id="resume"></div>
+<details><summary>Auf einem anderen Gerät weiterspielen</summary><p>Dein persönlicher Rückkehrcode öffnet deinen Platz. Bewahre ihn privat auf.</p><input id="key" aria-label="Rückkehrcode" type="password" placeholder="Persönlicher Rückkehrcode"><button id="back">Platz öffnen</button></details>
+<details><summary>Spielstand importieren</summary><p>Ein Export eröffnet eine neue Lobby mit beiden Builds. Lade den anderen Spieler erneut ein. Nutze eine JSON-Datei dieses Servers.</p><input type="file" id="file" accept=".json"></details>
+</section><p role="status" id="error"></p><p>Solo speichert in diesem Browser. Für Koop bitte regelmäßig „Export“ nutzen. Die Testdatenbank ist zeitlich begrenzt.</p></main>
+<script>
+const $=q=>document.querySelector(q),list=()=>JSON.parse(localStorage.getItem('gl-teams')||'[]');
+async function enter(path,body){
+ $('#error').textContent='Verbinde …';
+ try{
+ const res=await fetch('/'+path,{method:'POST',body:JSON.stringify(body)});
+ if(!res.ok)throw Error(({409:'Lobby belegt. Nutze deinen Rückkehrcode.',429:'Bitte warte eine Minute.'})[res.status]||'Code oder Spielstand ungültig. Bitte erneut prüfen.');
+ const d=await res.json();localStorage.setItem('gl-teams',JSON.stringify([d.recovery,...list().filter(v=>v!==d.recovery)].slice(0,20)));location.href=d.url;
+ }catch(e){$('#error').textContent=e.message}
+}
+$('#new').onclick=()=>enter('neu',{});
+$('form').onsubmit=e=>{e.preventDefault();enter('beitritt',{code:$('form input').value.trim().toUpperCase()})};
+$('#back').onclick=()=>enter('zurueck',{code:$('#key').value.trim()});
+$('#file').onchange=async e=>{try{const f=e.target.files[0];if(f.size>1800000)throw Error();await enter('import',JSON.parse(await f.text()))}catch{$('#error').textContent='Keine gültige Datei.'}};
+for(const item of list()){
+ const [id,n]=item.split('.'),box=document.createElement('details'),caption=document.createElement('summary'),go=document.createElement('button'),copy=document.createElement('button');
+ caption.textContent='Lobby '+id+' · Platz '+n;go.textContent='Fortsetzen';go.onclick=()=>enter('zurueck',{code:item});copy.textContent='Rückkehrcode kopieren';copy.onclick=async()=>{try{await navigator.clipboard.writeText(item);copy.textContent='Kopiert'}catch{prompt('Nur für dich',item)}};
+ box.append(caption,go,copy);$('#resume').append(box)
+}
+if(/^#[A-F0-9]{12}$/.test(location.hash)){$('form input').value=location.hash.slice(1);history.replaceState(null,'','/');$('form button').focus()}
+</script></html>
