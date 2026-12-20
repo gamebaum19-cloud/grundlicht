@@ -34,6 +34,9 @@ function teamBattle(G,runs,front,options){
    const nearby=a.en.filter(e=>!e.dead&&!e.zu&&!(e.inv>0)).sort((l,r)=>dist(l)-dist(r));
    const power=6+v.run.akt*4+Math.min(64,v.total/Math.max(3,a.t)*.13);
    switch(v.run.held){
+    case 'mira':for(const e of nearby.slice(0,6)){if(!e.boss)v.bremse(e,.55,2);v.raw(e,power*.4);}break;
+    case 'roko':for(const ally of sides)ally.addShield(2,.18);for(const e of nearby)if(dist(e)<90)v.raw(e,power*.55);break;
+    case 'siv':for(const e of nearby.slice(0,2))v.raw(e,power*1.35);break;
     case 'ilva':for(const e of nearby.slice(0,3))v.raw(e,power*.85);break;
     case 'bram':for(const ally of sides)ally.addShield(3,.16);break;
     case 'nele':for(const dx of [-16,16])v.fish(v.S.glob,power*.36,4,target.x+dx,target.y);break;
@@ -121,6 +124,9 @@ teamBattle.effects={
   tamsin:'Glutspur · entzündet bis zu vier Gegner',
   kaspar:'Eisfalle · bremst und detoniert',
   odile:'Jagdmarke · trifft das stärkste Ziel',
+  mira:'Eisfeld · bremst bis zu sechs Gegner',
+  roko:'Glaswall · Schild für beide und Splitter',
+  siv:'Doppelfunk · trifft zwei Gegner',
   fenn:'Bergung · Gold für beide bei Sieg',
   vesper:'Blutband · heilt den Verwundeteren'
  };

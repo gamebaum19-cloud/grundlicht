@@ -725,6 +725,9 @@ GL.LICHTWERT = [0, 1, 2, 3, 5, 8];
  b: Grundschaden bei Common, cd: Sekunden je Angriff, art: Schadensarten, r: Reichweite (0 = Lichtkreis)
  kv: Wert des Kerns bei Common (siehe GL.KERNE), kvs: eigene Werte je Seltenheit, m3: Meisterung ab Stufe 3 */
 GL.WAFFEN = {
+  mondsichel:{"n":"Mondsichel","teile":["werfer","signal"],"eigenwaffe":true,"kv":25,"art":["licht","proj"],"b":18,"cd":1,"v":{},"t":"Jeder dritte Treffer entfesselt eine Frostwelle.","m3":{"t":"+15 % Crit Chance","crit":15}},
+  glaskern:{"n":"Glasofen","teile":["werfer","signal"],"eigenwaffe":true,"kv":25,"art":["licht","proj"],"b":18,"cd":1,"v":{},"t":"Treffer speichern Hitze. Jeder vierte zündet eine Explosion.","m3":{"t":"+15 % Crit Chance","crit":15}},
+  funkmast:{"n":"Funklanze","teile":["werfer","signal"],"eigenwaffe":true,"kv":25,"art":["licht","proj"],"b":18,"cd":1,"v":{},"t":"Wiederholte Treffer auf dasselbe Ziel bauen bis zu 60 % Zusatzschaden auf.","m3":{"t":"+15 % Crit Chance","crit":15}},
   handlaterne: { n:'Handlaterne', teile:['werfer','signal'], kv:25, art:['licht','proj'], b:12, cd:.75, v:{},
     t:'Wirft einen Lichtfunken auf den nächsten Gegner.', m3:{ t:'+1 Multishot', count:1 } },
   harpune: { n:'Harpune', teile:['werfer','blitz'], kv:30, art:['proj'], b:27, cd:1.7, pierce:2, v:{},
@@ -1171,6 +1174,9 @@ GL.DUOS = {
 
 /* ---------- Helden ---------- */
 GL.HELDEN = {
+  mira:{"n":"Mira","rolle":"die Gezeitenleserin","hp":94,"waffe":"mondsichel","geraet":"sammellinse","tags":["licht","proj"],"v":{},"pt":"Jeder dritte Treffer entfesselt eine Frostwelle.","spiel":"Verlangsamt Gruppen mit zurückkehrenden Klingen."},
+  roko:{"n":"Roko","rolle":"der Glasbläser","hp":110,"waffe":"glaskern","geraet":"ankerplatte","tags":["licht","proj"],"v":{},"pt":"Treffer speichern Hitze. Jeder vierte zündet eine Explosion.","spiel":"Kämpft im Gedränge mit kreisendem Glas."},
+  siv:{"n":"Siv","rolle":"die Funkerin","hp":85,"waffe":"funkmast","geraet":"bohrkern","tags":["licht","proj"],"v":{},"pt":"Wiederholte Treffer auf dasselbe Ziel bauen bis zu 60 % Zusatzschaden auf.","spiel":"Bündelt Strahlen gegen einzelne große Gegner."},
   ilva: { n:'Ilva', rolle:'die Wärterin', hp:100, waffe:'handlaterne', geraet:'sammellinse', tags:['licht','ordnung'],
     v:{ p:25 }, pt:'Damage, Attack Speed und Burn von Mods sind bei ihr [p] % stärker.', spiel:'Baut auf die richtige Position: Jeder Mod zählt mehr.', mod:1.25 },
   bram: { n:'Bram', rolle:'der Schwertaucher', hp:104, waffe:'bootshaken', geraet:'ankerplatte', tags:['nah','dorn','ruest'],
@@ -1287,7 +1293,7 @@ GL.kernText = function(id, ks, d){ const K = GL.KERNE[id]; let v; if (d) v = GL.
 GL.eigenText = (id, l, gs) => { const E = GL.EIGEN[id]; return setze(E.t, { d:GL.wucht(E.d || 0, l, gs) }, E.v); };
 GL.eigen = (art, id, s) => (art === 'h' ? GL.GEHAEUSE : GL.KERNE)[id].e[s] || null;
 /* Welche Waffe entsteht aus Gehäuse und Kern? */
-GL.BAU = {}; for (const id in GL.WAFFEN){ const [h, k] = GL.WAFFEN[id].teile; (GL.BAU[h] = GL.BAU[h] || {})[k] = 'w:' + id; }
+GL.BAU = {}; for (const id in GL.WAFFEN){ if(GL.WAFFEN[id].eigenwaffe)continue; const [h, k] = GL.WAFFEN[id].teile; (GL.BAU[h] = GL.BAU[h] || {})[k] = 'w:' + id; }
 /* Seltenheit eines Gegenstands: bei Waffen der Schnitt ihrer Teile */
 GL.seltenheit = it => it.k[0] === 'w' ? Math.round(((it.gs || 1) + (it.ks || 1)) / 2) : GL.def(it.k).s;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
@@ -1306,6 +1312,9 @@ GL.KURZ = {
 'r:peilglas':'Jeder [n]. Angriff: Strahl mit {p} %','r:vulkanglas':'Jeder [n]. Waffen-Crit: {p} % Explosion',
 'r:kompassrose':'Jeder [n]. Angriff: Stern, 8 × {p} %','r:geisterflotte':'Zwei Geisterklingen mit je {p} %',
 
+'w:mondsichel':'Jeder dritte Treffer entfesselt eine Frostwelle.',
+'w:glaskern':'Treffer speichern Hitze. Jeder vierte zündet eine Explosion.',
+'w:funkmast':'Wiederholte Treffer auf dasselbe Ziel bauen bis zu 60 % Zusatzschaden auf.',
 'w:handlaterne':'Funke auf den nächsten Gegner', 'w:harpune':'Schwerer Pfeil, Pierce 2', 'w:koederlicht':'Leuchtfisch für [dauer] s, max. [max]', 'w:aalpeitsche':'Blitz springt [spruenge]× weiter', 'w:phosphorfackel':'Flammenkegel, trifft alle davor',
 'w:bootshaken':'Rundschwung', 'w:perlenschleuder':'[perlen] Perlen, Bounce 1', 'w:tiefenbombe':'Explosion, Radius [radius]', 'w:schiffsglocke':'Trifft alle im Umkreis von 150', 'w:graetenfaecher':'Fächer aus [nadeln] Nadeln',
 'w:ankerkette':'Kreist um dich, trifft alle 0,5 s', 'w:blitzboje':'Boje: Blitz alle 0,7 s, max. [max]', 'w:seeigelpanzer':'Umkreis 135, Damage plus Thorns', 'w:saegerochen':'Fliegt hin und zurück, trifft alles', 'w:fresnelstrahl':'Laser dreht sich, trifft alle 0,22 s',
@@ -1425,6 +1434,9 @@ GL.formTraeger = key => { const [a, b] = key.split('+'); if (!b) return null; co
 /* ---------- Basiswaffen ----------
  form: native Form, sig: was nur diese Waffe kann, g: Geschlecht für den Namen (f, m, n), farbe: Grundfarbe der Schüsse */
 GL.BASIS = {
+  mondsichel:{"p":19,"cd":1,"f":0.94,"form":"bumerang","sig":"mira","g":"f","farbe":"#61e4ed","t":"Verlangsamt Gruppen mit zurückkehrenden Klingen. Jeder dritte Treffer entfesselt eine Frostwelle.","st":"Jeder dritte Treffer entfesselt eine Frostwelle."},
+  glaskern:{"p":23,"cd":1,"f":0.94,"form":"orbit","sig":"roko","g":"f","farbe":"#ff9952","t":"Kämpft im Gedränge mit kreisendem Glas. Treffer speichern Hitze. Jeder vierte zündet eine Explosion.","st":"Treffer speichern Hitze. Jeder vierte zündet eine Explosion."},
+  funkmast:{"p":19,"cd":1.25,"f":0.94,"form":"strahl","sig":"siv","g":"f","farbe":"#d4a0ff","t":"Bündelt Strahlen gegen einzelne große Gegner. Wiederholte Treffer auf dasselbe Ziel bauen bis zu 60 % Zusatzschaden auf.","st":"Wiederholte Treffer auf dasselbe Ziel bauen bis zu 60 % Zusatzschaden auf."},
   handlaterne:    { p:18, cd:.75, f:.62, form:'geschoss', sig:'faecher',   g:'f', farbe:'#ffd45c', t:'Wirft drei Lichtkugeln im Fächer. Sie suchen sich leicht ihr Ziel.', st:'Wirft alles im Fächer: +2 Schüsse.' },
   bootshaken:     { p:33, cd:1.15, f:.9, form:'nahkampf', sig:'zug',       g:'m', farbe:'#d0a75f', t:'Ein weiter Hieb, der getroffene Gegner zu dir heranzieht.', st:'Hits ziehen Gegner zu dir heran.' },
   koederlicht:    { p:24.5, cd:3.2, f:1, form:'schwarm',  sig:'fische',    g:'n', farbe:'#9ff0c0', t:'Leuchtfische, die selbst angreifen. Jedes Augment wirkt auf jeden Fisch.', st:'Fische tragen deinen Angriff.' },
@@ -1681,6 +1693,18 @@ neu('mod', [
 ]);
 /* Charakter mit Augment: vier je Charakter */
 neu('held', [
+  ["mira_rueckkehr","Riptide",{"h":"mira","a":["rueckkehr"]},{"m":1.22}],
+  ["mira_durch","Eisbrecher",{"h":"mira","a":["durch"]},{"st":{"durch":1},"add":12}],
+  ["mira_prall","Springflut",{"h":"mira","a":["prall"]},{"tempo":18}],
+  ["mira_faecher","Mondfächer",{"h":"mira","a":["faecher"]},{"m":1.3}],
+  ["roko_burn","Glutglas",{"h":"roko","a":["burn"]},{"m":1.22}],
+  ["roko_explosion","Berstofen",{"h":"roko","a":["explosion"]},{"st":{"explosion":1},"add":12}],
+  ["roko_wachsen","Glasblase",{"h":"roko","a":["wachsen"]},{"tempo":18}],
+  ["roko_kranz","Feuerkrone",{"h":"roko","a":["kranz"]},{"m":1.3}],
+  ["siv_kette","Überspannung",{"h":"siv","a":["kette"]},{"m":1.22}],
+  ["siv_ziel","Peilung",{"h":"siv","a":["ziel"]},{"st":{"ziel":1},"add":12}],
+  ["siv_salve","Pulstakt",{"h":"siv","a":["salve"]},{"tempo":18}],
+  ["siv_doppel","Duplex",{"h":"siv","a":["doppel"]},{"m":1.3}],
   ['leuchtfeuer', 'Leuchtfeuer', { h:'ilva', a:['ziel'] }, { st:{ ziel:1 }, add:15 }],
   ['lichtfaecher', 'Lichtfächer', { h:'ilva', a:['faecher'] }, { n:1, add:10 }],
   ['laternenstrahl', 'Laternenstrahl', { h:'ilva', a:['strahl'] }, { m:1.2 }],
@@ -1817,6 +1841,9 @@ GL.primText = (e, f) => { f = f || 1; const t = [], z = x => GL.num(r2(x)), v = 
 GL.synBed = y => { const a = (y.a || []).map(id => A[id].n).join(' + ') + (y.form ? ' als ' + GL.FORMPAAR[y.form].n : ''); return y.h ? GL.HELDEN[y.h].n + ' mit ' + a : y.g ? 'Mod ' + GL.GERAETE[y.g].n + ' mit ' + a : a; };
 /* Jede aktive Heldensynergie zählt einmal, unabhängig von der Stackzahl. */
 GL.waffenKetten = {
+  mira:["Gezeitenbruch","Zwei Frostwellen neben dem Ziel","Eine dritte Welle bricht im Zentrum"],
+  roko:["Schmelzpunkt","Eine Glutzone zündet zeitversetzt","Die Glut explodiert ein zweites Mal"],
+  siv:["Störsignal","Ein Funke springt auf einen Nachbarn oder zurück ins Ziel","Das Signal trifft bis zu drei Ziele"],
   ilva:['Sternlicht','Lichtsplitter fliegen aus dem Ziel','Ein zweiter Stern dreht sich in die Lücken'],
   bram:['Kielwasser','Der Haken zieht Gegner zum Treffer','Ein Rückhieb trifft die Gruppe'],
   nele:['Fressrausch','Ein Jungfisch schlüpft am Ziel','Die Brut greift von zwei Seiten an'],
@@ -2971,6 +2998,13 @@ const wi = a => { while (a > Math.PI) a -= PI2; while (a < -Math.PI) a += PI2; r
 
 /* ---------- Werteblatt ---------- */
 const TREFFERART = { kette:'blitz', burn:'brand', explosion:'expl' };
+// Ab Akt III zahlt sich eine längere Kette aus. Fusionen behalten ihren Wert.
+GL.tiefenFaktor=(run,L)=>{
+ const tiefe=Math.min(5,Math.max(0,run.akt-1));
+ if(!tiefe)return 1;
+ const stapel=run.aug.reduce((s,o)=>s+Math.min(16,GL.augStufe(o.l)),0);
+ return 1+tiefe*(.024*Math.min(20,stapel)+.045*Math.min(12,L.aktiv.length)+.08*L.gestalt.length);
+};
 GL.augWaffe = function(run, S, s){
   /* Stacks: Augments, Urkern und Mods der Reihe, dazu was Synergien und Gestalten geben (siehe Synergien) */
   const L = GL.synLage(run), n = Object.assign({}, L.n), PR = L.prim; for (const id in L.st) if (GL.AUGMENTE[id].art !== 'form') n[id] = (n[id] || 0) + L.st[id];
@@ -2982,6 +3016,7 @@ GL.augWaffe = function(run, S, s){
   W.neben = GL.nebenFormen(gesamt);
   W.zusatz = gesamt.zusatz; if(W.zusatz) W.salvenLimit=AW.maxSchuss/2;
   s.base *= ({nele:1.14,ilva:1.07,bram:1.42, tamsin:1.48, vesper:1.6, odile:run.akt===0?1.34:1.12}[run.held] || 1);
+  W.tiefenFaktor=GL.tiefenFaktor(run,L); s.base*=W.tiefenFaktor;
   W.cd = W.nativ ? (B.cd || P.cd) : P.cd; s.cd = W.cd;
   W.dmg = W.cd * P.eff * (W.nativ ? B.f || 1 : 1) * (1 + GL.FORMEXTRA * F.extra);
   W.lade = F.key.includes('ladung'); s.lade = W.lade; s.trap = !!gesamt.n.falle;
@@ -3118,6 +3153,10 @@ Object.assign(KP, {
     const nr=(this.gabeN||0)+1;
     if(this.run.alternativ){
       switch(id){
+
+        case 'mira':for(let i=-1;i<=1;i++)this.augFlieg(s,'bumerang',h.x,h.y,a+i*.45,d*.38,0,{});break;
+        case 'roko':this.addShield(5,.18);ring(h.x,h.y,120,'#ff9952');for(const o of this.umkreis(h.x,h.y,120))hit(o,.55);break;
+        case 'siv':for(const o of this.starke(4)){this.e('blitz',h.x,h.y,o.x,o.y);hit(o,.48);}break;
         case 'ilva':
           for(let j=0;j<8;j++)this.augFlieg(s,'satellit',h.x,h.y,a+j*PI2/8,d*.045,0,{r:6});
           break;
@@ -3158,6 +3197,13 @@ Object.assign(KP, {
         case 'vesper':
           this.e('augbiss',h.x,h.y,z.x,z.y,'#ff6941');hit(z,.5);this.heal(2/Math.max(1,this.S.heil));break;
       }
+
+    }else if(id==='mira'){
+      ring(h.x,h.y,this.L,'#61e4ed');for(const o of this.lit(999)){if(!o.boss)this.bremse(o,.5,2);hit(o,.32);}
+    }else if(id==='roko'){
+      for(const o of this.starke(3)){ring(o.x,o.y,26,'#ff9952');this.ignite(o,d*.5,pk);}
+    }else if(id==='siv'){
+      const o=this.starke(1)[0]||z;this.e('blitz',h.x,h.y,o.x,o.y);hit(o,1.7);
     }else if(id==='ilva'){
       const breite=.24+.055*Math.min(4,W.mods.length);
       const st=++this.stamp;
@@ -3508,7 +3554,19 @@ Object.assign(KP, {
       if(this.ende)return;
       this.spZ('waffe_'+id);
       const d=base*(j===0?.34:.19),winkel=a+j*Math.PI/6,mehr=n>=2;
-      if(id==='ilva'||id==='fenn'){
+      if(id==='mira'){
+        for(const u of mehr?[-48,0,48]:[-48,48]){
+          kreis(x+u,y,67,'#61e4ed',d);
+          for(const o of this.umkreis(x+u,y,67))if(!o.boss)this.bremse(o,.44,1.3);
+        }
+      }else if(id==='roko'){
+        this.e('augring',x,y,84,'#ff9952');
+        for(const delay of mehr?[.25,.62]:[.25])this.later(delay,()=>kreis(x,y,84,'#ff9952',d*2));
+      }else if(id==='siv'){
+        const z=this.umkreis(x,y,210).filter(o=>o!==e).slice(0,mehr?3:1);
+        if(!z.length)z.push(e);
+        for(const o of z){this.e('blitz',x,y,o.x,o.y);schlag(o,d*(mehr?1.8:1.35));}
+      }else if(id==='ilva'||id==='fenn'){
         const stern=id==='ilva',zahl=stern?5:2;
         for(let i=0;i<zahl;i++){
           const alpha=winkel+(stern?i*PI2/zahl:(i?1:-1)*(.35+j*.25));
@@ -3587,6 +3645,19 @@ Object.assign(KP, {
     if (W.stun && !e.boss && !e.dead && this.rng.f() < W.stun.c * (mask & M.FOLGE ? RG.folge : 1)) e.stun = Math.max(e.stun || 0, W.stun.z);
     if (W.ader && h.d > 0){ if (this.t >= (this.aderT || 0)){ this.aderT = this.t + 1; this.aderH = 0; } const x = Math.min(W.ader.m - (this.aderH || 0), h.d * W.ader.v); if (x > 0){ this.aderH = (this.aderH || 0) + x; this.heal(x); } }
     if (mask & (M.FOLGE | M.KETTE | M.SPLIT | M.EXPL)) return;
+
+    if(!this.ende&&!this.augEchoL&&['mira','roko','siv'].includes(W.sig)){
+      s.hits=(s.hits||0)+1;
+      if(W.sig==='mira'&&s.hits%3===0){
+        this.e('augring',e.x,e.y,90,'#61e4ed');
+        for(const o of this.umkreis(e.x,e.y,90)){if(!o.boss)this.bremse(o,.48,1.5);this.strike(o,base*.55,w.pk,K.SPLIT,M.FOLGE,0);}
+      }
+      if(W.sig==='roko'&&s.hits%4===0)this.blast(e.x,e.y,100,base*1.6,w.pk,M.EXPL|M.FOLGE,K.EXPL,0);
+      if(W.sig==='siv'&&!e.dead){
+        s.focusN=s.focusId===e.id?Math.min(6,s.focusN+1):0;s.focusId=e.id;
+        if(s.focusN)this.strike(e,base*.1*s.focusN,w.pk,K.SPLIT,M.FOLGE,0);
+      }
+    }
     if (W.magnet && this.t >= (s.magT || 0)){ s.magT = this.t + .3; for (const o of this.en){ if (o === e || o.dead || o.boss) continue; const dx = e.x - o.x, dy = e.y - o.y, D = Math.hypot(dx, dy); if (D < W.magnet.r && D > e.r + o.r){ o.kx += dx / D * W.magnet.k; o.ky += dy / D * W.magnet.k; } } this.e('augmagnet', e.x, e.y, W.magnet.r); }
     if (W.sig === 'zug' && !e.boss && e.hd > 30){ e.kx -= (e.x - this.hero.x) / e.hd * 260; e.ky -= (e.y - this.hero.y) / e.hd * 260; }
     if (W.sig === 'sprung' && !e.dead) this.chain(e, base * .8, 2 + W.fl.durch, w.pk, M.KETTE, 0, 0);
@@ -3963,7 +4034,7 @@ GL.segenQ = (run, r, gut) => { const x = r.f() + (gut ? .28 : 0), a = run.akt; r
 const wurfCharm = (run, p) => { let v; if ((v = GL.charm(run, 'muenze'))) p *= 1 + v.m / 100; if ((v = GL.charm(run, 'tuer'))) p *= v.m; return Math.round(p); };
 GL.wurfPreis = run => GL.charm(run, 'wuerfel') && !run.d.wurf ? 0 : wurfCharm(run, Math.max(4, 12 + 10 * run.d.wurf - GL.blatt(run).reroll));
 GL.skipGold = run => { const v = GL.charm(run, 'muenze'); return v ? v.a : 12; };
-GL.neuwuerfeln = function(run){ const p = GL.wurfPreis(run); if (run.gold < p || run.phase !== 'belohnung' || run.d.art === 'start' || run.d.art === 'startaug') return false; run.gold -= p; run.d.wurf++; run.d.opt = GL.angebot(run, run.d.art, run.d.typ); GL.mythRein(run); return true; };
+GL.neuwuerfeln = function(run){ const p = GL.wurfPreis(run); if (run.gold < p || run.phase !== 'belohnung' || run.d.art === 'start' || run.d.art === 'startaug') return false; run.gold -= p; run.d.wurf++; run.d.opt = GL.angebot(run, run.d.art, run.d.typ); if(run.d.art!=='fluch')GL.mythRein(run); return true; };
 GL.findeGleich = (run, k) => [...run.slots, ...run.kiste].find(s => s && s.k === k);
 GL.platzFrei = run => run.slots.includes(null) || run.kiste.includes(null);
 /* Im Endlosmodus zählt jeder Fund doppelt */
@@ -3983,7 +4054,7 @@ GL.erhalte = function(run, o){
   return true;
 };
 /* Mit der Truhe nimmst du alles. Mods ohne Platz werden zu Gold. */
-GL.nimmtAlles = run => !!(run.relics.truhe && run.phase === 'belohnung' && run.d.art !== 'start');
+GL.nimmtAlles = run => !!(run.relics.truhe && run.phase === 'belohnung' && run.d.art !== 'start' && run.d.art !== 'fluch');
 GL.nimmAlles = function(run){ let g = 0; for (const o of run.d.opt) if (GL.erhalte(run, o) === 'voll') g += GL.wert({ k:o.k, l:o.l || 1 }); run.gold += g; run.allesGold = g; GL.weiter(run); return true; };
 GL.nimm = function(run, i){ if (run.phase !== 'belohnung') return false; if (GL.nimmtAlles(run)) return GL.nimmAlles(run); const o = run.d.opt[i]; const x = GL.erhalte(run, o); if (x !== true) return x; GL.weiter(run); return true; };
 GL.ueberspringen = function(run){ if (run.phase !== 'belohnung') return false; run.gold += GL.skipGold(run); GL.weiter(run); return true; };
@@ -4199,14 +4270,16 @@ GL.ueberspringen = function(run){ if (run.phase === 'belohnung' && run.d && run.
 
 /* ---------- Bekommen ---------- */
 const erhalte0 = GL.erhalte;
+function fluchHP(run,id){if(A()[id]?.fluch)run.hp=Math.min(run.hp,GL.blatt(run).maxHp);}
 GL.erhalte = function(run, o){ if (o.k[0] !== 'a') return erhalte0(run, o); if (!run.aug) run.aug = []; const d = GL.def(o.k); if (!d) return false;
   if(!GL.augOffen(run,d.id)) return false;
-  for (let i = 0; i < GL.fundMal(run) && GL.augOffen(run,d.id); i++) run.aug.push({ k:o.k, l:o.l || 1 }); run.funde.push({ quelle:run.d && run.d.typ || run.phase, aug:o.k, s:d.s }); return true; };
-GL.augDazu = (run, id, l, quelle) => { if(!GL.augOffen(run,id)) return false; run.aug.push({ k:'a:' + id, l:l || 1 }); run.funde.push({ quelle, aug:'a:' + id, s:A()[id].s }); return A()[id]; };
+  for (let i = 0; i < GL.fundMal(run) && GL.augOffen(run,d.id); i++) run.aug.push({ k:o.k, l:o.l || 1 }); fluchHP(run,d.id); run.funde.push({ quelle:run.d && run.d.typ || run.phase, aug:o.k, s:d.s }); return true; };
+GL.augDazu = (run, id, l, quelle) => { if(!GL.augOffen(run,id)) return false; run.aug.push({ k:'a:' + id, l:l || 1 }); fluchHP(run,id); run.funde.push({ quelle, aug:'a:' + id, s:A()[id].s }); return A()[id]; };
 
 /* ---------- Angebote: Elite (eine Art), Boss (ab Epic) ---------- */
 const angebot0 = GL.angebot;
 GL.angebot = function(run, lohn, typ){ if (!run.aug) return angebot0(run, lohn, typ); const N = GL.charm(run, 'tuer') ? 4 : 3;
+  if(lohn==='fluch')return opts(run,2,{nurFluch:1,fluch:1});
   if (lohn && lohn.startsWith('aug:')){ const art = lohn.slice(4), G = jeAkt(R.gew, run.akt + 1); return opts(run, N, { arten:[art], gew:G, min:art === 'form' ? 3 : 1, plus:GL.charm(run, 'kerze') ? 1 : 0 }); }
   if (lohn === 'boss') return opts(run, N, { arten:['form', 'muster', 'treffer', 'flug', 'haken'], min:3, gew:[0, 0, 60, 40] });
   return angebot0(run, lohn, typ); };
@@ -4291,7 +4364,7 @@ GL.wrackTauchen = function(run){ if (!run.aug) return tauch0(run); const d = run
   mit(run, 'beute', r => { const aus = new Set(); d.wahl = [0, 1].map(i => { const fl = T.fluch && i === 1 && r.chance(T.fluch); const x = fl ? GL.augZieh(run, r, { nurFluch:1, fluch:1, aus }) : GL.augZieh(run, r, { arten:T.arten, min:Math.min(min, 4), gew:T.gew, aus }) || GL.augZieh(run, r, { arten:T.arten, aus }); return { aug:x.key, s:x.s, l:1 }; }); if (erster) run.wracks = (run.wracks || 0) + 1; });
   return true; };
 const auf0 = GL.wrackAuf;
-GL.wrackAuf = function(run){ if (!run.aug) return auf0(run); const d = run.d; if (run.phase !== 'wrack' || d.wahl && !d.fund) return false; if (d.fund){ for (let i = 0; i < GL.fundMal(run) && GL.augOffen(run,d.fund.aug.slice(2)); i++) run.aug.push({ k:d.fund.aug, l:d.fund.l || 1 }); run.funde.push({ quelle:'wrack', aug:d.fund.aug, s:d.fund.s }); } run.phase = 'karte'; run.d = null; return true; };
+GL.wrackAuf = function(run){ if (!run.aug) return auf0(run); const d = run.d; if (run.phase !== 'wrack' || d.wahl && !d.fund) return false; if (d.fund){ for (let i = 0; i < GL.fundMal(run) && GL.augOffen(run,d.fund.aug.slice(2)); i++) run.aug.push({ k:d.fund.aug, l:d.fund.l || 1 }); fluchHP(run,d.fund.aug.slice(2)); run.funde.push({ quelle:'wrack', aug:d.fund.aug, s:d.fund.s }); } run.phase = 'karte'; run.d = null; return true; };
 
 /* ---------- Shop: Regal Augments statt Kerne ---------- */
 const laden0 = GL.ladenNeu;
@@ -4323,6 +4396,9 @@ GL.EREIGNISSE.push({ id:'fluchlicht', n:'Das schwarze Licht', bild:'altar', wenn
   { t:'Den Docht ausdrücken', e:'+4 Licht für den ganzen Run', bot:() => 2, f:run => { run.perm.licht = (run.perm.licht || 0) + 4; return 'Es zischt, und dein eigenes Licht wird ruhiger: +4 Licht.'; } } ] });
 // Die Gabe bleibt beim Formwechsel erhalten.
 GL.GABEN={
+  mira:{"n":"Mondflut","cd":5,"t":"Bremst alle Gegner im Licht und trifft sie."},
+  roko:{"n":"Glasregen","cd":5,"t":"Zündet drei Gegner an."},
+  siv:{"n":"Funkstille","cd":5,"t":"Blitzschlag gegen das stärkste Ziel."},
   ilva:{n:'Suchscheinwerfer',cd:5,t:'Ein Strahl streicht über die Gegner. Bis zu vier Mods verbreitern den Bogen.'},
   bram:{n:'Schottschild',cd:4,t:'Im Nahkampf triffst du alle um dich und erhältst je nach Andrang 2 bis 5 Shield.'},
   nele:{n:'Brutnest',cd:6,t:'Zwei kurzlebige Fische schlüpfen direkt beim stärksten Gegner.'},
@@ -4334,6 +4410,9 @@ GL.GABEN={
   vesper:{n:'Totengeläut',cd:3.5,t:'Shield und eine Schallwelle im Licht wechseln sich ab. Unter 50 % HP schlägt nur die stärkere Welle.'}
 };
 GL.PFADE={
+  mira:{"n":"Sichelmond","cd":5,"t":"Drei versetzte Klingen kehren zu dir zurück."},
+  roko:{"n":"Ofenpanzer","cd":5,"t":"Verwandelt die Hitze in Schild und einen Nahkampfstoß."},
+  siv:{"n":"Relais","cd":5,"t":"Vier Gegner werden gleichzeitig getroffen."},
   ilva:{n:'Linsenkranz',cd:5,t:'Acht Lichtkugeln kreisen von dir weg und zurück.'},
   bram:{n:'Enterhaken',cd:3.5,t:'Ziehe einen Gegner heran und triff ihn. Bosse bleiben stehen.'},
   nele:{n:'Sturmboje',cd:6,t:'Eine Blitzboje hält fünf Sekunden die Position des nächsten Gegners.'},
@@ -4400,7 +4479,7 @@ GL.augWirkung = (run, k) => { if (!run || !run.aug || !k || (k[0] !== 'a' && k[0
   }
   if (k[0] === 'g' && !r.neu && !r.weg.length && !b.mods.some(m => !a.mods.includes(m)) && !mehr(a.n, b.n)) r.ohne = (c.kiste || []).some(x => x && x.k === k) && !c.slots.some(x => x && x.k === k) ? 'Landet im Stash, die Reihe ist voll' : 'Liegt ohne Verbindung zur Waffe';
   return r; };
-GL.kapselNimm = run => { if (!run.kapsel || !GL.augOffen(run,run.kapsel.k.slice(2))) return false; run.aug.push({ k:run.kapsel.k, l:run.kapsel.l || 1 }); run.funde.push({ quelle:'kapsel', aug:run.kapsel.k, s:GL.def(run.kapsel.k).s }); run.kapsel = null; return true; };
+GL.kapselNimm = run => { if (!run.kapsel || !GL.augOffen(run,run.kapsel.k.slice(2))) return false; run.aug.push({ k:run.kapsel.k, l:run.kapsel.l || 1 }); fluchHP(run,run.kapsel.k.slice(2)); run.funde.push({ quelle:'kapsel', aug:run.kapsel.k, s:GL.def(run.kapsel.k).s }); run.kapsel = null; return true; };
 const pflege0 = GL.standPflegen;
 GL.standPflegen = function(run){ pflege0(run); if(!run.poolStand){run.poolStand=1;if(run.offen&&!run.offen.includes('bestandS3'))run.offen.push('bestandS3');} GL.pflegeRaeume(run); if (run.aug) return run; const H = GL.HELDEN[run.held], aug = [], own = 'w:' + H.waffe; let lv = 1, ort = -1;
   const um = it => { const d = GL.WAFFEN[it.k.slice(2)]; if (!d || !d.teile) return; aug.push({ k:'a:' + GEHAUG[d.teile[0]], l:1 }, { k:'a:' + KERNAUG[d.teile[1]], l:Math.max(1, (it.ks || 1) - 1) }); };
@@ -4666,6 +4745,36 @@ const FIG = GL.FIGUR = {
   f_fangeisen(c){ const z = (k, f) => F(c, `M-86 ${k * 6}C-84 ${k * 84} 84 ${k * 84} 86 ${k * 6}L64 ${k * 22}L48 ${k * 46}L28 ${k * 24}L12 ${k * 52}L-8 ${k * 24}L-26 ${k * 50}L-44 ${k * 24}L-62 ${k * 42}Z`, f); z(-1, '#cfe6dc'); z(1, '#8fb5ac'); F(c, 'M-92 -10H92V10H-92Z', '#5f7f86'); O(c, 0, 0, 24, '#d0a75f'); O(c, 0, 0, 9, '#08191b', 0); },
   f_glut(c, t){ for (let i = 0; i < 9; i++){ const a = i / 9 * PI2, r = i % 3 ? 62 : 30, h = 34 + 16 * Math.sin(t * PI2 * 2 + i * 2.1), x = Math.cos(a) * r, y = Math.sin(a) * r * .62 + 14; F(c, `M${x - 17} ${y}C${x - 20} ${y - h * .5} ${x - 4} ${y - h * .6} ${x + 2} ${y - h}C${x + 6} ${y - h * .6} ${x + 20} ${y - h * .4} ${x + 17} ${y}Z`, i % 2 ? '#b8ea58' : '#8ecb3c'); F(c, `M${x - 8} ${y}C${x - 8} ${y - h * .3} ${x} ${y - h * .4} ${x + 1} ${y - h * .6}C${x + 4} ${y - h * .3} ${x + 9} ${y - h * .2} ${x + 8} ${y}Z`, '#f6ffe0', 0); } },
 
+
+  mira(c,t){
+    const v=Math.sin(t*PI2)*9;
+    S(c,'M-23 20Q-63 63 '+(-78+v)+' 85','#248999',18);
+    F(c,'M-26 -21Q-28 45 -53 98L-9 78L8 111L37 78L55 91L28 -20Z','#215475');
+    F(c,'M-51 -19Q-54 -77 3 -108Q55 -79 49 -20L13 5Z','#2ca1a7');
+    O(c,7,-46,30,'#102137'); O(c,0,-45,5,'#9bffff');O(c,22,-45,5,'#9bffff');
+    S(c,'M25 9L63 21L83 -36','#ac8750',9);
+    F(c,'M92 -71C30 -64 38 16 92 16Q46 -21 92 -71Z','#88f7ff');
+  },
+  roko(c,t){
+    for(const x of [-30,30]){S(c,'M'+x+' 44v46','#603d3e',31);O(c,x,89,20,'#997258');}
+    F(c,'M-55 -34L-74 27L-42 68H43L74 27L55 -34Z','#943e2d');
+    F(c,'M-40 -40V-87H-47V-102H44V-87H39V-40Z','#673b38');
+    O(c,0,-50,45,'#ce804a');O(c,0,-50,33,'#321f30');
+    for(const x of [-13,13])O(c,x,-50,6,'#ffe792');
+    O(c,0,22,32,'#402039');O(c,0,22,20+4*Math.sin(t*PI2),'#ff962d');
+    for(const x of [-67,67])O(c,x,30,19,'#cd7846');
+  },
+  siv(c,t){
+    const v=Math.sin(t*PI2)*10;
+    S(c,'M-7 12Q-77 20 -90 '+(63+v),'#a573c7',16);
+    for(const x of [-1,1])S(c,'M0 22L'+(x*28)+' 98','#44365c',21);
+    F(c,'M-29 -19L-42 57L0 41L37 67L25 -23Z','#774ca4');
+    S(c,'M-27 -57L-50 -108M24 -40L53 -99','#856e9b',7);
+    O(c,-50,-108,8,'#ffbfff');O(c,53,-99,8,'#ffbfff');
+    O(c,0,-45,43,'#503762');O(c,8,-45,29,'#142243');
+    S(c,'M-14 -43L-3 -43L4 -57L11 -33L18 -45H29','#faacff',5);
+    S(c,'M18 7L53 26L57 -54','#80589f',12);O(c,57,-54,16,'#e1acff');
+  },
   ilva(c, t){ const w = Math.sin(t * PI2); F(c, `M-34 0C-60 40 -74 86 -${(92 + w * 8).toFixed(0)} 120L-50 106L-32 128L-8 108L16 124L26 60L28 0Z`, '#2b4f52'); F(c, `M0 0L2 108L16 124L26 60L28 0Z`, '#3d6a68'); S(c, `M-18 110L-30 ${(146 + w * 5).toFixed(0)}M8 112L4 ${(150 - w * 5).toFixed(0)}`, '#14292d', 15); F(c, 'M-34 -4C-34 -22 -10 -28 6 -26C24 -24 32 -14 32 4L24 34L-32 30Z', '#4b7f79'); O(c, 8, -48, 25, '#e7bd8e'); F(c, 'M-34 -52C-34 -96 46 -98 44 -60L72 -48C50 -44 -20 -40 -62 -30C-58 -40 -46 -48 -34 -52Z', '#d99b3d'); F(c, 'M-34 -52C-34 -96 46 -98 44 -60C20 -56 -10 -54 -34 -52Z', '#ffc65c'); O(c, 22, -46, 4, '#14292d'); S(c, `M22 -6L60 ${(6 + w * 3).toFixed(0)}`, '#4b7f79', 14); lat(c, 64, 8 + w * 3, 1); S(c, 'M-6 2L-2 30', '#ffc65c', 4); },
   bram(c, t){ const w = Math.sin(t * PI2); S(c, `M-22 70L-34 ${(124 + w * 4).toFixed(0)}M20 70L24 ${(126 - w * 4).toFixed(0)}`, '#33484a', 30); F(c, `M-58 ${(118 + w * 4).toFixed(0)}h46v18h-46ZM2 ${(118 - w * 4).toFixed(0)}h48v18h-48Z`, '#7c5c2c'); F(c, 'M-62 -14C-72 30 -60 80 -40 92L38 92C58 78 66 26 56 -14Z', '#54706d'); F(c, 'M6 -14L6 92L38 92C58 78 66 26 56 -14Z', '#6e8d85'); F(c, 'M-34 14H32V50H-34Z', '#7c5c2c'); F(c, 'M-28 20H26V34H-28Z', '#b58a45'); S(c, 'M-54 0C-84 18 -88 44 -78 64', '#54706d', 26); S(c, `M50 0L84 ${(16 + w * 3).toFixed(0)}`, '#6e8d85', 24); O(c, -2, -54, 50, '#b58a45'); F(c, 'M-2 -104A50 50 0 0 1 -2 -4A60 60 0 0 0 -2 -104Z', '#e3bd72'); O(c, 14, -54, 30, '#7c5c2c'); O(c, 14, -54, 24, '#0e2427'); O(c, 20, -60, 9, '#ffe9b0'); S(c, 'M-10 -54H38M14 -78V-30', '#7c5c2c', 4); F(c, 'M-64 -16C-60 -30 56 -30 60 -16L56 -2H-60Z', '#e3bd72'); for (const x of [-44, -16, 14, 42]) O(c, x, -12, 4.5, '#5a4322'); lat(c, 92, 18 + w * 3, 1.05); },
   nele(c, t){ const w = Math.sin(t * PI2); for (let i = 0; i < 3; i++){ const p = []; for (let k = 0; k <= 6; k++) p.push([-12 - k * 13, -56 + i * 9 + Math.sin(t * PI2 + k * .8 + i) * 8]); band(c, p, 10, 2, i === 1 ? '#b2563f' : '#8e4234'); } S(c, `M-10 74L-34 ${(128 + w * 7).toFixed(0)}M10 74L2 ${(134 - w * 7).toFixed(0)}`, '#1d4a50', 14); F(c, `M-24 -14C-34 20 -44 62 -${(52 + w * 5).toFixed(0)} 88L-20 80L0 94L22 82L26 20L24 -14Z`, '#2f7278'); F(c, 'M2 -14L2 92L22 82L26 20L24 -14Z', '#4a9a96'); c.strokeStyle = 'rgba(245,169,200,.55)'; c.lineWidth = 2.5; for (let i = 0; i < 4; i++){ c.beginPath(); c.moveTo(-30 - i * 3, 10 + i * 18); c.lineTo(24, 18 + i * 18); c.stroke(); } for (let i = 0; i < 4; i++){ c.beginPath(); c.moveTo(-20 + i * 12, -4); c.lineTo(-38 + i * 18, 78); c.stroke(); } O(c, 6, -46, 23, '#e0b088'); F(c, 'M-22 -44C-26 -78 26 -84 32 -56C18 -62 4 -58 -2 -48C-6 -38 -8 -30 -12 -26C-18 -30 -22 -36 -22 -44Z', '#b2563f'); O(c, 19, -45, 4, '#14292d'); S(c, `M22 -2L54 ${(-6 + w * 3).toFixed(0)}`, '#4a9a96', 12); S(c, `M40 34L74 -92C84 -110 104 -104 108 ${(-78 + w * 5).toFixed(0)}`, '#d8c08a', 5); lat(c, 108, -60 + w * 5, .85); },
@@ -4748,6 +4857,10 @@ const MEHR = {
     for (const s of [-1, 1]) R(c, s * (-.15 * a - .1 * w), s * 56, 34, () => { c.save(); c.scale(s, 1); LI(c, s > 0 ? 'M82 -66L90 -58L96 -66L104 -60L110 -70L118 -66L126 -74' : 'M72 -54L80 -48L86 -56L94 -52L102 -60', 1, null, 4); for (const [x, y, r] of s > 0 ? [[56, -54, 5], [68, -40, 6], [60, -76, 4], [84, -34, 4], [88, -104, 4]] : [[54, -44, 5], [64, -34, 4], [58, -64, 4]]) O(c, x, y, r, '#ffc2ae', 0); pocke(c, s > 0 ? 102 : 88, s > 0 ? -44 : -36, 7); c.restore(); }); },
   kesselkrake(c, t, o){ const z = o && o.phase > 0; LI(c, 'M-40 -80V22M40 -80V22', .5); for (const y of [-40, -10, 14]) { niete(c, -40, y, 3.500); niete(c, 40, y, 3.500); } for (let i = -3; i <= 3; i++){ niete(c, i * 23, -54 + Math.abs(i) * -2.500, 4.500); niete(c, i * 23, 28 - Math.abs(i) * 2.500, 4.500); } LI(c, 'M-70 -30C-66 -10 -70 4 -66 14M66 -40C70 -20 64 -6 70 10M-56 -84C-30 -92 30 -92 56 -84', .7, '#c98a58', 5); F(c, 'M54 -96V-118H66V-92Z', '#7d5d2f'); S(c, 'M60 -114C60 -128 84 -126 86 -108V-70', '#b58a45', 10); F(c, 'M-76 -18L-56 -14L-58 8L-78 6Z', '#6f8593'); for (const [x, y] of [[-72, -12], [-61, -9], [-73, 1], [-62, 3]]) niete(c, x, y, 2.600); LI(c, 'M-50 44C-30 56 30 56 50 44M-40 60C-20 70 20 70 40 60', .5); if (!z){ auge(c, -12, -14, 7.500); auge(c, 12, -14, 7.500); } LI(c, 'M-24 -32C-16 -38 -6 -40 2 -39', .9, '#e6f4ee', 3); },
   unlicht(c, t, o){ const ph = o ? o.phase : 0; LI(c, 'M-60 -30C-70 0 -62 30 -44 50M-50 -44C-40 -56 -22 -64 -6 -66', .8, '#31456a', 5); for (let i = 0; i < 9; i++){ const a = i / 9 * PI2 + .3; LI(c, `M${(Math.cos(a) * 50).toFixed(0)} ${(Math.sin(a) * 50).toFixed(0)}L${(Math.cos(a + .1) * 64).toFixed(0)} ${(Math.sin(a + .1) * 64).toFixed(0)}L${(Math.cos(a) * 74).toFixed(0)} ${(Math.sin(a) * 74).toFixed(0)}`, .7, ph ? '#a8483f' : '#31456a', 3); } },
+
+  mira(c,t){LI(c,'M-30 52L0 77L34 53M-22 20L0 41L23 22',.85,'#91ffff',5);},
+  roko(c,t){LI(c,'M-18 25L0 5L18 25L0 39Z',.9,'#ffef9a',5);},
+  siv(c,t){LI(c,'M-28 0L0 22L26 1M-29 17L0 39L27 17',.9,'#f8cbff',4);},
   ilva(c, t){ const w = Math.sin(t * PI2); LI(c, 'M-30 24C-40 60 -54 92 -62 112M-14 34C-18 66 -20 88 -18 104M14 40C14 70 12 90 10 110M-30 -60C0 -66 30 -62 56 -56', .55); F(c, 'M-18 -22C-2 -14 18 -14 26 -24L28 -12C14 -4 -8 -4 -20 -12Z', '#c2574a'); F(c, `M-20 -14L-38 ${(10 + w * 4).toFixed(0)}L-26 ${(12 + w * 4).toFixed(0)}L-10 -10Z`, '#c2574a'); for (const y of [4, 16, 28]) niete(c, 14, y, 3.200); LI(c, 'M-28 14L22 24', 1, '#7d5d2f', 5); F(c, 'M-34 14L-20 16L-22 34L-38 32Z', '#8a5f42'); L(c, 'M32 -44L37 -38L30 -37M22 -32C26 -30 30 -31 32 -33', TINTE, 2.600); LI(c, 'M-12 -44C-18 -36 -18 -28 -12 -22M-4 -42C-8 -34 -8 -28 -4 -22', .9, '#b2563f', 5); O(c, 22, -46, 3.600, TINTE, 0); LI(c, 'M-24 -74C-8 -86 18 -84 32 -70', .9, '#fff6dc', 4); },
   bram(c, t){ for (const x of [-44, -16, 14, 42]) niete(c, x, -12, 4.500); for (let i = 0; i < 6; i++){ const a = i / 6 * PI2 + .5; niete(c, 14 + Math.cos(a) * 27, -54 + Math.sin(a) * 27, 3); } O(c, -38, -60, 10, '#7c5c2c'); LI(c, 'M-40 -80C-30 -96 -10 -102 8 -100', .9, '#fff6dc', 5); S(c, 'M-40 -66C-76 -70 -88 -30 -66 -4', '#5b3a2c', 10); LI(c, 'M-22 27H20', .8, null, 2.500); F(c, 'M-48 58L-28 60L-30 80L-48 78Z', '#8a7350'); LI(c, 'M-44 62L-40 74M-38 62L-34 74', .8, '#e8dcb8', 2.400); F(c, 'M-58 62H56V74H-58Z', '#4a3322'); F(c, 'M-8 58H12V78H-8Z', '#b58a45'); F(c, 'M30 66L38 66L40 98L34 104L28 98Z', '#a9b6b4'); LI(c, 'M-52 10C-48 30 -50 44 -46 54M44 4C50 24 46 44 48 54', .5); pocke(c, -58, 30, 6); LI(c, 'M4 -66C8 -72 14 -74 20 -74', 1, '#ffffff', 4); },
   nele(c, t){ LI(c, 'M-20 20C-28 50 -34 70 -38 84M-4 24C-8 54 -10 74 -8 90M14 20C16 50 16 70 14 84', .45); LI(c, 'M28 -40L33 -34L27 -33M18 -30C22 -28 26 -29 28 -31', 1, null, 2.600); O(c, 20, -44, 3.600, TINTE, 0); for (const [x, y] of [[8, -38], [13, -35], [24, -38]]) O(c, x, y, 1.800, '#a5583c', 0); F(c, 'M-24 26L24 32L24 42L-26 36Z', '#7a5238'); F(c, 'M10 34C18 40 18 52 8 52C2 52 2 44 8 44', '#a9cfc4', 0); LI(c, 'M12 34C22 42 18 54 8 52', 1, '#cfe6dc', 3.500); F(c, 'M-16 -18C-2 -10 14 -10 24 -18L24 -6C10 0 -8 0 -18 -6Z', '#e6a93c'); LI(c, 'M-14 -66C-4 -76 14 -78 26 -66M-40 -52C-60 -54 -74 -46 -86 -48M-44 -38C-60 -36 -76 -40 -88 -34', .8, '#f0a37f', 3); O(c, 84, -104, 5, '#b58a45', 0); LI(c, 'M44 22L48 12M52 -4L56 -14M60 -30L64 -42', .9, '#7d5d2f', 6); },
@@ -4762,7 +4875,7 @@ for (const id in MEHR){ const alt = FIG[id]; FIG[id] = (c, t, o) => { alt(c, t, 
 /* Laterne: die Flamme brennt in der gewählten Farbe, n = 0 ist das Tranlicht vom Anfang */
 GL.FLAMME = { n:0, a:'#ffc65c', b:'#fff1c4' };
 function lat(c, x, y, s){ const ton = TON; TON = null; c.save(); c.translate(x, y); c.scale(s, s); S(c, 'M-11 -14C-11 -30 11 -30 11 -14', '#b58a45', 4); F(c, 'M-15 -14H15L11 -6H-11Z', '#b58a45'); F(c, 'M-11 -6H11L14 26H-14Z', GL.FLAMME.b); F(c, 'M-5 -2H5L7 24H-7Z', GL.FLAMME.n ? GL.FLAMME.a : '#ffffff'); S(c, 'M-12 -6L-15 26M12 -6L15 26', '#7c5c2c', 3.5); F(c, 'M-18 26H18V34H-18Z', '#b58a45'); c.restore(); TON = ton; }
-GL.LATERNE = { ilva:[64, 18], bram:[92, 28], nele:[108, -50], juno:[64, 18], tamsin:[-50, 62], kaspar:[14, 70], odile:[-36, 52], fenn:[64, 52], vesper:[4, 8] };
+GL.LATERNE = { mira:[67,-2],roko:[0,14],siv:[54,-56], ilva:[64, 18], bram:[92, 28], nele:[108, -50], juno:[64, 18], tamsin:[-50, 62], kaspar:[14, 70], odile:[-36, 52], fenn:[64, 52], vesper:[4, 8] };
 /* Augen leuchten auch im Dunkeln: [x, y, Größe] */
 GL.AUGEN = { kieferling:[[37,-35,1]], nesselhaube:[[-14,-24,1],[16,-24,1]], klammerkrabbe:[[-23,-79,.8],[25,-79,.8]], nadelhecht:[[64,-7,.9]], tintenspeier:[[50,2,1.1]], rostigel:[[0,0,1.8]], lichtschlucker:[[41,-45,1]], zwillingsaal:[[100,-50,.7],[100,42,.7]], jungaal:[[89,-11,1]], taucherhuelle:[[3,-62,.7],[20,-62,.7]], schattenrochen:[[58,-16,.8],[58,16,.8]], splitterfalter:[[52,0,1.1]], flutpriester:[[33,-76,.8]], grundwaechter:[[-17,-58,.8],[23,-58,.8]], augenschwarm:[[12,0,1.3]], leerling:[[8,-43,.9],[32,-43,.9]], altmuraene:[[57,-33,.8]], kesselassel:[[102,-10,.8],[98,18,.6]], spiegelqualle:[[4,-24,1]], glockenkrebs:[[-20,-12,.7],[24,-12,.7]], kesselkrake:[[0,-12,1.6]], unlicht:[[6,3,1]] };
 
@@ -4930,6 +5043,9 @@ const I = {
 'g:kuehlrippe':'b:M7 7H41V41H7Z|s2d:M7 7H41V41H7Z|i:M11 11H15V37H11Z|i:M19 11H23V37H19Z|i:M27 11H31V37H27Z|i:M35 11H37V37H35Z',
 'g:giftdruese':'g:M24 5C37 5 41 18 37 28C33 36 15 36 11 28C7 18 11 5 24 5Z|s2d:M24 5C37 5 41 18 37 28C33 36 15 36 11 28C7 18 11 5 24 5Z|g:M21 38C21 43 27 43 27 38L24 33Z|d@19,17,2.5|d@29,19,2|h@17,15,1',
 /* Waffen */
+'w:mondsichel':'h:M37 5C8 3 2 41 37 43Q15 25 37 5Z',
+'w:glaskern':'m:M24 2L43 24L24 45L5 24Z|y:M24 11L33 27L24 35L15 27Z',
+'w:funkmast':'y:M30 2L7 27H21L15 46L42 18H27Z',
 'w:handlaterne':'s3m:M17 14C17 4 31 4 31 14|m:M13 14H35L32 19H16Z|h:M16 19H32L34 37H14Z|y:M24 20C29 25 29 33 24 34C19 33 19 25 24 20Z|s2n:M16 19L14 37M32 19L34 37|m:M11 37H37V42H11Z',
 'w:harpune':'s4u:M7 41L30 18|a:M25 14L43 5L34 23L31 17Z|b:M34 23L43 5L31 17Z|a:M28 21L20 20L27 28Z|s2m:M7 41C3 34 14 33 12 26',
 'w:koederlicht':'s3m:M7 43L20 9C24 2 34 4 34 12|s1.5a:M34 12V20|y:M22 28C27 20 37 20 41 28L46 22V35L41 29C37 37 27 36 22 28Z|d@29,26,1.8',
@@ -5990,7 +6106,10 @@ const KL = {
   stoss:z => z('rau', .26, { f:420, f2:1700, v:.15 }), spei:z => z('ton', 320, .13, { f2:140, v:.07, a:'triangle' }), absicht:z => { z('ton', 220, .5, { a:'sawtooth', v:.06, f2:233, h:1 }); z('ton', 311, .5, { a:'triangle', v:.06, h:1 }); }, bosslos:z => z('rau', .3, { a:'lowpass', f:900, f2:130, v:.28 }), bossda:z => { z('ton', 55, 2, { a:'sawtooth', v:.18, h:1 }); z('ton', 82, 2, { v:.2, h:1 }); }, nova:z => { z('ton', 98, 1.5, { v:.32, h:1 }); z('ton', 147.5, 1.5, { v:.16, h:1 }); z('ton', 294, 1, { v:.08, h:1 }); }, phase:z => { z('rau', .9, { f:300, f2:2600, v:.22, h:1 }); z('ton', 70, 1, { a:'sawtooth', f2:140, v:.2, h:1 }); }, schlag:z => { z('ton', 90, .3, { f2:34, v:.32 }); z('rau', .16, { f:500, v:.26 }); },
   tod:z => [0, -3, -7, -12].forEach((k, i) => z('ton', 330 * Math.pow(2, k / 12), 1.1, { w:i * .26, v:.15, h:1, a:'triangle' })), sieg:z => [0, 4, 7, 11, 14].forEach((k, i) => z('ton', 294 * Math.pow(2, k / 12), 1, { w:i * .075, v:.085, h:1 })),
   klick:z => { z('ton', 1150, .045, { a:'triangle', v:.07, f2:700 }); z('rau', .03, { f:2500, v:.06 }); }, nimm:z => [0, 7, 12].forEach((k, i) => z('ton', 440 * Math.pow(2, k / 12), .45, { w:i * .05, v:.085, h:1 })), gold:z => { z('ton', 1750, .12, { a:'triangle', v:.06 }); z('ton', 2340, .2, { a:'triangle', w:.06, v:.06 }); }, wurf:z => { for (let i = 0; i < 5; i++) z('rau', .035, { w:i * .05, f:1500 + i * 260, v:.1 }); }, legen:z => { z('ton', 210, .1, { f2:150, v:.14, a:'triangle' }); z('rau', .05, { f:1900, v:.07 }); }, nein:z => z('ton', 155, .16, { a:'sawtooth', f2:110, v:.07 }), tuer:z => { z('rau', .55, { a:'lowpass', f:240, f2:900, v:.2, h:1 }); z('ton', 73, .7, { v:.2, h:1 }); }, frei:z => [0, 4, 7, 12, 16].forEach((k, i) => z('ton', 392 * Math.pow(2, k / 12), .9, { w:i * .09, v:.09, h:1, a:'triangle' })),
-  'w:handlaterne':(z, r) => z('ton', 760 * r, .11, { f2:480, v:.055 }), 'w:harpune':(z, r) => { z('rau', .12, { f:1300 * r, f2:380, v:.12 }); z('ton', 280, .08, { f2:120, v:.08 }); }, 'w:koederlicht':z => z('ton', 480, .2, { f2:760, v:.05 }), 'w:aalpeitsche':(z, r) => z('rau', .1, { a:'highpass', f:2600 * r, v:.09 }), 'w:phosphorfackel':(z, r) => z('rau', .24, { f:640 * r, f2:270, v:.075, q:.7 }), 'w:bootshaken':(z, r) => z('rau', .18, { f:330 * r, f2:1150, v:.16 }), 'w:perlenschleuder':(z, r) => z('ton', 1250 * r, .06, { a:'triangle', v:.05, f2:860 }), 'w:tiefenbombe':z => z('ton', 250, .18, { f2:130, v:.09 }), 'w:schiffsglocke':z => { z('ton', 523, 1.1, { v:.1, h:1 }); z('ton', 1318, .7, { v:.045, h:1 }); z('ton', 784, .9, { v:.04 }); }, 'w:graetenfaecher':(z, r) => z('rau', .07, { f:4200 * r, v:.09 }), 'w:ankerkette':z => z('rau', .06, { f:900, v:.035 }), 'w:blitzboje':z => z('ton', 620, .24, { a:'triangle', f2:940, v:.05 }), 'w:seeigelpanzer':z => z('rau', .12, { f:2900, f2:950, v:.12 }), 'w:saegerochen':z => z('ton', 420, .3, { a:'sawtooth', f2:560, v:.032 }), 'w:fresnelstrahl':() => {},
+  'w:mondsichel':(z,r)=>z('ton',580*r,.18,{f2:380,v:.05}),
+'w:glaskern':(z,r)=>z('ton',220*r,.18,{f2:380,v:.05}),
+'w:funkmast':(z,r)=>z('ton',1060*r,.18,{f2:380,v:.05}),
+'w:handlaterne':(z, r) => z('ton', 760 * r, .11, { f2:480, v:.055 }), 'w:harpune':(z, r) => { z('rau', .12, { f:1300 * r, f2:380, v:.12 }); z('ton', 280, .08, { f2:120, v:.08 }); }, 'w:koederlicht':z => z('ton', 480, .2, { f2:760, v:.05 }), 'w:aalpeitsche':(z, r) => z('rau', .1, { a:'highpass', f:2600 * r, v:.09 }), 'w:phosphorfackel':(z, r) => z('rau', .24, { f:640 * r, f2:270, v:.075, q:.7 }), 'w:bootshaken':(z, r) => z('rau', .18, { f:330 * r, f2:1150, v:.16 }), 'w:perlenschleuder':(z, r) => z('ton', 1250 * r, .06, { a:'triangle', v:.05, f2:860 }), 'w:tiefenbombe':z => z('ton', 250, .18, { f2:130, v:.09 }), 'w:schiffsglocke':z => { z('ton', 523, 1.1, { v:.1, h:1 }); z('ton', 1318, .7, { v:.045, h:1 }); z('ton', 784, .9, { v:.04 }); }, 'w:graetenfaecher':(z, r) => z('rau', .07, { f:4200 * r, v:.09 }), 'w:ankerkette':z => z('rau', .06, { f:900, v:.035 }), 'w:blitzboje':z => z('ton', 620, .24, { a:'triangle', f2:940, v:.05 }), 'w:seeigelpanzer':z => z('rau', .12, { f:2900, f2:950, v:.12 }), 'w:saegerochen':z => z('ton', 420, .3, { a:'sawtooth', f2:560, v:.032 }), 'w:fresnelstrahl':() => {},
   /* Traps: leises Auslegen, eigener Klang beim Zuschnappen. Charge: ein großer Schlag */
   'w:lockreuse':z => z('ton', 340, .12, { f2:250, v:.05, a:'triangle' }), 'w:zitterreuse':z => z('ton', 410, .1, { f2:300, v:.045, a:'triangle' }), 'w:glutkorb':z => z('rau', .12, { f:520, v:.06 }), 'w:moerdermuschel':z => z('ton', 260, .12, { f2:180, v:.06, a:'triangle' }), 'w:fangeisen':z => { z('ton', 1400, .06, { a:'triangle', f2:900, v:.04 }); z('rau', .04, { f:2400, v:.05 }); },
   'f:lockreuse':(z, r) => { z('ton', 880 * r, .3, { f2:1320, v:.08, h:1 }); z('rau', .14, { f:1500, v:.07 }); }, 'f:zitterreuse':(z, r) => { z('rau', .14, { a:'highpass', f:3200 * r, v:.1 }); z('ton', 700 * r, .12, { a:'sawtooth', f2:150, v:.05 }); }, 'f:glutkorb':z => { z('rau', .4, { a:'lowpass', f:500, f2:1800, v:.14 }); z('ton', 130, .2, { f2:70, v:.12 }); }, 'f:moerdermuschel':z => { z('ton', 170, .16, { f2:55, v:.26 }); z('ton', 620, .07, { a:'triangle', w:.02, f2:260, v:.09 }); }, 'f:fangeisen':(z, r) => { z('rau', .05, { f:2600 * r, v:.2 }); z('ton', 1500 * r, .22, { a:'triangle', f2:1180, v:.09, h:1 }); z('ton', 140, .1, { f2:50, v:.2 }); },
@@ -6947,7 +7066,7 @@ function synBlock(r){ if (!r.aug) return ''; const L = GL.synLage(r), Y = L.akti
   const zusatz=neben.length ? '<h4>Zusatzangriffe</h4><p class="txt">'+neben.map(id=>esc(GL.FORM[id].n)).join(' · ')+'</p>' : '';
   const gabe=GL.gabeVon(r);
   const gabeText=gabe?'<h4>'+esc(gabe.n)+'</h4><p class="txt">'+esc(gabe.t)+'</p>':'';
-  return gabeText+zusatz+info+(g.length ? `<p class="txt gestz">${g.map(x => `<b style="color:${x.farbe}">${esc(x.gestalt)}</b>: ${mk(GL.primText(x.e))}.`).join(' ')}</p>` : '')
+  return gabeText+(r.akt>=2?'<h4>Tiefendruck · ×'+GL.tiefenFaktor(r,L).toFixed(2).replace('.',',')+'</h4><p class="txt">Augments, Synergien und Gestalten verstärken ab Akt III deinen Waffenschaden.</p>':'')+zusatz+info+(g.length ? `<p class="txt gestz">${g.map(x => `<b style="color:${x.farbe}">${esc(x.gestalt)}</b>: ${mk(GL.primText(x.e))}.`).join(' ')}</p>` : '')
     + (Y.length ? `<h4>${mk('Synergien')} <small>${Y.length}</small></h4>${Y.map(y => `<p class="txt synz"><b>${esc(y.n)}</b> <small>${esc(GL.synBed(y))}</small><br>${mk(GL.synText(y,wenig()))}</p>`).join('')}` : '')
     + (m.length ? `<p class="txt leise">${mk('Mods an der Waffe')}: ${m.join(', ')}.</p>` : '')
     + (L.sp.deck && L.sp.deck.karte ? `<p class="txt">${mk('Lochkarte')}: ${mk('beim ersten Schuss zählt')} ${esc(GL.AUGMENTE[L.sp.deck.karte].n)} ×${GL.num(L.sp.deck.f)}.</p>` : '')
@@ -7159,7 +7278,7 @@ function modal(html, breit){ erkl.zu(0); A.modal = true; const d = $('#deckel');
 function modalZu(){ A.modal = null; $('#deckel').hidden = true; $('#deckel').innerHTML = ''; tipWeg(); erkl.zu(0); if (A.wbAn){ A.wbAn = 0; A.wb = null; if (A.run && A.ansicht !== 'kampf') neu(); } }
 const oben = t => `<div class="oben"><h2>${t}</h2><button class="menuek" data-a="zu">Zurück</button></div>`;
 function menue(){ const imRun = A.ansicht !== 'titel' && A.ansicht !== 'helden' && A.run && A.run.phase !== 'tot'; const reg = (id, n, v) => `<div class="regler"><label for="${id}">${n}</label><input type="range" id="${id}" min="0" max="100" value="${Math.round(v * 100)}" style="--p:${Math.round(v * 100)}%"><span>${Math.round(v * 100)}</span></div>`, sch = (id, n, s, an) => `<button class="schalter ${an ? 'an' : ''}" data-a="schalter" data-i="${id}" role="switch" aria-checked="${an}"><span><b>${n}</b>${s}</span><em>${an ? 'On' : 'Off'}</em></button>`;
-  modal(`${oben(imRun && A.ansicht === 'kampf' ? 'Pause' : 'Settings')}<div>${reg('rmusik', 'Music', OPT.musik)}${reg('reffekt', 'Sound', OPT.effekt)}</div><div>${sch('wackeln', 'Screen Shake', 'Off hält das Bild ruhig.', OPT.wackeln > 0)}${sch('blitze', 'Flashes', 'Off schaltet grelle Vollbild-Blitze ab.', !!OPT.blitze)}${sch('zahlen', 'Damage Numbers', 'Werden bei viel Action zusammengefasst.', !!OPT.zahlen)}${sch('dps', 'DPS-Counter', 'Damage pro Sekunde im Kampf, über die letzten 3 Sekunden.', !!OPT.dps)}${sch('wenig', 'Weniger Text', 'Items zeigen nur eine Kurzzeile. Antippen zeigt alles.', wenig())}<div class="schalter drei"><span><b>Fundanimationen</b>Für seltene Teile, Legendary Items, Mythics und das erste Duo-Blessing.</span><div role="group" aria-label="Fundanimationen">${[['voll', 'Voll'], ['kurz', 'Kurz'], ['aus', 'Aus']].map(([i, n]) => `<button data-a="fundopt" data-i="${i}" class="${OPT.fund === i ? 'an' : ''}" aria-pressed="${OPT.fund === i}">${n}</button>`).join('')}</div></div>${UI.standFeld ? UI.standFeld() : ''}</div><div class="knoepfe"><button class="knopf" data-a="zu">${A.ansicht === 'kampf' ? 'Resume' : 'Fertig'}</button><button class="knopf leise" data-a="logbuch" data-i="glossar">Glossar</button>${imRun ? `<button class="knopf leise" data-a="logbuch">Codex</button><button class="knopf leise" data-a="hauptmenue">Save & Quit</button><button class="knopf leise" data-a="aufgeben">Run aufgeben</button>` : ''}</div>${imRun ? `<p class="leise">Seed ${esc(A.run.saatText)}</p>` : ''}`); }
+  modal(`${oben(imRun && A.ansicht === 'kampf' ? 'Pause' : 'Settings')}<div>${reg('rmusik', 'Music', OPT.musik)}${reg('reffekt', 'Sound', OPT.effekt)}</div><div>${sch('wackeln', 'Screen Shake', 'Off hält das Bild ruhig.', OPT.wackeln > 0)}${sch('blitze', 'Flashes', 'Off schaltet grelle Vollbild-Blitze ab.', !!OPT.blitze)}${sch('zahlen', 'Damage Numbers', 'Werden bei viel Action zusammengefasst.', !!OPT.zahlen)}${sch('dps', 'DPS-Counter', 'Damage pro Sekunde im Kampf, über die letzten 3 Sekunden.', !!OPT.dps)}${sch('wenig', 'Weniger Text', 'Items zeigen nur eine Kurzzeile. Antippen zeigt alles.', wenig())}<div class="schalter drei"><span><b>Fundanimationen</b>Für epische Teile, Legendary Items, Mythics und das erste Duo-Blessing.</span><div role="group" aria-label="Fundanimationen">${[['voll', 'Voll'], ['kurz', 'Kurz'], ['aus', 'Aus']].map(([i, n]) => `<button data-a="fundopt" data-i="${i}" class="${OPT.fund === i ? 'an' : ''}" aria-pressed="${OPT.fund === i}">${n}</button>`).join('')}</div></div>${UI.standFeld ? UI.standFeld() : ''}</div><div class="knoepfe"><button class="knopf" data-a="zu">${A.ansicht === 'kampf' ? 'Resume' : 'Fertig'}</button><button class="knopf leise" data-a="logbuch" data-i="glossar">Glossar</button>${imRun ? `<button class="knopf leise" data-a="logbuch">Codex</button><button class="knopf leise" data-a="hauptmenue">Save & Quit</button><button class="knopf leise" data-a="aufgeben">Run aufgeben</button>` : ''}</div>${imRun ? `<p class="leise">Seed ${esc(A.run.saatText)}</p>` : ''}`); }
 const frei = k => k[0] === 'h' && GL.HELDEN[k.slice(2)].sperre === 'banner' ? konto.k.helden.includes(k.slice(2)) : (META.poolStand===1 && GL.bisherFrei.has(k)) || !GL.SPERRE[k] || META.ziele.includes(GL.SPERRE[k]);
 /* Synergien im Codex: Zähler, Entdecktes mit Bedingung und Wirkung, der Rest als ??? */
 GL.synGefunden = () => (META.syn || []).filter(x => !x.startsWith('gestalt:')).length;
@@ -7214,6 +7333,8 @@ function bankAnim(an, dauer, fertig){ const w = WB(); w.an = Object.assign({ t0:
 /* ---------- Fundanimationen ---------- */
 /* Zeigt alle Funde, die noch nicht gezeigt wurden, dann danach(). Die Teile selbst sind da längst gespeichert. */
 function fundeZeigen(danach){ const r = A.run, f = r && r.funde[0]; if (!f){ if (danach) danach(); return; } const weiter = () => { if (A.run !== r) return; r.funde.shift(); speichern(); fundeZeigen(danach); };
+  // Kein blockierender Fundbildschirm für Rare oder bereits bestätigte Flüche.
+  if(f.s===2 || (f.aug && GL.def(f.aug)?.fluch)){K('nimm');return weiter();}
   const k=f.legend||f.aug;
   if(k && f.s===4 && GL.def(k)){
     if(OPT.fund==='aus'){ K('gold'); return weiter(); }
