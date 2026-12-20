@@ -365,6 +365,23 @@ body:has(#deckel:not([hidden])) #rand{visibility:hidden}
 #ebene.abgrund .kh,#ebene.abgrund .kd,body:has(#ebene.abgrund) #leiste{visibility:hidden}
 #kb .grl.frei i{background:#ffc23d}
 #kb .grl.frei span{color:white}
+.augzeichen{display:inline-block;width:25px;height:25px;flex:none}.augzeichen img{display:block;width:100%;height:100%;object-fit:contain}
+.raum.sonder span,.tuer.sonder strong{white-space:nowrap;overflow-wrap:normal}
+@media(max-width:600px){
+.tueren .tuer.sonder .drin strong{font-size:clamp(14px,4.4vw,21px)}
+.etage .raum.sonder{font-size:clamp(13px,3.9vw,17px);gap:3px}
+.etage .raum.sonder>.sym,.etage .raum.elite>.sym{display:none}
+.etage .raum .augzeichen{width:20px;height:20px}
+}
+.pfade{max-width:760px;margin:4px auto 8px;color:var(--papier);text-align:center}
+.pfade div{display:flex;justify-content:center;gap:6px}
+.pfade button{background:#123c46;color:#dfead2;border:1px solid #609a97;padding:6px 12px;font:inherit;cursor:pointer}
+.pfade button[aria-pressed=true]{background:#ffc23d;color:#04141a;border-color:#ffc23d;font-weight:bold}
+.pfade p{font-size:15px;margin:6px 0;color:#dfead2}
+@media(max-width:520px){.pfade button,.pfade p{font-size:14px}.pfade button{padding:5px 8px}}
+.gabenleiste{display:flex;justify-content:space-between;gap:6px;color:#a9cfc4;font-size:14px;text-shadow:0 1px 3px #04141a}
+.gabenleiste b{color:#ffc23d}.gabenleiste b.aktiv{color:#fff3b1;text-shadow:0 0 9px #fc9129}
+@media(max-height:520px){.gabenleiste{font-size:12px;line-height:1}}
 </style>
 </head>
 <body>
@@ -581,7 +598,7 @@ const B = GL.BEGRIFFE = {
   run:{ n:'Run', m:['Runs', 'Run'], g:'run', f:FB.see, t:() => 'Ein kompletter Durchgang vom ersten Raum bis zum Tod oder Sieg. Danach startest du wieder ohne Items.' },
   act:{ n:'Act', m:['Acts', 'Act'], g:'run', f:FB.see, t:() => `Ein Abschnitt des Runs mit eigenen Gegnern und einem Boss am Ende. Nach dem Boss von Act ${GL.ACTS} hast du gewonnen.` },
   fight:{ n:'Fight', m:['Fights', 'Fight'], g:'run', f:FB.see, ic:'u:kampf', t:() => 'Ein normaler Kampf mit mehreren Waves. Danach suchst du dir einen Reward aus.' },
-  elite:{ n:'Elite', m:['Elites', 'Elite'], g:'run', f:FB.rot, ic:'u:elite', t:() => 'Ein starker Gegner mit Begleitung. Er lässt einen Kern fallen, dazu gibt es einen besseren Reward.' },
+  elite:{ n:'Elite', m:['Elites', 'Elite'], g:'run', f:FB.rot, ic:'u:elite', t:() => 'Ein starker Gegner mit Begleitung. Nach dem Sieg wählst du ein Augment der angezeigten Art.' },
   boss:{ n:'Boss', m:['Bosse', 'Boss'], g:'run', f:FB.rot, ic:'u:boss', t:() => 'Der große Gegner am Ende eines Acts, mit mehreren Phasen. Über seinem Balken steht, was er als Nächstes macht.' },
   phase:{ n:'Phase', m:['Phasen', 'Phase'], g:'run', f:FB.rot, t:() => 'Sinken die HP eines Bosses unter eine Marke auf seinem Balken, wechselt er die Phase. Dann greift er mit neuen Angriffen an.' },
   wave:{ n:'Wave', m:['Waves', 'Wave'], g:'run', f:FB.see, t:() => 'Eine Gruppe von Gegnern, die zusammen auftaucht. Die nächste kommt nach kurzer Zeit oder wenn fast alle besiegt sind.' },
@@ -2044,6 +2061,7 @@ GL.begegnung = function(akt, reihe, typ, seed, alt){
   const N3 = alt ? 3 : GL.ACTS, r = new GL.Rng(GL.hash(seed, 'welle', akt, reihe, typ)), a = akt % N3, endl = akt >= N3, A = GL.AKTE[a];
   const stufe = Math.min(3, akt + 1);
   const sk = alt ? skalaAlt(akt, reihe) : GL.skala(akt, reihe), enc = { akt, reihe, typ, hp:sk.hp, dmg:sk.dmg, wellen:[] };
+  if(!alt && !endl)enc.hp*=1+(typ==='boss'?.06:.04)*a;
   if (typ === 'boss'){
     enc.hpBoss = sk.boss; enc.dmgBoss = sk.bossDmg; enc.boss = A.boss; if (GL.GEGNER[A.boss].teile){ enc.wieder = Math.floor(akt / GL.ACTS); enc.flutB = GL.REGEL.flutGrund; }
     enc.wellen.push({ t:0, l:[[A.boss, 1]] });
@@ -2230,6 +2248,7 @@ class Kampf{
       const w = x + this.stehZeit; if (w > RG.flutWende && !this.steht && this.t >= (this.sogT || 0)){ this.sogT = this.t + 1; const h = this.hero, v = h.max * RG.flutSog * Math.pow(2, (w - RG.flutWende) / RG.flutDoppel); h.hp -= v; this.erlitten += v; this.e('aua', h.x, h.y, v, v); if (h.hp <= 0){ h.hp = 0; this.ende = -1; this.e('tod', h.x, h.y); return; } } }
     this.bewegeHeld();
     if (this.steht){ for (const e of this.en){ e.hd = Math.hypot(h.x - e.x, h.y - e.y) || 1; e.px = e.x; e.py = e.y; e.kx *= .8; e.ky *= .8; if (e.flash > 0) e.flash -= DT; } for (const b of this.eb){ b.px = b.x; b.py = b.y; } } else this.gegner(); if (this.ende) return;
+    this.tiefengabe(); if(this.ende)return;
     this.waffen(); if (this.ende) return;
     if (this.sp) this.spiegelbild(); if (this.ende) return;
     if (this.bossHilfe.length){ this.verbuendete(); this.platzMachen(); }
@@ -2256,10 +2275,12 @@ class Kampf{
   spawnen(){
     const W = this.enc.wellen; if (this.welle >= W.length) return;
     const w = W[this.welle]; let leben = 0; for (const e of this.en) leben += 1;
-    if (this.t >= w.t || (this.welle > 0 && leben <= 1)){
+    if (this.t >= w.t || (this.enc.variante!=='rudel' && this.welle > 0 && leben <= 1)){
       const basis = this.rng.f() * PI2;
       for (let g = 0; g < w.l.length; g++){ const [id, n] = w.l[g]; const a0 = basis + g * 2.1;
-        for (let i = 0; i < n; i++){ const a = a0 + this.rng.r(-.75, .75), R = ARENA + this.rng.r(-12, 40); this.spawn(id, Math.cos(a) * R, Math.sin(a) * R); } }
+        for (let i = 0; i < n; i++){ const typ=this.enc.variante;
+          const a = typ==='spiegel' && id===this.enc.elite ? a0+i*Math.PI :
+            typ==='schwarm' ? a0+i*PI2/n+this.rng.r(-.17,.17) : a0 + this.rng.r(-.75, .75), R = ARENA + this.rng.r(-12, 40); this.spawn(id, Math.cos(a) * R, Math.sin(a) * R); } }
       this.welle++; this.e('welle', this.welle);
       if (this.welle < W.length) W[this.welle].t = Math.max(W[this.welle].t, 0);
     }
@@ -2272,6 +2293,10 @@ class Kampf{
     if (d.boss){ e.phase = 0; e.ai = 0; e.bst = 'gap'; e.bt2 = 2; e.inv = 0; e.pd = 0; this.boss = e; if (d.koerper){ if (this.hc) this.hcSpawn(e); this.en.push(e); return e; } e.x *= .55; e.y = -Math.abs(e.y) * .55; e.px = e.x; e.py = e.y; }
     if (d.ruft) e.ruf = d.ruft[2];
     if (d.elite && enc.hpElite){ e.hp *= enc.hpElite; e.max = e.hp; }
+    if(enc.variante==='panzer')e.ward++;
+    if(enc.variante==='jagd')e.spd*=1.24;
+    if(enc.variante==='schwarm')e.r*=.78;
+    if(enc.variante==='spiegel' && id===enc.elite){e.max=e.hp*=.62;e.dmg*=.7;}
     if (this.hc && d.boss) this.hcSpawn(e);
     this.en.push(e); this.e('spawn', e); for (const k of this.hk.spawn) k.f(this, k.o, e);
     return e;
@@ -2502,6 +2527,7 @@ class Kampf{
   }
   fire(s, o){
     const S = this.S; s.n++; s.puls = this.t;
+    if(this.run.held==='juno'&&!o.echo&&!this.imSp)this.funke=Math.min(4,(this.funke||0)+1);
     s.rm = S.reso && s.n % S.reso === 0 ? S.resoM : 1;
     this.e('attacke', s.s.i, s.rm > 1 ? 1 : 0);
     let ba = s.s.base * s.rm * (o.teil || 1); if (s.s.lade){ const neben = (o.echo || o.relay) && !o.lad; s.ladung = o.lad || (neben ? RG.chargeTeil : 1 + s.ueb); if (!neben && !o.lad){ s.ueb = 0; s.entN = 0; } ba *= s.ladung; this.e('entladung', s.s.i, s.ladung); }
@@ -2958,7 +2984,7 @@ GL.augWaffe = function(run, S, s){
   // Jede nicht bereits in der Hauptkombination vertretene Form bleibt spielbar.
   W.neben = GL.nebenFormen(gesamt);
   W.zusatz = gesamt.zusatz; if(W.zusatz) W.salvenLimit=AW.maxSchuss/2;
-  s.base *= ({bram:1.42, tamsin:1.48, vesper:1.6, odile:run.akt===0?1.34:1.12}[run.held] || 1);
+  s.base *= ({nele:1.14,ilva:1.07,bram:1.42, tamsin:1.48, vesper:1.6, odile:run.akt===0?1.34:1.12}[run.held] || 1);
   W.cd = W.nativ ? (B.cd || P.cd) : P.cd; s.cd = W.cd;
   W.dmg = W.cd * P.eff * (W.nativ ? B.f || 1 : 1) * (1 + GL.FORMEXTRA * F.extra);
   W.lade = F.key.includes('ladung'); s.lade = W.lade; s.trap = !!gesamt.n.falle;
@@ -3083,6 +3109,114 @@ for (const id in GL.BASIS) GL.ANGRIFF[id] = AUG;
 GL.ANGRIFF.aug = AUG;
 
 Object.assign(KP, {
+  // Ein eigener Rhythmus je Figur. Keine zusätzlichen Aufrufe von fire oder rekursive Echos.
+  tiefengabe(){
+    const id=this.run.held,g=GL.gabeVon(this.run),s=this.sl.find(o=>o?.s.aug);
+    if(!g||!s||this.steht||this.t<(this.gabeAb||0))return;
+    const h=this.hero,w=s.s,W=w.aug,z=this.near(999);
+    if(!z)return;
+    const d=w.base,pk=w.pk,a=Math.atan2(z.y-h.y,z.x-h.x);
+    const ring=(x,y,r,f)=>this.e('augring',x,y,r,f);
+    const hit=(e,m)=>{if(!this.ende&&!e.dead)this.strike(e,d*m,pk,K.PRIM,M.FOLGE,0)};
+    const nr=(this.gabeN||0)+1;
+    if(this.run.alternativ){
+      switch(id){
+        case 'ilva':
+          for(let j=0;j<8;j++)this.augFlieg(s,'satellit',h.x,h.y,a+j*PI2/8,d*.045,0,{r:6});
+          break;
+        case 'bram':{
+          this.e('blitz',h.x,h.y,z.x,z.y);
+          if(!z.boss&&z.hd>55){const f=Math.min(560,(z.hd-45)*6)/z.hd;z.kx+=(h.x-z.x)*f;z.ky+=(h.y-z.y)*f;}
+          hit(z,.68);break;
+        }
+        case 'nele':{
+          const f=this.fish(pk,d*.23,5,z.x,z.y);
+          if(f){f.typ='boje';f.slot=-1;f.xa=0;}break;
+        }
+        case 'juno':{
+          if((this.funke||0)<4)return;
+          const l=this.umkreis(z.x,z.y,110);
+          this.funke=0;ring(z.x,z.y,110,'#8adcff');
+          for(const e of l){if(!e.boss)e.stun=Math.max(e.stun||0,.48);hit(e,.33);}
+          break;
+        }
+        case 'tamsin':{
+          const l=this.starke(5);for(const e of l){
+            this.e('einschlag',e.x,e.y);this.ignite(e,d*1.35/l.length,pk);hit(e,.12);
+          }break;
+        }
+        case 'kaspar':{
+          if(!this.umkreis(h.x,h.y,135).length)return;
+          const x=h.x,y=h.y;ring(x,y,145,'#8adcff');
+          for(const e of this.umkreis(x,y,145))this.bremse(e,.55,1.3,'sperrkreis');
+          this.later(1,()=>{if(!this.ende)this.blast(x,y,145,d*.65,pk,M.EXPL|M.FOLGE,K.EXPL,0)});break;
+        }
+        case 'odile':{
+          const e=this.starke(1)[0]||z;
+          this.augStrahl(s,h.x,h.y,Math.atan2(e.y-h.y,e.x-h.x),this.L,42*W.gross,d*.64,0,++this.stamp);break;
+        }
+        case 'fenn':
+          this.augFlieg(s,'bumerang',h.x,h.y,a,d*.24,0,{r:12});
+          this.schatz=Math.min(10,(this.schatz||0)+2);break;
+        case 'vesper':
+          this.e('augbiss',h.x,h.y,z.x,z.y,'#ff6941');hit(z,.5);this.heal(2/Math.max(1,this.S.heil));break;
+      }
+    }else if(id==='ilva'){
+      const breite=.24+.055*Math.min(4,W.mods.length);
+      const st=++this.stamp;
+      for(let i=0;i<5;i++)this.later(.075*i,()=>{
+        if(!this.ende)this.augStrahl(s,h.x,h.y,a+(i-2)*breite/2,this.L,13*W.gross,d*.46,0,st);
+      });
+    }else if(id==='bram'){
+      const l=this.umkreis(h.x,h.y,105);
+      if(!l.length)return;
+      this.addShield(Math.min(5,l.length+1),.18);
+      ring(h.x,h.y,105,'#ffc23d');for(const e of l)hit(e,.46);
+    }else if(id==='nele'){
+      const e=this.starke(1)[0]||z;
+      this.e('auglaich',e.x,e.y,W.look.c1);
+      for(const k of [-1,1]){
+        const f=this.fish(pk,d*.22,4.2,e.x+k*20,e.y);if(f){f.z=e;f.slot=-1;f.folge=true;}
+      }
+    }else if(id==='juno'){
+      if((this.funke||0)<4)return;
+      this.funke=0;this.chain(z,d*.36,4,pk,0);
+      this.later(.28,()=>{const e=this.near(999);if(e&&!this.ende)this.chain(e,d*.25,2,pk,0)});
+    }else if(id==='tamsin'){
+      const x=z.x,y=z.y;
+      for(let j=0;j<4;j++)this.later(j*.45,()=>{
+        if(this.ende)return;
+        const r=46+14*j;ring(x,y,r,'#ff723d');
+        for(const e of this.umkreis(x,y,r)){this.ignite(e,d*.13,pk);hit(e,.08);}
+      });
+    }else if(id==='kaspar'){
+      const x=z.x,y=z.y;
+      for(let j=0;j<3;j++){
+        const X=x-j*34*Math.cos(a),Y=y-j*34*Math.sin(a);
+        ring(X,Y,18,'#ffc23d');
+        this.later(.48+j*.32,()=>{if(!this.ende)this.blast(X,Y,54,d*.32,pk,M.EXPL|M.FOLGE,K.EXPL,0)});
+      }
+    }else if(id==='odile'){
+      const e=this.starke(1)[0]||z;
+      ring(e.x,e.y,e.r+12,'#ffc23d');
+      this.later(.65,()=>{
+        if(this.ende)return;
+        const o=e.dead?this.starke(1)[0]:e;if(!o)return;
+        this.e('einschlag',o.x,o.y);hit(o,o.elite||o.boss?1.12:.84);
+      });
+    }else if(id==='fenn'){
+      const n=2+Math.min(3,Math.floor(Math.max(0,this.run.gold)/65));
+      for(let j=0;j<n;j++){
+        const p=this.augFlieg(s,'geschoss',h.x,h.y,a+(j-(n-1)/2)*.14,d*.19,0,{r:8});
+        p.bounce+=2;
+      }
+    }else if(id==='vesper'){
+      const laut=h.hp<h.max*.5;
+      if(nr%2===1&&!laut){this.addShield(4,.18);ring(h.x,h.y,48,'#8adcff');}
+      else {ring(h.x,h.y,this.L,'#ffc23d');for(const e of this.lit(999))hit(e,laut?.61:.46);}
+    }
+    this.gabeN=nr;this.gabeAb=this.t+g.cd;this.spZ((this.run.alternativ?'pfad_':'gabe_')+id);
+  },
   /* Zähler für eigenes Verhalten der Synergien (Tests und Statistik) */
   spZ(art){ const N = this.spN = this.spN || {}; N[art] = (N[art] || 0) + 1; return true; },
   /* Ein Angriff der Waffe */
@@ -3728,8 +3862,6 @@ GL.karte = function(run){
       if (b.includes(K) && !b.includes(X) && b.length < 3 && r.chance(.35)) l.push({ typ:K, lohn:lohn((t + 1 + r.i(0, 1)) % 3) }); }
     r.shuffle(l).forEach((k, s) => { const id = z + '-' + s; kn[id] = Object.assign({ id, z, s, zu:[] }, k); }); }
   kn.boss = { id:'boss', z:R, s:0, zu:[], typ:'boss', lohn:'boss' };
-  /* Elites tragen einen Kern. Welchen, steht auf der Map, die Seltenheit nicht. */
-  const ke = r.shuffle(Object.keys(GL.KERNE)); let ki = 0; for (const k of Object.values(kn)) if (k.typ === 'elite') k.kern = ke[ki++ % ke.length];
   if (GL.charm(run, 'kompass')) for (const k of Object.values(kn)) if (k.typ === H) k.typ = L;
   const l = Object.values(kn); for (const k of l) k.zu = l.filter(x => x.z === k.z + 1).map(x => x.id);
   return { v:3, reihen:R, kn };
@@ -3759,7 +3891,7 @@ GL.tiefe = run => GL.wertTiefe(run) - (run.alt ? GL.SIEGM - 360 : 0);
 GL.betrete = function(run, id){
   if (run.phase !== 'karte' || !GL.erreichbar(run).includes(id)) return false;
   run.pos = id; run.weg.push(id); const k = run.karte.kn[id];
-  if (k.typ === 'kampf' || k.typ === 'elite' || k.typ === 'boss'){ run.phase = 'kampf'; run.d = { typ:k.typ, lohn:k.lohn, saat:GL.hash(run.seed, run.akt, id) }; if (k.kern) run.d.kern = k.kern; GL.vorKampf(run); }
+  if (k.typ === 'kampf' || k.typ === 'elite' || k.typ === 'boss'){ run.phase = 'kampf'; run.d = { typ:k.typ, lohn:k.lohn, saat:GL.hash(run.seed, run.akt, id) }; if(k.variante)run.d.variante=k.variante; GL.vorKampf(run); }
   else if (k.typ === 'wrack'){ run.phase = 'wrack'; run.d = GL.wrackNeu(run); }
   else if (k.typ === 'laden'){ run.phase = 'laden'; run.d = GL.ladenNeu(run); }
   else if (k.typ === 'rast'){ run.phase = 'rast'; run.d = {}; }
@@ -3772,7 +3904,7 @@ GL.betrete = function(run, id){
 GL.vorKampf = function(run){ const n = run.relics.blutgeld, v = GL.RELIKTE.blutgeld.v; if (n && run.gold >= v.g){ run.gold -= v.g; run.cnt.blutgeld = (run.cnt.blutgeld || 0) + 1; run.d.blut = v.g; } };
 /* Wanderkrebs: nach einem gewonnenen Fight mit dem Nachbarn tauschen, in dessen Richtung er schaut */
 GL.krabbeln = function(run){ for (const it of run.slots.filter(x => x && x.k === 'g:wanderkrebs')){ const i = run.slots.indexOf(it), r = GL.krebsWeg(it, i), j = i + r, z = run.slots[j]; if (z && z.k[0] === 'w') z.plus = (z.plus || 0) + GL.modV(GL.GERAETE.wanderkrebs, it.l).d; run.slots[j] = it; run.slots[i] = z; it.dir = r; it.dir = GL.krebsWeg(it, j); } };
-GL.kampfNeu = function(run, opt){ const k = run.karte.kn[run.pos]; return new GL.Kampf(run, GL.gegnerCharm(run, GL.begegnung(run.akt, k.z, run.d.typ, run.d.saat, run.alt)), run.d.saat, opt); };
+GL.kampfNeu = function(run, opt){ const k = run.karte.kn[run.pos]; return new GL.Kampf(run, GL.gegnerCharm(run, GL.raumKampf(GL.begegnung(run.akt,k.z,run.d.typ,run.d.saat,run.alt),run.d.variante)), run.d.saat, opt); };
 GL.gegnerCharm = (run, enc) => { let v; if (enc.boss && (v = GL.charm(run, 'pakt'))) enc.hpBoss *= 1 + v.h / 100; if ((v = GL.charm(run, 'kerze'))) enc.hpElite = 1 + v.h / 100; return enc; };
 GL.kampfEnde = function(run, b){
   const L = run.log, S = b.S, typ = run.d.typ;
@@ -3783,15 +3915,14 @@ GL.kampfEnde = function(run, b){
   if (b.zweitesWeg) run.auferstanden = 1;
   if (b.revived){ run.relics.notlaterne -= b.revived; if (run.relics.notlaterne <= 0) delete run.relics.notlaterne; }
   if (b.ende < 0){ run.hp = 0; run.phase = 'tot'; run.d = { von:b.boss && !b.boss.dead ? b.boss.typ : null }; return; }
-  if (run.hc) return GL.hcNachKampf(run, b, S);   /* Hardcore Mode: siehe Abschnitt Hardcore Mode */
+  if (run.hc){run.gold+=b.schatz||0;return GL.hcNachKampf(run, b, S);}   /* Hardcore Mode: siehe Abschnitt Hardcore Mode */
   run.hp = Math.min(S.maxHp, b.hero.hp + S.after * S.heil);
   GL.krabbeln(run);
   const basis = typ === 'boss' ? 70 : typ === 'elite' ? 36 : 17 + mit(run, 'beute', r => r.i(0, 7));
-  const gold = Math.round(basis * (1 + S.gold)); run.gold += gold;
+  const gold = Math.round(basis * (1 + S.gold))+(b.schatz||0); run.gold += gold;
   if (typ === 'elite') L.elite++;
   if (typ === 'boss'){ L.bosse++; (run.besiegt = run.besiegt || []).push(b.enc.boss); if (b.hero.hp < b.hero.max * .2) L.knapp = 1; if (run.aug ? GL.hatAugPaar(run) : run.slots.some((x, i) => x && x.k[0] === 'w' && run.slots.some((y, j) => j > i && y && y.k === x.k))) L.paar = 1; run.hp = Math.min(S.maxHp, run.hp + Math.round(S.maxHp * S.bossHeil * S.heil)); }
-  const teil = run.d.kern ? GL.teilFund(run, { t:'k', id:run.d.kern, s:Math.min(4, mit(run, 'beute', r => GL.teilSelten(run, r, 'elite')) + (GL.charm(run, 'kerze') ? 1 : 0)) }) : null;
-  const lohn = run.d.lohn; run.phase = 'belohnung'; run.d = { art:lohn, typ, wurf:0, gold, opt:null }; if (teil) run.d.teil = teil; if (typ === 'boss' && GL.charm(run, 'pakt')){ const x = mit(run, 'beute', r => GL.zieh(run, r, 'r', 3, new Set(), { boss:1 }).key); GL.erhalte(run, { k:x }); run.d.pakt = x; } run.d.opt = GL.angebot(run, lohn, typ); GL.mythWurf(run);
+  const lohn = run.d.lohn; run.phase = 'belohnung'; run.d = { art:lohn, typ, wurf:0, gold, opt:null }; if (typ === 'boss' && GL.charm(run, 'pakt')){ const x = mit(run, 'beute', r => GL.zieh(run, r, 'r', 3, new Set(), { boss:1 }).key); GL.erhalte(run, { k:x }); run.d.pakt = x; } run.d.opt = GL.angebot(run, lohn, typ); GL.mythWurf(run);
 };
 
 /* ---------- Mythics ----------
@@ -4085,8 +4216,76 @@ GL.angebot = function(run, lohn, typ){ if (!run.aug) return angebot0(run, lohn, 
 
 /* ---------- Map: Elites zeigen die Art ihres Augments ---------- */
 const karte0 = GL.karte;
-GL.karte = function(run){ const m = karte0(run); if (!run.aug) return m; const l = Object.values(m.kn).filter(k => k.typ === 'elite'); const z = new GL.Rng(GL.hash(run.seed, 'augkarte', run.akt));
-  for (const k of l){ delete k.kern; k.aug = z.pick(R.eliteArten); k.lohn = 'aug:' + k.aug; } return m; };
+GL.RAUMART={
+  schwarm:{n:'Schwarm',t:'Viele kleine Kieferlinge und Jungaale kommen in kurzen Wellen aus allen Richtungen. Weniger HP und Schaden pro Gegner. Ab Akt 2 mit örtlicher Verstärkung.'},
+  panzer:{n:'Bollwerk',t:'Wenige schwere Gegner mit mehr HP und einem Schutzschild. Der erste Treffer bricht eine Schildladung. Ab Akt 2 mit örtlicher Verstärkung.'},
+  jagd:{n:'Hetzjagd',t:'Die nächste Welle folgt nach drei Sekunden. Die Gegner sind schneller, aber verwundbarer.'},
+  rudel:{n:'Brutwache',t:'Die Elite wird von Jungaaleiern begleitet. Nach zwei und fünf Sekunden schlüpfen je drei Jungaale.'},
+  spiegel:{n:'Zwillinge',t:'Die erste Elite erscheint als Paar auf gegenüberliegenden Seiten. Beide haben je 62 % HP und 70 % Schaden.'}
+};
+function raumPlan(run,m){
+  const z=new GL.Rng(GL.hash(run.seed,'augkarte',run.akt)),rng=new GL.Rng(GL.hash(run.seed,'tiefen',run.akt));
+  let normal=0,elite=0;
+  const variation=rng.shuffle(['schwarm','panzer','jagd']),duell=rng.shuffle(['rudel','spiegel','']);
+  for(const k of Object.values(m.kn)){
+    if(k.typ==='elite'){
+      const art=z.pick(R.eliteArten);
+      delete k.kern;k.aug=k.aug||art;k.lohn='aug:'+k.aug;
+      if(k.variante===undefined)k.variante=duell[elite%3];elite++;
+    }else if(k.typ==='kampf'){
+      // Eine freie erste Tür bleibt klassisch. Die beiden anderen bieten eine Alternative.
+      const idx=normal++;
+      if(k.variante===undefined)k.variante=idx%3===0||idx>2&&rng.chance(.3)?'':variation[(idx-1-Math.floor(idx/3))%3];
+    }
+  }
+  return m;
+}
+GL.karte = run=>raumPlan(run,karte0(run));
+GL.raumKampf=(enc,id)=>{
+  if(!GL.RAUMART[id]||enc.boss)return enc;
+  enc.variante=id;
+  const waves=enc.wellen;
+  const stufe=Math.min(enc.akt,4);
+  if(id==='schwarm'){
+    const hp=waves.reduce((sum,w)=>sum+w.l.reduce((p,[id,n])=>p+n*GL.GEGNER[id].hp,0),0);
+    const n=Math.min(16,Math.max(6,Math.ceil(hp/(waves.length*8))));
+    enc.hp*=Math.min(.76+.045*stufe,hp/(waves.length*n*14)); enc.dmg*=.48+.045*stufe;
+    enc.wellen=waves.map((w,i)=>({t:i*4,l:[['kieferling',Math.ceil(n/2)],['jungaal',Math.floor(n/2)]]}));
+  }else if(id==='panzer'){
+    enc.wellen=waves.map(w=>{
+      const hp=w.l.reduce((p,[id,n])=>p+n*GL.GEGNER[id].hp,0);
+      const n=Math.max(1,Math.round(hp/62));
+      return {t:w.t,l:[['klammerkrabbe',n]]};
+    });
+    enc.hp*=1.35;
+  }else if(id==='jagd'){
+    enc.hp*=.8+.035*stufe;waves.forEach((w,i)=>w.t=i*3);
+  }else if(id==='spiegel'){
+    waves[0].l=waves[0].l.map(([k,n])=>[k,k===enc.elite?2:n]);
+  }else if(id==='rudel'){
+    waves.push({t:2,l:[['jungaal',3]]},{t:5,l:[['jungaal',3]]});waves.sort((a,b)=>a.t-b.t);
+  }
+  // In tieferen Akten bleibt ein Teil der ursprünglichen Besetzung in den Sonderräumen.
+  if(stufe && (id==='schwarm'||id==='panzer')){
+    enc.wellen.forEach((w,i)=>{
+      if(stufe===1 && i%2===0)return;
+      const l=waves[i].l;
+      const typ=l.reduce((a,b)=>GL.GEGNER[a[0]].hp>=GL.GEGNER[b[0]].hp?a:b)[0];
+      w.l.push([typ,stufe===4&&id==='schwarm'?2:1]);
+    });
+  }
+  return enc;
+};
+GL.pflegeRaeume=run=>{
+  if(!run.karte?.kn||run.hc)return;
+  raumPlan(run,run.karte);
+  const d=run.d,k=run.karte.kn[run.pos];
+  if(d?.typ==='elite'){
+    if(run.phase==='kampf' && !d.lohn?.startsWith('aug:'))d.lohn=k?.aug?'aug:'+k.aug:'aug:treffer';
+    delete d.kern;
+    if(run.phase==='belohnung' && d.teil?.t==='k')delete d.teil;
+  }
+};
 
 /* ---------- Wrack: je tiefer, desto seltener. Flüche nur in Tiefe 3 ---------- */
 const tauch0 = GL.wrackTauchen;
@@ -4125,6 +4324,54 @@ for (const E of GL.EREIGNISSE){
 GL.EREIGNISSE.push({ id:'fluchlicht', n:'Das schwarze Licht', bild:'altar', wenn:run => !!run.aug && run.akt >= 1, t:'Eine Laterne brennt hier ohne Flamme. Ihr Licht ist schwarz, und es fühlt sich warm an.', w:[
   { t:'Die Hand hineinhalten', e:'Ein Fluch nach Wahl aus zwei: sehr stark, kostet Max HP', bot:run => run.hp > 60 ? 1.8 : 0, f:(run, r) => { const aus = new Set(), l = [0, 1].map(() => GL.augZieh(run, r, { nurFluch:1, fluch:1, aus })); run.phase = 'belohnung'; run.d = { art:'fluch', typ:'ereignis', wurf:0, gold:0, opt:l.map(d => ({ k:d.key })) }; return null; } },
   { t:'Den Docht ausdrücken', e:'+4 Licht für den ganzen Run', bot:() => 2, f:run => { run.perm.licht = (run.perm.licht || 0) + 4; return 'Es zischt, und dein eigenes Licht wird ruhiger: +4 Licht.'; } } ] });
+// Die Gabe bleibt beim Formwechsel erhalten.
+GL.GABEN={
+  ilva:{n:'Suchscheinwerfer',cd:5,t:'Ein Strahl streicht über die Gegner. Bis zu vier Mods verbreitern den Bogen.'},
+  bram:{n:'Schottschild',cd:4,t:'Im Nahkampf triffst du alle um dich und erhältst je nach Andrang 2 bis 5 Shield.'},
+  nele:{n:'Brutnest',cd:6,t:'Zwei kurzlebige Fische schlüpfen direkt beim stärksten Gegner.'},
+  juno:{n:'Doppelfunke',cd:.4,t:'Vier Hauptangriffe laden zwei kurz aufeinanderfolgende Kettenblitze.'},
+  tamsin:{n:'Schwelkreis',cd:4.5,t:'Am Ziel wächst eine Feuerzone über vier Pulse. Jeder Puls legt Burn auf.'},
+  kaspar:{n:'Zündschnur',cd:5,t:'Drei Minen explodieren zeitversetzt auf dem Weg vom Ziel zu dir.'},
+  odile:{n:'Tiefenmarke',cd:5,t:'Markiert den stärksten Gegner für einen verzögerten Einschlag. Elites und Bosse erleiden mehr Schaden.'},
+  fenn:{n:'Goldregen',cd:4.5,t:'Zwei abprallende Perlen und je 65 Gold eine weitere, maximal fünf. Du behältst dein Gold.'},
+  vesper:{n:'Totengeläut',cd:3.5,t:'Shield und eine Schallwelle im Licht wechseln sich ab. Unter 50 % HP schlägt nur die stärkere Welle.'}
+};
+GL.PFADE={
+  ilva:{n:'Linsenkranz',cd:5,t:'Acht Lichtkugeln kreisen von dir weg und zurück.'},
+  bram:{n:'Enterhaken',cd:3.5,t:'Ziehe einen Gegner heran und triff ihn. Bosse bleiben stehen.'},
+  nele:{n:'Sturmboje',cd:6,t:'Eine Blitzboje hält fünf Sekunden die Position des nächsten Gegners.'},
+  juno:{n:'Kurzschluss',cd:.4,t:'Nach vier Hauptangriffen springt ein lähmender Funke auf das Ziel und seine Nachbarn. Bosse bleiben beweglich.'},
+  tamsin:{n:'Glutregen',cd:4.5,t:'Verteile Brand auf bis zu fünf Ziele. Einzelziele erhalten die ganze Glut.'},
+  kaspar:{n:'Sperrkreis',cd:5,t:'Ein Frostkreis verlangsamt nahe Gegner und detoniert nach einer Sekunde.'},
+  odile:{n:'Durchschuss',cd:5,t:'Ein breiter Strahl durchstößt die Reihe bis zum stärksten Ziel und darüber hinaus.'},
+  fenn:{n:'Schatzsuche',cd:4.5,t:'Ein Bumerang bringt pro Wurf 2 Gold bei Sieg, maximal 10 pro Kampf.'},
+  vesper:{n:'Blutglocke',cd:4,t:'Ein Schlag trifft den nächsten Gegner und heilt bis zu 2 HP.'}
+};
+GL.gabeVon=r=>(r.alternativ?GL.PFADE:GL.GABEN)[r.held];
+for(const [id,g] of Object.entries(GL.GABEN)){
+  GL.HELDEN[id].pt+=' Gabe wählen · '+g.n+' oder '+GL.PFADE[id].n+'.';
+}
+// Entscheidungen sind Teil des Runs und benutzen nur die bestehenden Zufallsströme.
+const dauerhaft=(run,k,v)=>{run.perm[k]=(run.perm[k]||0)+v};
+const probe=(variante,art)=>(run)=>{
+  run.phase='kampf';run.d={typ:'elite',variante,lohn:'aug:'+art,saat:GL.hash(run.seed,run.akt,run.pos,variante)};
+  GL.vorKampf(run);return null;
+};
+GL.EREIGNISSE.push(
+  {id:'spiegelwrack',n:'Zwei im Spiegel',bild:'spiegelwrack',t:'Im Messingglas siehst du die Wache doppelt. Eine Hand klopft von innen.',w:[
+    {t:'Glas einschlagen',e:'Kämpfe gegen die Zwillingselite. Bei Sieg wählst du ein Form-Augment.',f:probe('spiegel','form')},
+    {t:'Rahmen auslösen',e:'Nimm 28 Gold und meide den Kampf.',f:r=>{r.gold+=28;return 'Das Glas verstummt. Du nimmst 28 Gold.'}}]},
+  {id:'laichkammer',n:'Die Laichkammer',bild:'laichkammer',t:'Unter einer Luke hängen bernsteinfarbene Eier. Dahinter bewegt sich ein Schatten.',w:[
+    {t:'Die Luke öffnen',e:'Brutwache mit schlüpfenden Jungaalen. Sieg bringt ein Muster-Augment nach Wahl.',f:probe('rudel','muster')},
+    {t:'Die Luke verriegeln',e:'+1 Armor für diesen Run.',f:r=>{dauerhaft(r,'armor',1);return 'Die schwere Luke schützt deinen Rücken. +1 Armor.'}}]},
+  {id:'linse',n:'Das blinde Fenster',bild:'linse',t:'Ein Riss in der Scheibe teilt das Licht. Du kannst nur eine Hälfte retten.',w:[
+    {t:'Das Licht bündeln',e:'+8 Licht und +5 % Crit Chance für diesen Run.',f:r=>{dauerhaft(r,'licht',8);dauerhaft(r,'krit',5);return 'Ein heller Punkt tanzt vor dir. +8 Licht und +5 % Crit Chance.'}},
+    {t:'Den Riss vergrößern',e:'Verliere 10 HP für ein zufälliges Flug-Augment.',wenn:r=>r.hp>10,f:(r,z)=>{const a=GL.augZieh(r,z,{arten:['flug']});GL.augDazu(r,a.id,1,'ereignis');r.hp-=10;r.d.augNeu=a.key;return 'Die Scherbe fliegt voraus. −10 HP.'}}]},
+  {id:'pendel',n:'Die Uhr des Tauchers',bild:'pendel',t:'Eine Uhr unter dem Helm schlägt im Takt deines Herzens. Mit jeder Umdrehung wird sie schneller.',w:[
+    {t:'Feder spannen',e:'Verliere 12 HP für +16 % Attack Speed bis Run-Ende.',wenn:r=>r.hp>12,f:r=>{r.hp-=12;dauerhaft(r,'haste',16);return 'Dein Puls zieht an. −12 HP und +16 % Attack Speed.'}},
+    {t:'Die Uhr anhalten',e:'Heile bis zu 22 HP.',f:r=>{const alt=r.hp;r.hp=Math.min(GL.blatt(r).maxHp,r.hp+22);return 'Eine Minute Ruhe. +'+GL.num(r.hp-alt)+' HP.'}},
+    {t:'Zahnräder verkaufen',e:'Du erhältst 35 Gold.',f:r=>{r.gold+=35;return 'Du tauschst die Uhr gegen 35 Gold.'}}]}
+);
 /* Nach dem Fluch-Angebot geht es auf der Map weiter */
 const weiter1 = GL.weiter; GL.weiter = function(run){ if (run.d && run.d.art === 'fluch'){ run.phase = 'karte'; run.d = null; return; } return weiter1(run); };
 
@@ -4158,7 +4405,7 @@ GL.augWirkung = (run, k) => { if (!run || !run.aug || !k || (k[0] !== 'a' && k[0
   return r; };
 GL.kapselNimm = run => { if (!run.kapsel || !GL.augOffen(run,run.kapsel.k.slice(2))) return false; run.aug.push({ k:run.kapsel.k, l:run.kapsel.l || 1 }); run.funde.push({ quelle:'kapsel', aug:run.kapsel.k, s:GL.def(run.kapsel.k).s }); run.kapsel = null; return true; };
 const pflege0 = GL.standPflegen;
-GL.standPflegen = function(run){ pflege0(run); if(!run.poolStand){run.poolStand=1;if(run.offen&&!run.offen.includes('bestandS3'))run.offen.push('bestandS3');} if (run.aug) return run; const H = GL.HELDEN[run.held], aug = [], own = 'w:' + H.waffe; let lv = 1, ort = -1;
+GL.standPflegen = function(run){ pflege0(run); if(!run.poolStand){run.poolStand=1;if(run.offen&&!run.offen.includes('bestandS3'))run.offen.push('bestandS3');} GL.pflegeRaeume(run); if (run.aug) return run; const H = GL.HELDEN[run.held], aug = [], own = 'w:' + H.waffe; let lv = 1, ort = -1;
   const um = it => { const d = GL.WAFFEN[it.k.slice(2)]; if (!d || !d.teile) return; aug.push({ k:'a:' + GEHAUG[d.teile[0]], l:1 }, { k:'a:' + KERNAUG[d.teile[1]], l:Math.max(1, (it.ks || 1) - 1) }); };
   [run.slots, run.kiste].forEach((L, li) => L.forEach((it, i) => { if (!it || it.k[0] !== 'w') return; lv = Math.max(lv, it.l || 1); if (li === 0 && ort < 0) ort = i; if (it.k !== own || ort !== i || li !== 0) um(it); L[i] = null; }));
   run.slots[ort >= 0 ? ort : run.slots.indexOf(null) >= 0 ? run.slots.indexOf(null) : 0] = { k:own, l:lv };
@@ -4600,7 +4847,16 @@ Object.assign(FIG, {
     /* Daumen */
     { const p = [[-52, 44], [-30, 74], [-2, 88 + w * 3], [26, 84 + w * 3 - h * 10]]; band(c, p, 20, 10, D.haut2); const e = p[3]; F(c, `M${n0(e[0] - 6)} ${n0(e[1] + 10)}L${n0(e[0] + 34)} ${n0(e[1] - 12)}L${n0(e[0] - 4)} ${n0(e[1] - 10)}Z`, D.bein); }
     F(c, 'M-84 -48C-60 -70 -10 -72 18 -44C34 -20 34 22 16 46C-12 70 -60 66 -84 48C-92 20 -92 -20 -84 -48Z', D.haut); F(c, 'M-60 -30C-40 -46 -8 -46 6 -26C-12 -32 -40 -28 -60 -30Z', D.haut2, 0);
-    LI(c, 'M-72 -20C-50 -30 -24 -28 -6 -14M-74 2C-48 -6 -20 -4 2 8M-70 24C-46 18 -22 22 -4 32M-128 -26L-108 -14M-134 0H-104M-128 24L-108 14', .95, D.falte, 3.4); pocke(c, -46, -46, 8); pocke(c, -60, -34, 6); pocke(c, -30, 48, 7); pocke(c, -112, -30, 7); },
+    LI(c, 'M-72 -20C-50 -30 -24 -28 -6 -14M-74 2C-48 -6 -20 -4 2 8M-70 24C-46 18 -22 22 -4 32M-128 -26L-108 -14M-134 0H-104M-128 24L-108 14', .95, D.falte, 3.4); pocke(c, -46, -46, 8); pocke(c, -60, -34, 6); pocke(c, -30, 48, 7); pocke(c, -112, -30, 7);
+    for(const dir of [-1,1]){
+      c.save();c.scale(1,dir);
+      F(c,'M-96 31L-113 67 -76 50 -70 79 -45 57 -13 67 15 37Q-38 65 -96 31Z',D.haut2);
+      LI(c,'M-106 61L-78 45 -68 70 -46 53 -16 61',.85,D.bein2,3);c.restore();
+    }
+    F(c,'M-73 1Q-41 -52 10 -2Q-34 47 -73 1Z','#010509');
+    F(c,'M-65 0Q-34 -33 3 -2Q-38 31 -65 0Z',a?'#ff5426':D.bein2,0);
+    O(c,-31+w*5,-1,13,'#c7441b',0);O(c,-31+w*5,-1,9,'#ffb13e',0);
+    c.save();c.translate(w*5,0);F(c,'M-32 -16Q-21 -1 -32 14Q-42 0 -32 -16Z','#010509',0);O(c,-36,-6,2,'#fffada',0);c.restore(); },
 
   /* Das Auge hat sich herabgebeugt: ringsum Haut, darin ein Auge, das dich ansieht */
   grundauge(c, t, o){ const D = DR(o), lid = o && o.lid !== undefined ? o.lid : .06 + .06 * Math.sin(t * PI2), b = o && o.blick || [Math.sin(t * PI2) * .5, .6], a = o && o.akt ? 1 : 0, A = 52 * (1 - lid);
@@ -4608,7 +4864,14 @@ Object.assign(FIG, {
     LI(c, 'M-92 -30C-60 -74 40 -84 88 -36M-88 34C-50 74 46 78 90 30M-96 -14C-84 -44 -60 -60 -34 -66M96 -8C88 -36 66 -56 44 -64M-72 58C-40 78 10 82 40 74', .95, D.falte, 3.6);
     if (A > 3){ const E = `M-84 4C-50 ${n0(-A * 1.34)} 46 ${n0(-A * 1.4)} 86 -2C50 ${n0(A * 1.3)} -44 ${n0(A * 1.34)} -84 4Z`; F(c, E, D.bein); c.save(); c.clip(new Path2D(E));
       LI(c, 'M-84 4L-52 -4L-40 -12M-60 -2L-46 10M86 -2L58 4L44 -4M62 4L50 16M-30 40L-22 26L-28 16M40 -42L30 -30L34 -20', .9, D.rot, 2.8);
-      const x = b[0] * 26, y = b[1] * 15; O(c, x, y, 34 + a * 2, D.haut, 0); for (let i = 0; i < 18; i++) R(c, i / 18 * PI2 + (o && o.T || 0) * .3, x, y, () => F(c, 'M12 -2.600L31 0L12 2.600Z', a ? D.rot : D.bein2, 0)); O(c, x, y, a ? 7 : 12, '#010205', 0); O(c, x - 12, y - 14, 5, '#ffffff', 0); c.restore(); }
+      const x = b[0] * 26, y = b[1] * 15;
+      c.translate(x,y);
+      const iris=c.createRadialGradient(0,0,3,0,0,40);
+      for(const [f,col] of [[0,'#fffcc9'],[.34,'#ffd44a'],[.66,a?'#ff2424':'#e34e20'],[.89,'#641929'],[1,'#02060c']])iris.addColorStop(f,col);
+      O(c,0,0,40,iris,0);
+      for(let i=0;i<32;i++)R(c,i/32*PI2+t*PI2/16,0,0,()=>F(c,i%2?'M9 0L34 -2 31 1Z':'M15 0L37 1 32 2Z',i%3?'#ffc237':'#892126',0));
+      c.scale(a?.64:1,1);F(c,'M0 -40Q-22 0 0 40Q22 0 0 -40Z','#02030a',0);
+      O(c,-11,-15,4,'#fff9be',0);c.restore(); }
     /* Lider mit Wimpern wie Gräten */
     F(c, `M-96 4C-60 ${n0(-A * 1.4 - 26)} 56 ${n0(-A * 1.46 - 26)} 98 -2C50 ${n0(-A * 1.36)} -48 ${n0(-A * 1.3)} -96 4Z`, D.haut2); F(c, `M-96 4C-50 ${n0(A * 1.3)} 52 ${n0(A * 1.28)} 98 -2C56 ${n0(A * 1.34 + 22)} -54 ${n0(A * 1.4 + 22)} -96 4Z`, D.haut2);
     for (let i = 0; i < 9; i++){ const k = -1 + i / 4, x = k * 74, y = -(1 - k * k) * A * 1.04 - 2 + k * -3; F(c, `M${n0(x - 5)} ${n0(y - 3)}L${n0(x + k * 14)} ${n0(y - 26 + lid * 46)}L${n0(x + 5)} ${n0(y - 3)}Z`, D.bein); } if (lid > .7) LI(c, 'M-88 4C-40 14 44 12 90 -2', 1, D.bein, 4); },
@@ -4619,12 +4882,26 @@ Object.assign(FIG, {
     c.save(); c.rotate(-.16); c.scale(s, s);
     S(c, 'M-18 -46C-30 -84 -66 -92 -92 -78', '#7a231b', 30); S(c, 'M30 -48C40 -70 62 -78 78 -74', D.haut2, 20); F(c, 'M18 -62C34 -84 78 -70 78 -38C76 -18 52 -12 30 -22Z', '#a82f25');
     F(c, 'M-22 -60C-60 -62 -86 -28 -80 16C-74 60 -34 94 10 100C54 90 80 46 74 2C70 -38 42 -62 14 -52C2 -46 -8 -54 -22 -60Z', M); F(c, 'M14 -52C42 -62 70 -38 74 2C80 46 54 90 10 100C30 74 38 44 30 12C26 -12 18 -32 14 -52Z', '#8e231b');
-    F(c, 'M-68 -6C-70 -32 -50 -48 -30 -46C-46 -38 -56 -22 -58 -2Z', '#ffb7a4', 0); LI(c, 'M10 -46C0 -14 14 14 0 44C-8 62 -4 76 4 92M6 -6C-14 4 -34 2 -50 16M6 26C-14 36 -26 40 -38 58M10 12C28 12 44 2 60 6M4 46C22 48 38 42 54 50', .9, D.haut, 5.5); LI(c, 'M10 -46C0 -14 14 14 0 44C-8 62 -4 76 4 92M6 -6C-14 4 -34 2 -50 16M10 12C28 12 44 2 60 6', .85, D.bein2, 1.8); c.restore(); pocke(c, 50, -46, 9); pocke(c, 64, -34, 6); pocke(c, -66, 22, 7); },
+    F(c, 'M-68 -6C-70 -32 -50 -48 -30 -46C-46 -38 -56 -22 -58 -2Z', '#ffb7a4', 0); LI(c, 'M10 -46C0 -14 14 14 0 44C-8 62 -4 76 4 92M6 -6C-14 4 -34 2 -50 16M6 26C-14 36 -26 40 -38 58M10 12C28 12 44 2 60 6M4 46C22 48 38 42 54 50', .9, D.haut, 5.5); LI(c, 'M10 -46C0 -14 14 14 0 44C-8 62 -4 76 4 92M6 -6C-14 4 -34 2 -50 16M10 12C28 12 44 2 60 6', .85, D.bein2, 1.8);
+    for(const side of [-1,1]){
+      c.save();c.scale(side,1);
+      for(let j=0;j<3;j++){
+        c.save();c.translate(0,j*32);c.scale(1-j*.1,1);
+        F(c,'M70 -40Q98 -10 67 10L78 11Q43 30 12 11Q58 8 70 -40Z',D.haut2);
+        F(c,'M72 -30Q72 5 24 13Q75 11 72 -30Z',D.bein2,0);c.restore();
+      }c.restore()
+    }
+    c.translate(-3,6);c.scale(1+.12*Math.cos(q*PI2),1);
+    F(c,'M0 -52L21 -6 3 55 -24 1Z','#4a101b');
+    F(c,'M0 -42L12 0 1 42 -13 -1Z','#ff8921',0);
+    F(c,'M0 -27L6 -3 0 27 -5 0Z','#fff6ac',0);
+    LI(c,'M-10 -5L-35 -19 -44 -33M10 -12L36 -28 40 -40M-8 12L-33 30M10 16L26 33',1,'#ffae43',3);
+    c.restore(); pocke(c, 50, -46, 9); pocke(c, 64, -34, 6); pocke(c, -66, 22, 7); },
 
   /* Kopf als Bild für Codex und Map */
   grundlos(c, t, o){ const D = DR(o), w = Math.sin(t * PI2); let p = 'M-118 100'; const K = [[-124, 40], [-104, 12], [-108, -20], [-84, -44], [-80, -72], [-52, -84], [-34, -106], [-6, -98], [20, -110], [44, -90], [70, -82], [82, -50], [106, -28], [104, 8], [126, 36], [118, 100]]; for (const [x, y] of K) p += `L${x} ${y}`; F(c, p + 'Z', D.haut);
     LI(c, 'M-96 20L-70 4M-88 -18L-66 -24M-58 -72L-40 -60M50 -80L38 -62M84 -40L66 -32M100 14L74 4', .9, D.falte, 4);
-    for (const [x, y, r, k] of [[-42, -28, 25, 1], [44, -36, 18, 1], [-78, 2, 7, 1], [76, -4, 8, 1], [2, -66, 8, 1], [-16, -84, 5, 1], [74, -44, 5, 1]]){ F(c, `M${x - r} ${y + r * .1}C${x - r * .5} ${n0(y - r * .9)} ${x + r * .6} ${n0(y - r)} ${x + r} ${y - r * .1}C${x + r * .5} ${n0(y + r * .8)} ${x - r * .5} ${n0(y + r * .8)} ${x - r} ${y + r * .1}Z`, D.bein, 0); O(c, x + w * r * .2, y, r * .17, '#010205', 0); }
+    for (const [x, y, r, k] of [[-42, -28, 25, 1], [44, -36, 18, 1], [-78, 2, 7, 1], [76, -4, 8, 1], [2, -66, 8, 1], [-16, -84, 5, 1], [74, -44, 5, 1]]){ F(c, `M${x - r} ${y + r * .1}C${x - r * .5} ${n0(y - r * .9)} ${x + r * .6} ${n0(y - r)} ${x + r} ${y - r * .1}C${x + r * .5} ${n0(y + r * .8)} ${x - r * .5} ${n0(y + r * .8)} ${x - r} ${y + r * .1}Z`, D.bein, 0); O(c,x,y,r*.54,'#de481e',0);O(c,x,y,r*.36,'#ffaf34',0);c.save();c.translate(x+w*r*.1,y);c.scale(r/20,r/20);F(c,'M0 -13Q-9 0 0 13Q9 0 0 -13Z','#010205',0);c.restore(); }
     F(c, 'M-98 26C-50 2 50 2 98 26C84 84 40 98 0 98C-40 98 -84 84 -98 26Z', '#010205', 0);
     for (let i = 0; i < 11; i++){ const k = i / 10, x = -88 + k * 176, u = 22 - Math.sin(k * Math.PI) * 14, l = 24 + (i * 53 % 17); F(c, `M${n0(x - 9)} ${n0(u)}L${n0(x + (i % 3 - 1) * 4)} ${n0(u + l)}L${n0(x + 9)} ${n0(u)}Z`, D.bein, 0); const m = 30 + Math.sin(k * Math.PI) * 66; F(c, `M${n0(x * .84 - 8)} ${n0(m)}L${n0(x * .84 + (i % 2 ? 5 : -5))} ${n0(m - l)}L${n0(x * .84 + 8)} ${n0(m)}Z`, i % 2 ? D.bein2 : D.bein, 0); } }
 });
@@ -4964,12 +5241,17 @@ const leinwand = (w, h) => { const c = document.createElement('canvas'); c.width
 function auge(c, x, y, r, offen, blick, D, s, deck){
   const k = s * r * .16, h = r * .62 * offen; c.save(); c.translate(x, y); c.rotate(-s * .16);
   if (offen < .05){ c.globalAlpha *= .5 + offen * 8; c.strokeStyle = D.falte; c.lineWidth = Math.max(1.5, r * .05); c.lineJoin = 'round'; c.beginPath(); c.moveTo(-r, k); c.lineTo(-r * .4, -r * .06); c.lineTo(-r * .05, r * .05); c.lineTo(r * .5, -r * .04); c.lineTo(r, -k); c.stroke(); c.restore(); return; }
-  const oben = h * (1.25 - .35 * (offen < 1 ? 1 : 0)), E = new Path2D(); E.moveTo(-r, k); E.bezierCurveTo(-r * .5, -oben, r * .45, -oben * 1.1, r, -k); E.bezierCurveTo(r * .5, h * .9, -r * .5, h, -r, k); c.fillStyle = D.bein; c.fill(E);
+  const oben = h * (1.25 - .35 * (offen < 1 ? 1 : 0)), E = new Path2D(); E.moveTo(-r, k); E.bezierCurveTo(-r * .5, -oben, r * .45, -oben * 1.1, r, -k); E.bezierCurveTo(r * .5, h * .9, -r * .5, h, -r, k);
+  c.strokeStyle='#010509';c.lineWidth=.14*r;c.stroke(E);
+  const iris=c.createLinearGradient(0,-h,0,h);
+  iris.addColorStop(0,D.haut);iris.addColorStop(.46,D.bein2);iris.addColorStop(.72,D.bein);iris.addColorStop(1,D.falte);
+  c.fillStyle=iris;c.fill(E);
   if (r > 14){ c.save(); c.clip(E); c.strokeStyle = D.rot; c.globalAlpha *= .75; c.lineWidth = Math.max(1, r * .03); for (let i = 0; i < 5; i++){ const q = i % 2 ? 1 : -1, y0 = (zack(i, 4) - .5) * h; c.beginPath(); c.moveTo(q * r, -q * k + y0 * .3); c.lineTo(q * r * .74, y0); c.lineTo(q * r * .56, y0 + (zack(i, 7) - .5) * h * .6); c.stroke(); } c.restore();
     c.save(); c.clip(E); c.globalAlpha *= .3; c.fillStyle = TINTE; c.beginPath(); c.moveTo(-r, -h * 2); c.lineTo(r, -h * 2); c.lineTo(r, -k - h * .1); c.quadraticCurveTo(0, -oben * .55, -r, k); c.fill(); c.restore(); }
-  /* stecknadelkleine Pupille: so schaut etwas, das auf dich gewartet hat */
-  const p = Math.max(1.6, r * .115), co = Math.cos(s * .16), si = Math.sin(s * .16), bx = blick[0] * co - blick[1] * si, by = blick[0] * si + blick[1] * co; c.fillStyle = '#010205'; c.beginPath(); c.save(); c.translate(bx*r*.34,by*h*.4);
-  c.fillStyle='#ae3328';c.arc(0,0,p*2.35,0,PI2);c.fill();
+  /* Glutiris und Schlitzpupille bleiben auch beim Blinzeln im Lid. */
+  const p = Math.max(1.6, r * .155), co = Math.cos(s * .16), si = Math.sin(s * .16), bx = blick[0] * co - blick[1] * si, by = blick[0] * si + blick[1] * co; c.fillStyle = '#010205'; c.beginPath(); c.save(); c.clip(E); c.translate(bx*r*.34,by*h*.19);
+  const fire=c.createRadialGradient(0,0,p*.6,0,0,p*2.35);
+  fire.addColorStop(0,'#fff59b');fire.addColorStop(.54,'#f35921');fire.addColorStop(1,'#38101a');c.fillStyle=fire;c.arc(0,0,p*2.35,0,PI2);c.fill();
   for(let j=0;j<19;j++){c.rotate(PI2/19);c.fillStyle=j%3?'#ff643c':'#ffc23d';c.fillRect(p,0,p*(j%3?.95:1.55),p*.14);}
   c.fillStyle='#010205';c.beginPath();c.moveTo(0,-p*3.1);c.quadraticCurveTo(p*1.65,0,0,p*3.1);c.quadraticCurveTo(-p*1.65,0,0,-p*3.1);c.fill();
   c.fillStyle='#fff4c2';c.fillRect(-p*.6,-p*1.1,p*.48,p*.65);c.restore();
@@ -4978,8 +5260,8 @@ function auge(c, x, y, r, offen, blick, D, s, deck){
 }
 /* Eine Reihe krummer Zähne auf der Kurve f(k) → [x, y]. dir 1 hängt, -1 steht */
 function reihe(c, f, n, l, dir, D, saat, br){
-  for (let i = 0; i < n; i++){ const k = (i + .5) / n, [x, y] = f(k), [x1, y1] = f(Math.min(1, k + .02)), a = Math.atan2(y1 - y, x1 - x), L = l * (.62 + .62 * zack(i, saat)), b = br * (.42 + .2 * zack(i, saat + 2)), q = (zack(i, saat + 5) - .5) * br * .9;
-    c.save(); c.translate(x, y); c.rotate(a); c.scale(1, dir); c.beginPath(); c.moveTo(-b, -4); c.quadraticCurveTo(-b * .7 + q * .2, L * .5, q, L); c.quadraticCurveTo(b * .8 + q * .2, L * .45, b, -4); c.closePath(); c.fillStyle = D.bein; c.fill(); c.strokeStyle = TINTE; c.lineWidth = 2; c.stroke(); c.beginPath(); c.moveTo(b * .1, -2); c.quadraticCurveTo(b * .3 + q * .2, L * .5, q, L); c.quadraticCurveTo(b * .8 + q * .2, L * .45, b, -4); c.fillStyle = D.bein2; c.fill(); c.restore(); }
+  for (let i = 0; i < n; i++){ const k = (i + .5) / n, [x, y] = f(k), [x1, y1] = f(Math.min(1, k + .02)), a = Math.atan2(y1 - y, x1 - x), L = l * (.39 + .49*zack(i,saat)+(i%5===1?.49:0)), b = br * (.27 + .17 * zack(i, saat + 2)), q = (zack(i, saat + 5) - .5) * br * .8 + (.5-k)*br*.94;
+    c.save(); c.translate(x, y); c.rotate(a); c.scale(1, dir); c.beginPath(); c.moveTo(-b, -4); c.quadraticCurveTo(-b * .7 + q * .2, L * .5, q, L); c.quadraticCurveTo(b * .8 + q * .2, L * .45, b, -4); c.closePath(); const enamel=c.createLinearGradient(0,-4,0,L);enamel.addColorStop(0,'#752d29');enamel.addColorStop(.28,D.bein2);enamel.addColorStop(.8,D.bein);c.fillStyle=enamel; c.fill(); c.strokeStyle = TINTE; c.lineWidth = 2; c.stroke(); c.beginPath(); c.moveTo(b * .1, -2); c.quadraticCurveTo(b * .3 + q * .2, L * .5, q, L); c.quadraticCurveTo(b * .8 + q * .2, L * .45, b, -4); c.globalAlpha*=.65;c.fillStyle=D.falte; c.fill(); c.restore(); }
 }
 const G = GL.GRUNDBILD = {
   auf:z => [0, .07, .16, .28, .44, .62][Math.min(5, z)] || 0,
@@ -4993,7 +5275,37 @@ const G = GL.GRUNDBILD = {
   },
   gesicht(c, L, o){ const D = GL.GRUNDDRUCK[o.druck || 0], z = o.zahn || 0, m = L.mund;
     L.A.forEach(([x, y, r, s, gross], i) => { const spaet = gross ? 0 : .12 * ((i * 7) % 4), a = GL.clamp((o.auf - spaet) / (1 - spaet), 0, 1); if (i === 0 && o.fehlt) return o.fehlt > 1 ? narbe(c, x, y, r, s, D) : auge(c, x, y, r, 0, [0, 0], D, s, gross); const zw = o.T === undefined ? 1 : Math.abs(((o.T * .17 + i * .37) % 1) - .5) < .012 ? .1 : 1; auge(c, x, y, r, a * zw, o.blick || [0, .4], D, s, gross); });
-    if (z > 0){ const g = (1 - z) * m.l * 1.7, f = v => k => { const q = 1 - (k * 2 - 1) ** 2; return [m.x0 + (m.x1 - m.x0) * k, m.y + q * m.tief + v]; }, auf = (o.maul || 0) * m.l * .8; reihe(c, f(-m.l * .2 - g - auf), m.n, m.l, 1, D, 3, (m.x1 - m.x0) / m.n); reihe(c, f(m.l * 1.02 + g + auf), m.n, m.l * .86, -1, D, 8, (m.x1 - m.x0) / m.n); } },
+    if (z > 0){ const g = (1 - z) * m.l * 1.7, f = v => k => { const q = 1 - (k * 2 - 1) ** 2; return [m.x0 + (m.x1 - m.x0) * k, m.y + q * m.tief + v]; }, auf = (o.maul || 0) * m.l * .8;
+      if(z>.01){
+        c.save();c.globalAlpha*=z;
+        const top=-m.l*.2-g-auf,bot=m.l*1.02+g+auf;
+        c.beginPath();
+
+        for(const side of [-1,1]){
+          c.save();c.translate(side<0?m.x0:m.x1,m.y+top);c.scale(-side*m.l,m.l);
+          const height=(bot-top)/m.l;
+          c.scale(1,height/1.26);
+          c.fillStyle=D.haut2;c.strokeStyle='#01060a';c.lineWidth=.09;
+          const jaw=new Path2D('M1.9 .52 Q.4 .16 .49 -.71 L.13 -.48 -.19 -1.32 Q-.64 -.03 -.27 1.41 L.53 2.45 .56 2.01 1.69 2.55 1.44 1.84 Q.13 1.28 .47 .6Z');
+          c.fill(jaw);c.stroke(jaw);
+          for(let j=0;j<3;j++){
+            c.fillStyle=j?D.falte:D.bein2;c.fill(new Path2D('M-.13 .22 Q-.44 .99 .38 1.78 L.04 1.03Z'));c.translate(.19,.16);
+          }
+          c.restore();
+        }
+        c.beginPath();for(let i=0;i<=60;i++)c.lineTo(...f(top)(i/60));
+        for(let i=60;i>=0;i--)c.lineTo(...f(bot)(i/60));
+        c.closePath();c.fillStyle='#08020a';c.fill();
+        for(const [v,side] of [[top,1],[bot,-1]]){
+          c.beginPath();for(let i=0;i<=60;i++)c.lineTo(...f(v)(i/60));
+          for(const [w,col] of [[.66,'#030910'],[.56,D.haut2],[.38,'#501526'],[.18,'#ae4939']]){
+            c.lineWidth=w*m.l;c.strokeStyle=col;c.stroke()
+          }
+          c.save();c.globalAlpha*=.43;reihe(c,f(v+side*.06*m.l),m.n*2,.68*m.l,side,D,13,(m.x1-m.x0)/(m.n*2));c.restore();
+        }
+        c.restore();
+      }
+      reihe(c, f(-m.l * .2 - g - auf), m.n, m.l, 1, D, 3, (m.x1 - m.x0) / m.n); reihe(c, f(m.l * 1.02 + g + auf), m.n, m.l * .86, -1, D, 8, (m.x1 - m.x0) / m.n); } },
   /* Arm: dicker Strang vom Bildrand bis zum Handgelenk. ab: abgerissen */
   arm(c, x0, y0, x1, y1, b0, b1, D, ab){ const dx = x1 - x0, dy = y1 - y0, mx = (x0 + x1) / 2 + dy * .12, my = (y0 + y1) / 2 - Math.abs(dx) * .12, l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l, P = new Path2D(); P.moveTo(x0 + nx * b0, y0 + ny * b0); P.quadraticCurveTo(mx + nx * (b0 + b1) / 2, my + ny * (b0 + b1) / 2, x1 + nx * b1, y1 + ny * b1);
     if (ab){ const ux = dx / l, uy = dy / l; for (let i = 1; i < 8; i++){ const q = 1 - i / 4, e = i % 2 ? 16 + zack(i, 3) * 14 : -4; P.lineTo(x1 + nx * b1 * q + ux * e, y1 + ny * b1 * q + uy * e); } } P.lineTo(x1 - nx * b1, y1 - ny * b1); P.quadraticCurveTo(mx - nx * (b0 + b1) / 2, my - ny * (b0 + b1) / 2, x0 - nx * b0, y0 - ny * b0); P.closePath(); c.lineJoin = 'round'; c.strokeStyle = TINTE; c.lineWidth = 7; c.stroke(P); c.fillStyle = D.haut; c.fill(P);
@@ -5299,21 +5611,65 @@ class Szene{
   miene(b){ const t = this.eintritt, boss = b.enc.boss === 'grundlos'; if (t !== null && t !== undefined) return { auf:t < 1.7 ? .07 : t < 2.1 ? .07 + .28 * (t - 1.7) / .4 : t < 2.35 ? .35 : Math.min(1, .35 + (t - 2.35) * 5), zahn:GL.clamp((t - 2.5) / .45, 0, 1), maul:t > 2.9 ? Math.max(0, .5 - Math.abs(t - 3.3)) : 0 }; if (!boss) return { auf:GL.GRUNDBILD.auf(b.enc.reihe), zahn:0 }; const G = b.grund, ph = G ? G.ph : 0; return { auf:ph === 1 ? .34 : 1, zahn:ph === 1 ? .7 : 1, maul:ph ? 0 : .12 + .1 * Math.sin(this.T * .8), fehlt:ph > 0 ? G.teile.some(x => x.typ === 'grundauge' && x.dead) ? 2 : 1 : 0 }; }
   /* vorn 0: hinter allen Figuren. vorn 1: noch einmal über der Dunkelheit, aber nur außerhalb des Lichts */
   gesicht(b, hx, hy, L, W, vorn){ const G = b.grund, c = this.c; if (G && G.ph > 1){ if (!vorn){ const k = this.W + '|' + this.H; if (this.slk !== k){ this.slk = k; this.sl = GL.GRUNDBILD.schlund(this.W + 60, this.H + 60); } c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); const z = 1 + .012 * Math.sin(this.T * 2.2); c.drawImage(this.sl, -30 - this.cam.x * .12 - this.W * (z - 1) / 2, -30 - this.cam.y * .12 - this.H * (z - 1) / 2, (this.W + 60) * z, (this.H + 60) * z); W(); } return; } const d = this.dpr, Z = this.Z, K = GL.GRUNDBILD, X = this.cx + (hx - this.cam.x) * Z, Y = this.cy + (hy - this.cam.y) * Z, R = L * Z, key = this.W + '|' + this.H + '|' + Math.round(this.cy) + '|' + Math.round(b.S.lichtR * Z / 6); if (this.lgk !== key){ this.lgk = key; this.lg = K.lage(this.W, this.H, this.cx, this.cy, b.S.lichtR * Z, this.W > this.H ? 0 : 96); } const m = this.miene(b); m.druck = GL.druckVon(b.enc); m.T = this.T; const q = Math.hypot(X - this.W / 2, Y - this.H * .3) || 1; m.blick = [GL.clamp((X - this.W / 2) / (this.W * .2), -1, 1), GL.clamp((Y - this.H * .3) / (this.H * .3), -1, 1)];
-    c.setTransform(d, 0, 0, d, 0, 0); c.save(); if (vorn){ c.beginPath(); c.rect(0, 0, this.W, this.H); c.arc(X, Y, R, 0, PI2, true); c.clip('evenodd'); c.globalAlpha = b.enc.boss ? .92 : .55; } else c.globalAlpha = .9; if(G && m.auf>.1){
-    // Gebrochene Knochenkämme und eingeritzte Furchen über den Augen.
-    for(const [x,y,r,s,gross] of this.lg.A){
-      if(!gross)continue;
-      c.save();c.translate(x,y);c.scale(s*r,r);
-      for(let j=0;j<7;j++){
-        const u=-.95+j*.27,v=-.32-.2*Math.cos(u*2)-u*.22;
-        c.fillStyle='#04141a';c.strokeStyle='#174d4f';c.lineWidth=.024;
-        c.beginPath();c.moveTo(u-.23,v+.12);c.lineTo(u+.32,v-.19);
-        c.lineTo(u+.56,v-.48-j*.11);c.lineTo(u+.06,v-.27);c.closePath();c.fill();c.stroke();
-        c.fillStyle=j%3?'#29605b':'#8dbbad';
-        c.beginPath();c.moveTo(u,v-.12);c.lineTo(u+.48,v-.43-j*.09);c.lineTo(u+.16,v-.18);c.fill();
-      }c.restore();
+    c.setTransform(d, 0, 0, d, 0, 0); c.save(); if (vorn){ c.beginPath(); c.rect(0, 0, this.W, this.H); c.arc(X, Y, R, 0, PI2, true); c.clip('evenodd'); c.globalAlpha = b.enc.boss ? .92 : .55; } else c.globalAlpha = .9;
+    if(G && m.auf>.04){
+      // Schädelplatten wachsen zur Mitte zusammen. Der Köder pendelt zwischen den Brauen.
+      c.save();c.globalAlpha*=Math.min(1,m.auf*2);
+      const D=GL.GRUNDDRUCK[m.druck],T=this.T,[ax,ay,r]=this.lg.A[0],cx=this.cx;
+      const plate=(path,col,edge,w=.025)=>{
+        const p=new Path2D(path);c.fillStyle=col;c.fill(p);
+        if(edge){c.strokeStyle=edge;c.lineWidth=w;c.stroke(p)}
+      };
+      for(const [x,y,a,s,big] of this.lg.A){
+        if(!big)continue;
+        c.save();c.translate(x,y);c.scale(s*a,a);
+        const mid=Math.abs(cx-x)/a;
+        c.save();c.scale(mid,1);
+        plate('M0 -.2 Q-.64 -.65 -1 -1.68 L-1 .08 Q-.65 -.15 0 .58Z',D.haut);
+        plate('M0 -.55 Q-.58 -.77 -1 -1.68 Q-.84 -.65 -.35 -.33Z',D.haut2,D.falte,.012);
+        for(let j=0;j<4;j++){
+          c.save();c.translate(-1,-1.55+j*.22);
+          plate('M0 0 Q.14 .53 .62 .69 L.34 .72 Q.08 .55 0 .28Z',D.haut2,D.falte,.006);
+          c.restore();
+        }
+        c.restore();
+        plate('M-1.08 .48 Q-.52 -1.24 .82 -.93 L1.87 -1.46 1.48 -.53 1.82 -.59 1.27 .21 1.58 .14 .93 1.06 .8 .71 Q.34 1.11 -.56 .76Z','#02070c',D.falte);
+        for(let i=0;i<5;i++){
+          c.save();c.translate(-.86+i*.4,.26-Math.sin(i*.65)*.59-i*.13);c.rotate(-.43+i*.135);
+          c.scale(.93,1+.12*Math.sin(T*1.6+i)+[0,.21,.53,.73,.11][i]);
+          plate('M-.16 .02 Q.12 -.53 .7 -1.06 L.61 -.49 .82 -.62 .42 -.04Z',D.haut2,D.falte);
+          plate('M-.12 -.04 Q.15 -.62 .7 -1.06 L.26 -.31Z',D.bein2);
+          plate('M.03 .02 L.49 -.55 .27 -.1Z','#020c12');c.restore();
+        }
+        for(let j=0;j<3;j++){
+          c.save();c.translate(j*.18,.12+j*.145);
+          plate('M-.91 .18 Q.22 .97 1.43 -.13 L.82 .54 .99 .54 Q.17 .99 -.91 .18Z',D.haut2,D.falte);
+          plate('M-.55 .42 Q.31 .82 1.15 .14 Q.45 .83 -.55 .42',j===0?D.bein2:D.falte);c.restore();
+        }
+        for(let i=0;i<8;i++){c.globalAlpha=.6+.35*Math.sin(T*2-i*.6);c.fillStyle=i%3?D.bein2:'#fffad1';c.beginPath();c.arc(.95+i*.077,.51-i*.108,.042-i*.003,0,PI2);c.fill()}
+        c.restore();
+      }
+      c.save();c.translate(cx,ay);c.scale(r,r);
+      const x=.12*Math.sin(T*1.25),y=-.66+Math.sin(T*1.9)*.055;
+      c.beginPath();c.moveTo(0,-1.68);c.bezierCurveTo(-.64,-1.23,.29,-1.27,x,y);
+      c.lineWidth=.085;c.strokeStyle='#010608';c.stroke();c.lineWidth=.026;c.strokeStyle=D.bein2;c.stroke();
+      const glow=c.createRadialGradient(x,y,0,x,y,.69);glow.addColorStop(0,'#fffed9');glow.addColorStop(.21,'#ffb22ccc');glow.addColorStop(1,'#ff572100');c.fillStyle=glow;c.fillRect(x-.7,y-.7,1.4,1.4);
+      c.fillStyle='#fff9c6';c.beginPath();c.ellipse(x,y,.069,.119,0,0,PI2);c.fill();c.restore();c.restore();
     }
-  }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
   K.gesicht(c, this.lg, m); c.restore(); W();
     if (!vorn && G) this.arme(b); }
   /* Arme, abgerissene Stümpfe und der Kopf hinter dem Auge */
@@ -5653,6 +6009,10 @@ const GL = root.GL;
 const F = { w:'#eef6ee', a:'#a9cfc4', b:'#5f8f8c', q:'#2a5156', d:'#071d22', m:'#d0a75f', n:'#7d5d2f', y:'#ffc65c', h:'#fff1c4', t:'#d99b3d', u:'#7a5238', k:'#ff5a48', r:'#a8483f', i:'#8adcff', g:'#b8ea58', p:'#f5a9c8', o:'#efe4c8', v:'#123f45', x:'#1f6a6c', e:'#2c7073', z:'#0a2a2f' };
 const stern = (x, y, r, n) => { let s = 'M'; for (let i = 0; i < n * 2; i++){ const a = i / n * Math.PI, q = i % 2 ? r * .55 : r; s += (x + Math.cos(a) * q).toFixed(1) + ' ' + (y + Math.sin(a) * q).toFixed(1) + (i < n * 2 - 1 ? 'L' : 'Z'); } return s; };
 const D = {
+ spiegelwrack:'n:M38 79L48 16L74 9L86 24L111 13L123 79Z|m:M41 72L50 21L75 13L82 26L107 18L117 73Z|x:M48 67L55 26L71 20L78 30L101 23L111 67Z|d:M48 67Q57 33 76 48L85 59L91 41Q106 40 111 67Z|k@63,52,4|k@99,50,4|s2h:M75 14L83 34L75 47L86 56L80 78M75 47L53 40M83 34L103 27|s2a:M57 35L65 26M91 39L98 31|m:M33 76H126L120 84H40Z',
+ laichkammer:'q:M21 80L39 15H121L140 80Z|d:M31 75L45 22H115L129 75Z|s3b:M54 24L46 74M104 24L116 74M40 43H120|s2m:M69 19V53M92 20V60M52 21V36M109 19V54|t@69,50,13|y@92,61,12|y@50,39,9|t@109,46,9|s3u:M65 55Q59 43 71 46L74 51M97 66Q101 54 90 57L87 61|h@64,44,3|h@88,56,3|h@48,36,2|h@107,43,2|m:M31 12H129V22H31Z',
+ linse:'n@80,47,38|m@80,47,34|d@80,47,29|i:M56 59L55 40L68 25L83 21L73 42L84 49L62 65Z|x:M91 23L104 35L106 55L89 71L71 72L91 50L81 42Z|s3w:M60 45L71 31M96 40L100 47|h@80,13,3|h@46,47,3|h@114,47,3|h@80,81,3',
+ pendel:'s4m:M108 2Q98 25 86 13Q74 4 70 17|n@72,18,8|m:M64 21L77 17L81 28L67 31Z|m@80,53,31|n@80,53,27|h@80,53,24|s2u:M80 32V38M80 68V74M59 53H65M95 53H101|s3d:M68 42L80 53L91 35|k@80,53,4|s2k:M80 53L91 65',
  truhe:'u:M50 54H110V82H50Z|n:M80 54H110V82H80Z|t:M50 54C50 34 110 34 110 54Z|u:M80 39C104 39 110 46 110 54H80Z|m:M48 51H112V58H48Z|m:M50 54H56V82H50ZM104 54H110V82H104Z|m:M74 49H86V66H74Z|d:M78.5 54H81.5V61H78.5Z|h:M62 51L65 43L68 51ZM92 51L97 45L99 51Z|s2.5b:M44 82C38 70 46 62 40 52M118 82C124 72 116 64 122 54',
  boje:'b:M50 72H110L101 84H59Z|k:M61 72L72 34H88L99 72Z|r:M80 34H88L99 72H80Z|w:M69 46H91L94.500 58H65.500Z|d:M73 61C73 69 87 69 87 61Z|d@74,52,2.6|d@86,52,2.6|s2.5a:M80 34V25|y@80,22,4.5|s2.4i:M110 42C115 48 115 56 110 62M118 36C127 47 127 59 118 69M50 42C45 48 45 56 50 62M42 36C33 47 33 59 42 69',
  waerter:'v:M24 84H138V92H24ZM14 88H148V92H14Z|e:M24 84H138V86H24Z|q:M58 84C55 66 62 54 77 53C92 54 98 66 96 84Z|b:M77 53C92 54 98 66 96 84H82C86 70 84 60 77 53Z|o@79,43,9.5|w:M69 45C68 62 90 62 89 45C84 50 74 50 69 45Z|t:M67 40C67 27 91 27 92 39L99 42H61Z|s7b:M90 64L107 62|s3.5a@118,58,12|i:M111 52L116 49L112 63Z|w@122,62,1.8',
@@ -6588,12 +6948,20 @@ function synBlock(r){ if (!r.aug) return ''; const L = GL.synLage(r), Y = L.akti
   const info=stufe&&kette?'<h4>'+esc(kette[0])+' · '+stufe+'/4</h4><p class="txt">'+mk(GL.waffenKetteText(r.held,stufe))+' '+mk('Alle 1,65 s beim Treffer. Mit Flug oder Muster entstehen am Einschlag bis zu sechs zusätzliche Schüsse.')+'</p>':'';
   const neben=GL.nebenFormen(GL.waffenForm(r));
   const zusatz=neben.length ? '<h4>Zusatzangriffe</h4><p class="txt">'+neben.map(id=>esc(GL.FORM[id].n)).join(' · ')+'</p>' : '';
-  return zusatz+info+(g.length ? `<p class="txt gestz">${g.map(x => `<b style="color:${x.farbe}">${esc(x.gestalt)}</b>: ${mk(GL.primText(x.e))}.`).join(' ')}</p>` : '')
+  const gabe=GL.gabeVon(r);
+  const gabeText=gabe?'<h4>'+esc(gabe.n)+'</h4><p class="txt">'+esc(gabe.t)+'</p>':'';
+  return gabeText+zusatz+info+(g.length ? `<p class="txt gestz">${g.map(x => `<b style="color:${x.farbe}">${esc(x.gestalt)}</b>: ${mk(GL.primText(x.e))}.`).join(' ')}</p>` : '')
     + (Y.length ? `<h4>${mk('Synergien')} <small>${Y.length}</small></h4>${Y.map(y => `<p class="txt synz"><b>${esc(y.n)}</b> <small>${esc(GL.synBed(y))}</small><br>${mk(GL.synText(y,wenig()))}</p>`).join('')}` : '')
     + (m.length ? `<p class="txt leise">${mk('Mods an der Waffe')}: ${m.join(', ')}.</p>` : '')
     + (L.sp.deck && L.sp.deck.karte ? `<p class="txt">${mk('Lochkarte')}: ${mk('beim ersten Schuss zählt')} ${esc(GL.AUGMENTE[L.sp.deck.karte].n)} ×${GL.num(L.sp.deck.f)}.</p>` : '')
     + (r.kapsel ? `<p class="txt">${mk('Speicherkapsel')}: ${esc(GL.def(r.kapsel.k).n)} ${mk('wartet an der Werkbank.')}</p>` : ''); }
 const augFundHtml = k => { const d = GL.def(k); return `<div class="fund augfund" style="--f:${GL.AUGART[d.art].farbe}"><img src="${GL.markeUrl(k, 160)}" alt=""><div><strong>${esc(d.n)}</strong><p class="meta">${mk(GL.SELTEN[d.s] + ' ' + GL.AUGART[d.art].n)}</p><p class="txt">${mk(GL.text(k, 1))}</p></div></div>`; };
+function gabenWahl(r){
+  const g=GL.gabeVon(r);
+  return '<section class="pfade"><div role="group" aria-label="Gabe für diesen Run">'+
+    [GL.GABEN[r.held],GL.PFADE[r.held]].map((q,i)=>'<button data-a="pfad" data-i="'+i+'" aria-pressed="'+(q===g)+'">'+esc(q.n)+'</button>').join('')+
+    '</div><p>'+esc(g.t)+(r.held==='juno'?'':' · '+GL.num(g.cd)+' s Pause')+'</p></section>';
+}
 const AUGLOHN = { form:'a:strahl', muster:'a:faecher', flug:'a:ziel', treffer:'a:kette', haken:'a:blei', fluch:'a:blutsiegel' };
 /* ---------- Waffen und Teile in Worten ---------- */
 const teilSatz = it => { const [h, k] = GL.def(it.k).teile; return `${GL.SELTEN[it.gs || 1]} ${GL.GEHAEUSE[h].n} mit ${GL.SELTEN[it.ks || 1]} ${GL.KERNE[k].n}`; };
@@ -6674,10 +7042,10 @@ const ANS = {
     const kr = x => (konto.k.hc || []).includes(x.id) ? KRONE : '';
     const bild = x => { const f = frei(x.key); return `<button class="held ${x.id === h ? 'an' : ''} ${f ? '' : 'zu'} ${ban(x) ? 'hi' : ''}" data-a="held" data-i="${x.id}" aria-pressed="${x.id === h}" aria-label="${f ? x.n : ban(x) ? 'Noch nicht gezogen' : 'Locked'}"><canvas data-fig="${x.id}" ${f ? '' : 'data-ruhig="1"'} width="${x.id === h ? 420 : 260}" height="${x.id === h ? 420 : 260}" data-s=".74"></canvas>${f ? kr(x) : ''}<strong>${f ? x.n : ban(x) ? UI.gem : 'Locked'}</strong></button>`; };
     const fuss = da ? `<div class="saat"><label for="saat">Seed</label><input id="saat" maxlength="16" placeholder="random" autocomplete="off" value="${esc(A.saat || '')}" aria-describedby="saatinfo"></div><p class="saatinfo" id="saatinfo">${mk('Mit eigenem Seed gibt es keine Gems und keine XP.')}</p>${UI.altRun()}<div class="knoepfe"><button class="knopf" data-a="los">Run starten</button><button class="knopf leise" data-a="titel">Zurück</button></div>` : `<p class="gesperrt">${ban(H) ? mk(`${H.n} kommt nur über den Banner zu dir.`) : mk('Locked: ' + GL.ZIELE[GL.SPERRE[H.key]].t)}</p><div class="knoepfe">${ban(H) ? '<button class="knopf" data-a="banner">Zum Banner</button>' : ''}<button class="knopf leise" data-a="titel">Zurück</button></div>`;
-    return `<main class="haupt heldenwahl"><div class="reihen"><div class="helden"><div class="hinten">${alle.filter(ban).map(bild).join('')}</div><div class="vorn">${alle.filter(x => !ban(x)).map(bild).join('')}</div></div><div class="steck"><h2>${H.n}${(konto.k.hc || []).includes(h) ? `<span class="hctitel">${KRONE}Hardcore bezwungen</span>` : ''}</h2><p class="rolle">${mk(H.rolle + ', ' + H.hp + ' HP')}</p><p class="txt er">${mk(H.spiel)}</p><p class="txt">${mk(GL.heldText(H))}</p><div class="start">${ding('w:' + H.waffe)}<p class="txt"><b>${w.n}</b><br>${wenig() ? mk(GL.kurzText('w:' + H.waffe, 1) + ', ' + GL.KERNKURZ[w.teile[1]].replace('#', GL.num(GL.kernWert(w, 1)))) : mk(GL.text('w:' + H.waffe, 1) + ' ' + GL.kernText(w.teile[1], 1, w), { k:'w:' + H.waffe, l:1, gs:1, ks:1 })}</p>${ding('g:' + H.geraet)}<p class="txt"><b>${g.n}</b><br>${mk(wenig() ? GL.kurzText('g:' + H.geraet, 1, h) : GL.text('g:' + H.geraet, 1, h))}</p></div>${UI.charmWahl ? UI.charmWahl(da) : ''}${fuss}</div></div></main>`; },
-  belohnung(){ const r = A.run, d = r.d, startig = d.art === 'start' || d.art === 'startaug'; let t, s = ''; if (d.art === 'startaug'){ t = 'Dein Start-Augment'; s = 'Es verändert deine Waffe vom ersten Schuss an.'; } else if (d.art === 'fluch'){ t = 'Das schwarze Licht'; s = 'Ein Fluch macht dich stärker und kostet dich Max HP, solange du ihn trägst.'; } else if (d.art.startsWith('aug:')){ t = 'Elite Loot: ' + GL.AUGART[d.art.slice(4)].n; } else if (d.art === 'start'){ t = 'Dein erstes Blessing'; s = 'Es gibt deinem Build eine Richtung.'; } else if (d.art.startsWith('segen:')){ const m = GL.MAECHTE[d.art.slice(6)]; t = `${m.n}, ${m.titel}`; s = m.spruch; } else if (d.art === 'boss') t = 'Boss Loot'; else t = d.typ === 'elite' ? 'Elite Loot' : d.art === 'relikt' ? 'Such dir ein Relic aus' : 'Such dir einen Mod aus';
+    return `<main class="haupt heldenwahl"><div class="reihen"><div class="helden"><div class="hinten">${alle.filter(ban).map(bild).join('')}</div><div class="vorn">${alle.filter(x => !ban(x)).map(bild).join('')}</div></div><div class="steck"><h2>${H.n}${(konto.k.hc || []).includes(h) ? `<span class="hctitel">${KRONE}Hardcore bezwungen</span>` : ''}</h2><p class="rolle">${mk(H.rolle + ', ' + H.hp + ' HP')}</p><p class="txt er">${mk(H.spiel)}</p><p class="txt">${mk(GL.heldText(H))}</p><div class="start">${ding('w:' + H.waffe)}<p class="txt"><b>${w.n}</b><br>${mk(GL.BASIS[H.waffe].t)}</p>${ding('g:' + H.geraet)}<p class="txt"><b>${g.n}</b><br>${mk(wenig() ? GL.kurzText('g:' + H.geraet, 1, h) : GL.text('g:' + H.geraet, 1, h))}</p></div>${UI.charmWahl ? UI.charmWahl(da) : ''}${fuss}</div></div></main>`; },
+  belohnung(){ const r = A.run, d = r.d, startig = d.art === 'start' || d.art === 'startaug'; let t, s = ''; if (d.art === 'startaug'){ t = 'Gabe und Start-Augment'; s = 'Wähle zuerst deine Gabe. Mit dem Augment bestätigst du beides.'; } else if (d.art === 'fluch'){ t = 'Das schwarze Licht'; s = 'Ein Fluch macht dich stärker und kostet dich Max HP, solange du ihn trägst.'; } else if (d.art.startsWith('aug:')){ t = 'Elite Loot: ' + GL.AUGART[d.art.slice(4)].n; } else if (d.art === 'start'){ t = 'Dein erstes Blessing'; s = 'Es gibt deinem Build eine Richtung.'; } else if (d.art.startsWith('segen:')){ const m = GL.MAECHTE[d.art.slice(6)]; t = `${m.n}, ${m.titel}`; s = m.spruch; } else if (d.art === 'boss') t = 'Boss Loot'; else t = d.typ === 'elite' ? 'Elite Loot' : d.art === 'relikt' ? 'Such dir ein Relic aus' : 'Such dir einen Mod aus';
     const p = startig ? 0 : GL.wurfPreis(r), alles = GL.nimmtAlles(r);
-    return `${kopf()}<main class="haupt rew"><div class="fit"><div class="kzeile"><h2>${t}</h2>${d.gold ? `<b>+${d.gold} ${mk('Gold')}</b>` : ''}</div><div class="zls">${d.teil ? kernZeile(d.teil) : ''}${d.pakt ? `<button class="zl" data-a="mehr" data-i="${d.pakt},1"><img src="${GL.markeUrl(d.pakt, 120)}" alt=""><span>Pakt: <b>${GL.def(d.pakt).n}</b></span><i>i</i></button>` : ''}${alles ? `<button class="zl" data-a="mehr" data-i="r:truhe,1"><img src="${GL.markeUrl('r:truhe', 120)}" alt=""><span><b>Truhe:</b> Du bekommst alle Optionen</span><i>i</i></button>` : ''}</div><div class="karten n${d.opt.length}">${d.opt.map((o, i) => streifen(o, i, 'nimm')).join('')}</div>${startig ? '<div class="bis"></div>' : `<div class="knoepfe bis">${alles ? '<button class="knopf" data-a="nimm" data-i="0">Alles nehmen</button>' : ''}<button class="knopf leise" data-a="wurf" ${r.gold < p ? 'disabled' : ''}>${mn(p ? `Reroll, ${p} Gold` : 'Reroll, gratis')}</button><button class="knopf leise" data-a="lassen">${mn(`Skip, +${GL.skipGold(r)} Gold`)}</button></div>`}</div>${s ? `<p class="spruch er">${s}</p>` : ''}${d.art === 'startaug' ? hinweis('startaug', 'Augments verändern deine Waffe. Gleiche stapeln sich. Die eigene Form bleibt, zwei weitere verbinden sich.') : d.art === 'start' ? hinweis('start', 'Tippe ein Blessing an. Wenn du später zwei Mächte mischst, können Duo-Blessings droppen.') : hinweis('reihe', A.run && A.run.aug ? 'Mods links der Waffe wirken vor dem Schuss, rechts beim Treffer, und nur ohne Lücke zur Waffe. Zum Umhängen ziehen oder zwei Slots antippen.' : 'Mods wirken auf ihre Nachbarn. Ist der Keil gelb, sitzt der Mod richtig. Zum Umhängen ziehen oder zwei Slots antippen.')}${startig ? '' : schadenHtml()}</main>${dock()}`; },
+    return `${kopf()}<main class="haupt rew"><div class="fit"><div class="kzeile"><h2>${t}</h2>${d.gold ? `<b>+${d.gold} ${mk('Gold')}</b>` : ''}</div>${d.art==='startaug'?gabenWahl(r):''}<div class="zls">${d.teil && d.typ!=='elite' ? kernZeile(d.teil) : ''}${d.pakt ? `<button class="zl" data-a="mehr" data-i="${d.pakt},1"><img src="${GL.markeUrl(d.pakt, 120)}" alt=""><span>Pakt: <b>${GL.def(d.pakt).n}</b></span><i>i</i></button>` : ''}${alles ? `<button class="zl" data-a="mehr" data-i="r:truhe,1"><img src="${GL.markeUrl('r:truhe', 120)}" alt=""><span><b>Truhe:</b> Du bekommst alle Optionen</span><i>i</i></button>` : ''}</div><div class="karten n${d.opt.length}">${d.opt.map((o, i) => streifen(o, i, 'nimm')).join('')}</div>${startig ? '<div class="bis"></div>' : `<div class="knoepfe bis">${alles ? '<button class="knopf" data-a="nimm" data-i="0">Alles nehmen</button>' : ''}<button class="knopf leise" data-a="wurf" ${r.gold < p ? 'disabled' : ''}>${mn(p ? `Reroll, ${p} Gold` : 'Reroll, gratis')}</button><button class="knopf leise" data-a="lassen">${mn(`Skip, +${GL.skipGold(r)} Gold`)}</button></div>`}</div>${s ? `<p class="spruch er">${s}</p>` : ''}${d.art === 'startaug' ? hinweis('startaug', 'Augments verändern deine Waffe. Gleiche stapeln sich. Die eigene Form bleibt, zwei weitere verbinden sich.') : d.art === 'start' ? hinweis('start', 'Tippe ein Blessing an. Wenn du später zwei Mächte mischst, können Duo-Blessings droppen.') : hinweis('reihe', A.run && A.run.aug ? 'Mods links der Waffe wirken vor dem Schuss, rechts beim Treffer, und nur ohne Lücke zur Waffe. Zum Umhängen ziehen oder zwei Slots antippen.' : 'Mods wirken auf ihre Nachbarn. Ist der Keil gelb, sitzt der Mod richtig. Zum Umhängen ziehen oder zwei Slots antippen.')}${startig ? '' : schadenHtml()}</main>${dock()}`; },
   karte(){ return `${kopf()}<main class="haupt" id="kartenfeld">${hinweis('leiste', 'Am Rand stehen deine Stats und alles, was du gefunden hast. Antippen erklärt es.')}${A.run.hc ? hcSchacht() : schacht()}</main>${dock()}`; },
   laden(){ const r = A.run, d = r.d, S = GL.blatt(r), hp = GL.heilPreis(r), wp = GL.ladenWurfPreis(r), kt = r.teile.filter(T => T.t === 'k');
     /* Regale: das Seltenste zuerst, bei gleicher Seltenheit das Teuerste. Der Index zeigt weiter auf d.waren */
@@ -6687,7 +7055,7 @@ const ANS = {
   rast(){ const r = A.run, d = r.d, S = GL.blatt(r), v = Math.min(S.maxHp - r.hp, GL.rastHeilt(r, S.maxHp)); return `${kopf()}<main class="haupt"><div class="bild"><img src="${GL.szene('rast')}" alt=""></div><div class="kopfzeile"><h2>Rest</h2><p ${d.fertig ? '' : 'class="er"'}>${d.fertig ? mk(d.fertig) : 'Hier ist es trocken. Der Ofen reicht für eine Sache.'}</p></div>${d.fertig ? `<div class="knoepfe"><button class="knopf" data-a="verlassen">Weiter</button></div>` : `<div class="wahlen"><button class="wahl" data-a="ruhe"><strong>Ausruhen</strong><span>${mk('Heilt 40 % deiner Max HP')} (+${Math.round(v)} ${mk('HP')})</span></button><button class="wahl" data-a="schmiede"><strong>${mn('Upgrade')}</strong><span>${mk('Ein Item deiner Wahl: +1 Level')}</span></button><button class="wahl" data-a="gebet" ${Object.keys(r.boons).length ? '' : 'aria-disabled="true"'}><strong>Beten</strong><span>${mk('Ein Blessing deiner Wahl: +1 Power')}</span></button></div>`}</main>${dock()}`; },
   ereignis(){ const r = A.run, e = GL.ereignis(r), fertig = r.d.erg !== null; return `${kopf()}<main class="haupt"><div class="bild"><img src="${GL.szene(e.bild)}" alt=""></div><div class="kopfzeile"><h2>${esc(e.n)}</h2><p ${fertig ? '' : 'class="er"'}>${fertig ? mk(r.funde.length ? r.d.erg.replace(/Du bekommst: .*$/, '') : r.d.erg) : esc(e.t)}</p></div>${fertig && r.d.teil ? fundHtml(r.d.teil) : ''}${fertig && r.d.augNeu ? augFundHtml(r.d.augNeu) : ''}${fertig ? `<div class="knoepfe"><button class="knopf" data-a="verlassen">Weiter</button></div>` : `<div class="wahlen">${e.w.map((w, i) => `<button class="wahl" data-a="ereignis" data-i="${i}" ${w.wenn && !w.wenn(r) ? 'aria-disabled="true"' : ''}><strong>${esc(w.t)}</strong><span>${mk(w.e)}</span></button>`).join('')}</div>`}</main>${dock()}`; },
   wrack(){ const r = A.run, d = r.d, T = d.tiefe, vor = !d.wahl, zu = r.funde.length > 0 || A.taucht, N = WRACKT[T], f = d.fund, hat = !!f, min = f ? f.s : 1, name = f ? f.aug ? GL.def(f.aug).n : GL.SELTEN[f.s] + ' ' + GL.GEHAEUSE[f.id].n : ''; return `${kopf()}<main class="haupt wrackseite t${T}"><div class="bild"><canvas data-buehne="wrack"></canvas></div><div class="kopfzeile"><h2>${N[0]}</h2><p>${vor && T ? mk('Dein rostiger Schlüssel passt in die Luke. Der Tauchgang in Tiefe 2 ist gratis.') : T === 1 ? mk(r.aug ? N[1].replace('zwei Gehäuse', 'zwei Augments') : N[1]) : N[1]}</p></div>${!vor ? '' : r.aug ? hinweis('wrackaug', 'Hier findest du Augments für deine Waffe. Je tiefer du tauchst, desto seltener wird der Fund, ganz unten liegen auch Flüche. Jeder Tauchgang kostet HP.') : hinweis('wrack', 'Hier findest du Gehäuse. Zusammen mit einem Kern baust du daraus an der Werkbank eine Waffe. Je tiefer du tauchst, desto seltener wird der Fund, aber jeder Tauchgang kostet HP.')}${d.kern && T === d.start + 1 ? fundHtml(d.kern, 'Daneben lag ein Kern') : ''}${!vor ? `<div class="drucke regal paar">${d.wahl.map((x, i) => zu ? `<div class="streifen schlamm" aria-hidden="true"><img class="druck" src="${GL.schlammUrl()}" alt=""><span class="wort"><strong>Noch im Schlamm</strong></span></div>` : x.aug ? augStreifen(x, i, 'wrackNimm', { an:hat && f.aug === x.aug && d.wahl.indexOf(f) === i || hat && f.aug === x.aug && d.wahl.findIndex(y => y.aug === f.aug) === i }) : teilStreifen(x, i, 'wrackNimm', { an:hat && f.id === x.id })).join('')}</div>` : ''}${T < 3 ? plan(T + 1, min, name) : ''}<div class="knoepfe">${!vor ? `<button class="knopf" data-a="auftauchen" ${hat && !zu ? '' : 'disabled'}>${hat && !zu ? 'Auftauchen mit ' + name : r.aug ? 'Wähle ein Augment' : 'Wähle ein Gehäuse'}</button>` : ''}${T < 3 ? `<button class="knopf ${!vor ? 'leise' : ''}" data-a="tauchen" ${!vor && !hat || zu ? 'disabled' : ''}>${!vor ? 'Aufgeben und tiefer tauchen' : 'Hinabtauchen'}, −${vor && d.start ? 0 : GL.wrackKosten(r, T + 1)} ${mn('HP')}</button>` : ''}${!vor ? '' : '<button class="knopf leise" data-a="auftauchen">Vorbeischwimmen</button>'}</div></main>${dock()}`; },
-  kampf(){ const r = A.run; return `<div class="kh"><div class="z1">${hpBalken(r.hp, GL.blatt(r).maxHp)}<div class="tempo" role="group" aria-label="Speed">${[1,2,4].map(t => `<button data-a="tempo" data-i="${t}" class="${OPT.tempo === t ? 'an' : ''}">${t}×</button>`).join('')}</div><button class="menuek pausek" data-a="pause" aria-label="Pause">${sym('u:pause')}</button></div>${r.aug ? `<div class="wname ${META.ziele.includes('syn60') ? 'allfeuer' : ''}">${esc(GL.waffenName(r))}</div>` : ''}<div class="z2"><div class="welle" id="kw"></div>${OPT.dps ? `<button class="dps" data-a="dps" aria-label="DPS, antippen für Details"><span>DPS</span><b>0</b><span>Best</span><b>0</b></button>` : ''}</div><div class="boss" id="kb" hidden><div class="nm"><span></span><small></small></div><div class="bb"><i></i></div><div class="bs" aria-label="Effekte auf dem Boss"></div><div class="bz"><div class="absicht"><i></i><span class="sy"></span><span class="tx"></span></div><em></em></div></div></div><div id="meld"></div><div class="kd"><div class="reihe">${r.slots.map((s, i) => `<div class="platz" data-k="${i}"><span class="ding ${s ? '' : 'leer'}">${s ? `<img src="${bildUrl(s)}" alt="">` : ''}<span class="cd"><i></i></span></span><div class="anteil"><i></i></div></div>`).join('')}</div></div>`; },
+  kampf(){ const r = A.run; return `<div class="kh"><div class="z1">${hpBalken(r.hp, GL.blatt(r).maxHp)}<div class="tempo" role="group" aria-label="Speed">${[1,2,4].map(t => `<button data-a="tempo" data-i="${t}" class="${OPT.tempo === t ? 'an' : ''}">${t}×</button>`).join('')}</div><button class="menuek pausek" data-a="pause" aria-label="Pause">${sym('u:pause')}</button></div>${r.aug ? `<div class="wname ${META.ziele.includes('syn60') ? 'allfeuer' : ''}">${esc(GL.waffenName(r))}</div>` : ''}<div class="gabenleiste"><span>${esc(GL.RAUMART[r.d.variante]?.n||GL.HELDEN[r.held].n)}</span><b id="gabe"></b></div><div class="z2"><div class="welle" id="kw"></div>${OPT.dps ? `<button class="dps" data-a="dps" aria-label="DPS, antippen für Details"><span>DPS</span><b>0</b><span>Best</span><b>0</b></button>` : ''}</div><div class="boss" id="kb" hidden><div class="nm"><span></span><small></small></div><div class="bb"><i></i></div><div class="bs" aria-label="Effekte auf dem Boss"></div><div class="bz"><div class="absicht"><i></i><span class="sy"></span><span class="tx"></span></div><em></em></div></div></div><div id="meld"></div><div class="kd"><div class="reihe">${r.slots.map((s, i) => `<div class="platz" data-k="${i}"><span class="ding ${s ? '' : 'leer'}">${s ? `<img src="${bildUrl(s)}" alt="">` : ''}<span class="cd"><i></i></span></span><div class="anteil"><i></i></div></div>`).join('')}</div></div>`; },
   tot(){ const r = A.run; return `<main class="haupt ende"><div class="kopfzeile"><h2>${r.hc && r.hc.sieg ? 'Hardcore bezwungen' : 'Game Over'}</h2><p>${r.hc && r.hc.sieg ? mk(`Alle ${GL.HC.bosse} Hardcore-Bosse in ${zeitText(GL.hcZeit(r))} Kampfzeit.`) : r.hcFertig ? mk(`Hardcore Mode bezwungen in ${zeitText(GL.hcZeit(r))} Kampfzeit, danach bis ${GL.tiefe(r)} m im Endless Mode.${r.d && r.d.von ? ' ' + GL.GEGNER[r.d.von].n + ' hat dein Licht gelöscht.' : ''}`) : r.hc ? mk(`Hardcore Mode: ${r.hc.nr} von ${GL.HC.bosse} Bossen besiegt.${r.d && r.d.von ? ' ' + GL.GEGNER[r.d.von].n + ' hat dein Licht gelöscht.' : ''} Alles vom Sieg bleibt dir.`) : r.gewonnen ? 'Du hattest den Run schon gewonnen und bist trotzdem weitergegangen.' : r.d && r.d.von ? esc(GL.GEGNER[r.d.von].n) + ' hat dein Licht gelöscht.' : 'Dein Licht ist aus.'}</p></div>${UI.abrechnung()}<div class="abrh rbh">${UI.rangBox ? UI.rangBox() : ''}</div>${bilanz('<button class="knopf" data-a="nochmal">New Run</button><button class="knopf leise" data-a="titel">Zum Titel</button>')}</main>`; },
   sieg(){ return `<main class="haupt ende"><div class="kopfzeile"><h2>Der Grundlose ist besiegt</h2><p style="color:#ffc23d">600 m · ${esc(GL.HELDEN[A.run.held].n)} · ${esc(GL.waffenName(A.run))}</p><p class="er">Sein Herz schweigt. Zum ersten Mal seit Jahrhunderten fällt Licht auf den Meeresgrund. Im Endless Mode zählt jeder Fund doppelt, und die Gegner skalieren ohne Ende. Im Hardcore Mode kommen alle fünf Bosse noch einmal, direkt hintereinander und viel stärker.</p></div>${UI.abrechnung()}<div class="abrh rbh">${UI.rangBox ? UI.rangBox() : ''}</div>${bilanz('<button class="knopf" data-a="endlos">Endless Mode</button><button class="knopf hck" data-a="hardcore">Hardcore Mode</button><button class="knopf leise" data-a="beenden">Run beenden</button>')}</main>`; },
   /* Hardcore Mode: Atempause zwischen zwei Bossen und der Sieg über alle fünf */
@@ -6704,7 +7072,7 @@ function schadenHtml(){ const z = A.run.zuletzt; if (!z) return ''; const s = Ob
 /* ---------- Map: ein Schacht, pro Stockwerk ein Raum ---------- */
 const TYP = { kampf:'Fight', elite:'Elite', laden:'Shop', ereignis:'Event', rast:'Rest', boss:'Boss', wrack:'Wrack' };
 const lohnKurz = l => l.startsWith('aug:') ? 'Augment: ' + GL.AUGART[l.slice(4)].n : l === 'boss' && A.run && A.run.aug ? 'Augment ab Epic, 60 % Heal' : l === 'relikt' ? 'Relic' : l === 'geraet' ? 'Mod' : l === 'boss' ? 'Epic Relic, 60 % Heal' : 'Blessing: ' + GL.MAECHTE[l.slice(6)].n;
-const lohnT = l => l === 'relikt' ? '1 aus 3 Relics' : l === 'geraet' ? '1 aus 3 Mods' : l === 'boss' ? '1 aus 3 Epic oder Legendary Relics, dazu 60 % Heal' : `1 aus 3 Blessings von ${GL.MAECHTE[l.slice(6)].n}`;
+const lohnT = l => l.startsWith('aug:') ? 'Augment nach Wahl · '+GL.AUGART[l.slice(4)].n : l === 'relikt' ? '1 aus 3 Relics' : l === 'geraet' ? '1 aus 3 Mods' : l === 'boss' ? '1 aus 3 Epic oder Legendary Relics, dazu 60 % Heal' : `1 aus 3 Blessings von ${GL.MAECHTE[l.slice(6)].n}`;
 const RAUMT = { laden:'Shoppen und heilen', ereignis:'Was passiert, siehst du drinnen', rast:'Heal, Upgrade oder Beten', get wrack(){ return A.run && A.run.aug ? 'Augments, tief unten auch Flüche' : 'Gehäuse für neue Waffen'; } };
 /* Wrack: Name und Text je Tiefe */
 const WRACKT = [['Gesunkenes Schiff', 'Ein Frachter liegt quer im Treppenhaus. Im Rumpf klafft ein Loch, gerade breit genug für dich.'], ['Oberdeck', 'Planken knacken, das Steuerrad dreht sich noch. Im Schlamm liegen zwei Gehäuse.'], ['Laderaum', 'Hier kommt kein Licht mehr hin außer deinem. Etwas zählt deine Atemzüge.'], ['Kielraum', 'Das Holz atmet. Nimm, was du findest, und dreh dich nicht um.']];
@@ -6726,9 +7094,10 @@ function bogenSvg(id, B, H, f1, f2, pal){ const R = new GL.Rng(GL.hash('tor', id
   return s + '</svg>'; }
 const leiterSvg = '<svg class="leiter" viewBox="0 0 30 26" aria-hidden="true"><path d="M6 -3L5 30M24 -3L25 30M5 4H25M5 12H25M5 20H25" stroke="#04141a" stroke-width="8" fill="none"/><path d="M6 -3L5 30M24 -3L25 30M5 4H25M5 12H25M5 20H25" stroke="#8dbbad" stroke-width="3.4" fill="none"/></svg>';
 function schacht(){ const r = A.run, m = r.karte, kn = Object.values(m.kn), da = GL.erreichbar(r).map(i => m.kn[i]), z0 = da[0].z, pal = AKTF[GL.aktIdx(r)], boss = GL.GEGNER[GL.AKTE[GL.aktIdx(r)].boss], zumBoss = z0 === m.reihen, rest = m.reihen - z0, flach = innerHeight < 560;
-  const kz = k => k.aug ? `<i class="kernz augz" title="Augment: ${GL.AUGART[k.aug].n}"><img src="${GL.markeUrl(AUGLOHN[k.aug], 96)}" alt=""></i>` : k.kern ? `<i class="kernz" title="${GL.KERNE[k.kern].n}"><img src="${GL.kernUrl(k.kern)}" alt=""></i>` : '';
-  const tor = k => { const bo = k.typ === 'boss', rot = bo || k.typ === 'elite', n = da.length; return `<button class="tuer ${k.typ}" data-a="betrete" data-i="${k.id}">${bogenSvg(k.id + r.akt, bo ? 250 : n > 2 ? 124 : 150, bo ? (flach ? 170 : 210) : flach ? (n > 2 ? 136 : 150) : 190, rot ? '#ff5340' : '#ffc23d', rot ? '#d93a28' : '#f0a51f', pal)}<span class="drin">${bo ? `<canvas data-fig="${boss.id}" width="420" height="420" data-s=".6"></canvas>` : `<span class="zei">${sym('u:' + k.typ)}</span>`}<strong>${bo ? esc(boss.n) : mn(TYP[k.typ])}</strong>${k.lohn ? `<span class="lohn">${bo ? '' : `<span class="lb"><i>${lohnBild(k.lohn)}</i>${kz(k)}</span>`}<span>${mn(k.kern ? lohnKurz(k.lohn).split(':')[0] : lohnKurz(k.lohn))}${k.kern ? ' + ' + mn(GL.KERNE[k.kern].n) : ''}</span></span>` : `<span class="lohn"><span>${mn(RAUMT[k.typ])}</span></span>`}</span></button>`; };
-  const raum = k => `<button class="raum ${k.typ}" data-r="${k.id}" aria-label="${TYP[k.typ]}${k.lohn ? ', Reward: ' + lohnKurz(k.lohn) : ''}${k.kern ? ' und ' + GL.KERNE[k.kern].n : ''}${k.aug ? ': 1 aus 3 Augments, ' + GL.AUGART[k.aug].n : ''}">${sym('u:' + k.typ)}<span>${TYP[k.typ]}</span>${k.lohn && !k.lohn.startsWith('aug:') ? `<i>${lohnBild(k.lohn)}</i>` : ''}${kz(k)}</button>`;
+  const kz = k => k.aug ? '<i class="augzeichen" title="Augment · '+GL.AUGART[k.aug].n+'"><img src="'+GL.markeUrl(AUGLOHN[k.aug],96)+'" alt=""></i>' : '';
+  const raumName=k=>GL.RAUMART[k.variante]?.n||TYP[k.typ];
+  const tor = k => { const bo = k.typ === 'boss', rot = bo || k.typ === 'elite', n = da.length; return `<button class="tuer ${k.typ} ${k.variante?'sonder':''}" data-a="betrete" data-i="${k.id}">${bogenSvg(k.id + r.akt, bo ? 250 : n > 2 ? 124 : 150, bo ? (flach ? 170 : 210) : flach ? (n > 2 ? 136 : 150) : 190, rot ? '#ff5340' : '#ffc23d', rot ? '#d93a28' : '#f0a51f', pal)}<span class="drin">${bo ? `<canvas data-fig="${boss.id}" width="420" height="420" data-s=".6"></canvas>` : `<span class="zei">${sym('u:' + k.typ)}</span>`}<strong>${bo ? esc(boss.n) : mn(raumName(k))}</strong>${k.lohn ? `<span class="lohn">${bo ? '' : `<span class="lb">${k.aug?kz(k):'<i>'+lohnBild(k.lohn)+'</i>'}</span>`}<span>${mn(lohnKurz(k.lohn))}</span></span>` : `<span class="lohn"><span>${mn(RAUMT[k.typ])}</span></span>`}</span></button>`; };
+  const raum = k => `<button class="raum ${k.typ} ${k.variante?'sonder':''}" data-r="${k.id}" aria-label="${TYP[k.typ]}${k.lohn ? ', Reward: ' + lohnKurz(k.lohn) : ''}${k.variante?', '+raumName(k):''}">${sym('u:' + k.typ)}<span>${raumName(k)}</span>${k.lohn && !k.lohn.startsWith('aug:') ? `<i>${lohnBild(k.lohn)}</i>` : ''}${kz(k)}</button>`;
   let tief = ''; for (let z = z0 + 1; z < m.reihen; z++){ const l = kn.filter(k => k.z === z).sort((a, b) => a.s - b.s); tief += `<div class="etage e${l.length}" style="--x:${12 + GL.hash(r.seed, 'leiter', r.akt, z) % 74}%">${leiterSvg}${l.map(raum).join('')}</div>`; }
   if (!zumBoss) tief += `<div class="etage tiefst" style="--x:48%">${leiterSvg}<button class="raum boss" data-r="boss"><canvas data-fig="${boss.id}" width="240" height="240" data-s=".58"></canvas><span>Boss: ${esc(boss.n)}</span></button></div>`;
   return `<div class="schacht" style="--w0:${pal[0]};--w1:${pal[1]};--w2:${pal[2]}"><section class="oberer"><div class="podest"><canvas data-fig="${r.held}" width="260" height="260" data-s=".8"></canvas><div><h2>${zumBoss ? 'Der Boss wartet' : r.pos === null ? 'Wähle eine Tür' : 'Nächste Tür'}</h2><p>${zumBoss ? mk(r.akt < GL.ACTS - 1 ? 'Danach geht es in den nächsten Act.' : r.akt < GL.ACTS ? 'Besiegst du ihn, hast du den Run gewonnen.' : 'Danach geht es im Endless Mode weiter.') : mk(`Noch ${mz(rest, 'Raum', 'Räume')} bis zum Boss. Jede Tür führt weiter nach unten.`)}</p>${r.weg.length ? `<p class="spur" aria-label="Bisher besucht">${r.weg.map(i => sym('u:' + (m.kn[i] || { typ:'kampf' }).typ)).join('')}</p>` : ''}</div></div><div class="tueren n${da.length}">${da.sort((a, b) => a.s - b.s).map(tor).join('')}</div></section>${tief ? `<section class="tiefer" aria-label="Weiter unten">${tief}</section>` : ''}</div>`; }
@@ -6739,7 +7108,11 @@ function hcSchacht(){ const r = A.run, m = r.karte, k = m.kn[GL.erreichbar(r)[0]
   let tief = ''; for (let z = i + 1; z < m.reihen; z++){ const x = m.kn['h' + z], g = GL.GEGNER[x.boss]; tief += `<div class="etage tiefst" style="--x:${16 + z * 15}%">${leiterSvg}<button class="raum boss" data-r="${x.id}"><canvas data-fig="${g.id}" data-skin="${sk}" width="240" height="240" data-s=".58"></canvas><span>${z + 1}. ${esc(g.n)}${GL.hcChamp(r, z) ? ' (' + esc(GL.HC.champs[GL.hcChamp(r, z)].n) + ')' : ''}</span></button></div>`; }
   const tor = `<button class="tuer boss" data-a="betrete" data-i="${k.id}">${bogenSvg(k.id + 'hc', 250, flach ? 170 : 210, '#ff5340', '#a3170f', pal)}<span class="drin"><canvas data-fig="${B.id}" data-skin="${sk}" width="420" height="420" data-s=".6"></canvas><strong>${esc(B.n)}</strong><span class="lohn"><span>${mn(R[0])}</span>${C ? `<span>${esc(C[0])}</span>` : ''}</span></span></button>`;
   return `<div class="schacht hc" style="--w0:${pal[0]};--w1:${pal[1]};--w2:${pal[2]}"><section class="oberer"><div class="podest"><canvas data-fig="${r.held}" width="260" height="260" data-s=".8"></canvas><div><h2>Hardcore: Boss ${i + 1} von ${m.reihen}</h2><p><b>${esc(R[0])}:</b> ${mk(R[1])}</p>${C ? `<p><b>${mn('Champion')} ${esc(C[0])}:</b> ${mk(C[1])}</p>` : ''}<p class="leise">${mk(GL.hcSchrankeText(i))}</p>${hcZeiten(r)}</div></div><div class="tueren n1">${tor}</div></section>${tief ? `<section class="tiefer" aria-label="Danach">${tief}</section>` : ''}</div>`; }
-function raumTip(id, el){ const r = A.run, k = r.karte.kn[id], t = $('#tip'); let n = TYP[k.typ], x; if (k.typ === 'boss' && k.boss){ const g = GL.GEGNER[k.boss], R = GL.hcRegel(k.boss), C = GL.hcChampText(GL.hcChamp(r, k.z)); n = g.n; x = `${R[0]}: ${R[1]}${C ? ` Champion ${C[0]}: ${C[1]}` : ''} ${GL.hcSchrankeText(k.z)}`; } else if (k.typ === 'boss'){ const g = GL.GEGNER[GL.AKTE[GL.aktIdx(r)].boss]; n = g.n; x = `${g.t} Reward: ${lohnT('boss')}.`; } else if (k.typ === 'elite'){ const E = GL.AKTE[GL.aktIdx(r)]; x = `${E.elite2 ? GL.GEGNER[E.elite].n + ' und ' + GL.GEGNER[E.elite2].n + ', zwei starke Gegner' : GL.GEGNER[E.elite].n + ', ein starker Gegner'} mit Begleitung. Reward: ${lohnT(k.lohn)}${k.lohn === 'relikt' ? ', mindestens Rare' : ''}. Dazu gibt es sicher einen ${GL.KERNE[k.kern].n}. Wie selten er ist, siehst du erst danach.`; } else if (k.lohn) x = `Reward: ${lohnT(k.lohn)}.`; else x = { laden:'Kerne, Mods, Relics, Heal und Upgrades gegen Gold.', ereignis:`Eine Begegnung mit einer Entscheidung. Es gibt ${GL.EREIGNISSE.length} verschiedene.`, rast:'Heilen, ein Item upgraden oder ein Blessing stärken.', wrack:A.run && A.run.aug ? 'Drei Tiefen. Auf jeder liegen zwei Augments, eins darfst du behalten. Tiefer tauchen kostet HP und bringt seltenere Funde, ganz unten auch Flüche.' : 'Drei Tiefen. Auf jeder liegen zwei Gehäuse, eins darfst du behalten. Tiefer tauchen kostet HP und bringt seltenere Funde.' }[k.typ];
+function raumTip(id, el){ const r = A.run, k = r.karte.kn[id], t = $('#tip'); let n = TYP[k.typ], x; if (k.typ === 'boss' && k.boss){ const g = GL.GEGNER[k.boss], R = GL.hcRegel(k.boss), C = GL.hcChampText(GL.hcChamp(r, k.z)); n = g.n; x = `${R[0]}: ${R[1]}${C ? ` Champion ${C[0]}: ${C[1]}` : ''} ${GL.hcSchrankeText(k.z)}`; } else if (k.typ === 'boss'){ const g = GL.GEGNER[GL.AKTE[GL.aktIdx(r)].boss]; n = g.n; x = `${g.t} Reward: ${lohnT('boss')}.`; } else if (k.typ === 'elite'){ const E = GL.AKTE[GL.aktIdx(r)]; x = `${E.elite2 ? GL.GEGNER[E.elite].n + ' und ' + GL.GEGNER[E.elite2].n + ', zwei starke Gegner' : GL.GEGNER[E.elite].n + ', ein starker Gegner'} mit Begleitung. Reward: ${lohnT(k.lohn)}.`; } else if (k.lohn) x = `Reward: ${lohnT(k.lohn)}.`; else x = { laden:'Augments, Mods, Relics, Heal und Upgrades gegen Gold.', ereignis:`Eine Begegnung mit einer Entscheidung. Es gibt ${GL.EREIGNISSE.length} verschiedene.`, rast:'Heilen, ein Item upgraden oder ein Blessing stärken.', wrack:A.run && A.run.aug ? 'Drei Tiefen. Auf jeder liegen zwei Augments, eins darfst du behalten. Tiefer tauchen kostet HP und bringt seltenere Funde, ganz unten auch Flüche.' : 'Drei Tiefen. Auf jeder liegen zwei Gehäuse, eins darfst du behalten. Tiefer tauchen kostet HP und bringt seltenere Funde.' }[k.typ];
+  if(k.variante && GL.RAUMART[k.variante]){
+    const v=GL.RAUMART[k.variante];n+=' · '+v.n;
+    x=v.t+' '+(k.typ==='elite'?'Augment nach Wahl · '+GL.AUGART[k.aug].n+'.':x);
+  }
   t.innerHTML = `<h3>${esc(n)}</h3><p class="txt">${mk(x)}</p>`; tipOrt(el); }
 
 /* ---------- Buff-Leiste am Rand: Stats und alles, was du eingesammelt hast ---------- */
@@ -6915,6 +7288,10 @@ function nachAktion(x){ if (x === 'voll'){ K('nein'); modal(`${oben('Stash voll'
 const AKT = {
   weiter(){ aufnehmen(); A.run = ladeRun(); if (!A.run) return zeige('titel'); const t = +LS.get('tick') || 0; if (A.run.phase === 'kampf') kampfStart(t); else zurPhase(); },
   heldenwahl(){ zeige('helden'); }, held(i){ A.saat = ($('#saat') || {}).value || ''; A.held = i; neu(); K(frei('h:' + i) ? 'legen' : 'nein'); }, los(){ A.saat = ($('#saat') || {}).value || ''; starte(); }, nochmal(){ zeige('helden'); }, titel(){ A.run = null; A.b = null; zeige('titel'); },
+  pfad(i){
+    const r=A.run;if(r?.phase!=='belohnung'||r.d.art!=='startaug')return;
+    r.alternativ=i==='1';speichern();neu();K('nimm');
+  },
   nimm(i){ const r = A.run; if (r.d.myth && +i !== r.d.myth.i && mythFrage(['nimmDoch', i])) return; AKT.nimmDoch(i); },
   /* Ganze Beschreibung eines Angebots. maus: nur drübergefahren */
   mehr(i, el, maus){ const t = i.split(','); if (t[0] === 't'){ const T = { t:t[1], id:t[2], s:+t[3] }, D = GL.teilDef(T); $('#tip').innerHTML = `<div class="kopfz"><img src="${GL.teilUrl(T)}" alt=""><div><h3>${D.n}</h3><p class="meta">${mk(teilMeta(T))}</p></div></div>${teilHtml(T)}`; tipOrt(el); } else zeigeTip(t[0], +t[1], el); A.info = maus ? null : el; },
@@ -6990,6 +7367,12 @@ function platzKlick(o, el){ const r = A.run, it = (o[0] === 's' ? r.slots : r.ki
 let hudT = 0, b4z = false;
 function hud(dt){ const b = A.b, h = b.hero; for (let i = 0; i < 6; i++){ const s = b.sl[i]; if (!s) continue; const el = HUD.cd[i]; if (el) el.style.transform = `scaleY(${GL.clamp(s.cd / s.s.cd, 0, 1).toFixed(2)})`; const d = HUD.d[i]; if (d){ const p = szene.puls[i] > .25; if (d._p !== p){ d._p = p; d.classList.toggle('feuer', p); } } }
   if ((hudT -= dt) > 0) return; hudT = .08; if ((b4z = !b4z)) leisteNeu(); const q = h.hp / h.max; HUD.hp.style.transform = `scaleX(${GL.clamp(q, 0, 1)})`; HUD.sch.style.transform = `scaleX(${GL.clamp(h.shield / h.max, 0, 1)})`; HUD.tx.textContent = `${Math.ceil(h.hp)} / ${h.max}` + (h.shield >= 1 ? ` + ${Math.round(h.shield)}` : ''); HUD.rohr.classList.toggle('tief', q < .35);
+  const badge=$('#gabe'),gabe=GL.gabeVon(b.run);
+  if(badge&&gabe){
+    const rest=Math.max(0,(b.gabeAb||0)-b.t);
+    const wert=b.run.held==='juno'?(b.funke||0)+'/4':rest>0?Math.ceil(rest)+' s':'bereit';
+    badge.textContent=gabe.n+' · '+wert;badge.classList.toggle('aktiv',!!b.gabeN&&rest>gabe.cd-.85);
+  }
   const w = b.enc.wellen.length; if (!b.enc.boss){ const a = `${Math.min(b.welle, w)}/${w}`, g = String(b.en.length), W = HUD.w; if (!W.firstChild) W.innerHTML = `<span>${mk('Wave')} <b></b></span><span>Gegner <b></b></span><b class="rot" hidden>${mk('Enrage')}!</b>`; const q = W.querySelectorAll('span>b'); if (q[0].textContent !== a) q[0].textContent = a; if (q[1].textContent !== g) q[1].textContent = g; } else if (!HUD.w.firstChild) HUD.w.innerHTML = `<b class="rot" hidden>${mk('Enrage')}!</b>`; { const q = HUD.w.querySelector('.rot'); if (q.hidden === b.rage > 1) q.hidden = !(b.rage > 1); }
   if (HUD.dps.length && b.t >= HUD.dpsT){ HUD.dpsT = b.t + .2; [b.dps, b.dpsMax].forEach((x, i) => { const t = dpsZahl(x), e = HUD.dps[i]; if (e.textContent !== t){ e.textContent = t; e.dataset.l = t.length > 5 ? 3 : t.length > 3 ? 2 : 1; } }); const T = $('#tip'); if (T.classList.contains('da') && T.querySelector('.dpsl') && b.t >= HUD.dpsP){ HUD.dpsP = b.t + .6; T.querySelector('.dpsl').innerHTML = dpsZeilen(b); } }
   let m = 0; for (let i = 0; i < 6; i++) m = Math.max(m, b.dmgBy[i] || 0); for (const k in QF) m = Math.max(m, b.dmgBy[k] || 0); for (let i = 0; i < 6; i++) if (HUD.an[i]) HUD.an[i].style.transform = `scaleX(${m ? ((b.dmgBy[i] || 0) / m).toFixed(2) : 0})`;
