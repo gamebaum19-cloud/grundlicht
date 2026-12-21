@@ -28,6 +28,8 @@ function make(data){
 
  reset();
  if(data)({speed,paused,session,round,heroes,save,votes,room,tick,finished,again}=data);
+ for(const run of [...save,...room?.runs||[],...room?.results||[]])if(run&&!run.version4)G.standPflegen(run);
+
  function act(i,m){
  if(m.session!==session||m.round!==round)return;
  if(m.type==='pause'){paused[i]=!!m.value}

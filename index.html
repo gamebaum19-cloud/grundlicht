@@ -608,10 +608,10 @@ const B = GL.BEGRIFFE = {
   /* Seit Season 3: eine Waffe je Charakter, die durch Augments wächst */
   gestalt:{ n:'Gestalt', m:['Gestalten', 'Gestalt', 'Verwandlung'], g:'bau', f:FB.gelb, ic:'u:herz', t:() => `Drei verschiedene Augments derselben Familie verwandeln deinen Charakter sichtbar und geben einen Bonus. Es gibt ${Object.keys(GL.FAMILIEN || {}).length} Familien, etwa Glut, Strom und Gold.` },
   augment:{ n:'Augment', m:['Augments', 'Augmente', 'Augment'], g:'bau', f:FB.gelb, ic:'u:kern', t:() => `Ein Teil deiner Waffe, durch das jeder Angriff läuft, alle wirken zusammen. Zwei gleiche auf Stufe 1 zählen verschmolzen wie ${num(GL.augStufe(2))}.` },
-  form:{ n:'Form', m:['Formen', 'Form'], g:'bau', f:FB.gelb, ic:'u:geraet', t:() => `Deine Grundform bleibt, die zwei stärksten fremden Formen verschmelzen zusätzlich. Allein ab Stärke 2 wirken Strahl, Bumerang oder Orbit rein neben der Grundform.` },
+  form:{ n:'Form', m:['Formen', 'Form'], g:'bau', f:FB.gelb, ic:'u:geraet', t:()=>'Die Grundform gehört fest zur Waffe. Muster, Flug und Haken verändern ihren Angriff.' },
   muster:{ n:'Muster', m:['Muster'], g:'bau', f:FB.gelb, ic:'u:geraet', t:() => `Augments, die mehr Schüsse auf einmal abfeuern, etwa doppelt, im Fächer oder als Spirale. Mehr als ${GL.AUGW.maxSchuss} Schüsse auf einmal gibt es nicht.` },
   flug:{ n:'Flug', m:['Flug'], g:'bau', f:FB.gelb, ic:'u:geraet', t:() => 'Augments, die ändern, wie ein Schuss fliegt, etwa zielsuchend, durchschlagend oder zurückkehrend. Sie wirken auch auf Fische und Fallen, die etwas abfeuern.' },
-  trefferaug:{ n:'Treffer-Augment', m:['Treffer-Augments', 'Treffer-Augment'], g:'bau', f:FB.gelb, ic:'u:kern', t:() => 'Augments, die beim Hit etwas auslösen, etwa Slow, Kette, Gift oder eine Explosion. Sie lösen die alten Kerne ab.' },
+  gezeit:{n:'Gezeit',m:['Gezeit','Gezeiten'],g:'run',f:FB.gelb,ic:'u:geraet',t:()=>'Der Seed bestimmt eine Regel für alle Kämpfe eines Acts. Die Karte zeigt sie vor der Wahl einer Tür.'},
   hakenaug:{ n:'Haken-Augment', m:['Haken-Augments', 'Haken-Augment'], g:'bau', f:FB.gelb, ic:'u:geraet', t:() => 'Augments mit einem Vorteil und einem Nachteil, etwa mehr Damage, aber langsamere Angriffe. Reine Boni ohne Haken gibt es bei Augments nicht.' },
   fluch:{ n:'Fluch', m:['Flüche', 'Fluchs', 'Fluch'], g:'bau', f:FB.rot, ic:'u:herz', t:() => 'Ein sehr starkes Augment, das dauerhaft Max HP kostet. Es liegt nur in der dritten Tiefe eines Wracks und in Events.' },
   merge:{ n:'Verschmelzen', m:['Verschmelzen', 'verschmelzen', 'verschmilzt', 'mergen'], g:'bau', f:FB.gelb, t:() => 'Zwei gleiche Augments derselben Stufe verschmelzen an der Werkbank zu einem stärkeren Augment. Bei gleichen Mods werden die Level addiert.' },
@@ -1087,8 +1087,8 @@ GL.RELIKTE = {
     t:'Extra Life: Verhindert einmal deinen Tod und heilt [h] % HP. Danach ist sie weg.', st(S,n){ S.revive=n; } },
   /* Multiplikatoren */
   grossesprisma: { n:'Großes Prisma', s:4, akt:2, mult:1, tags:['ordnung'], v:{ m:1.5, n:3 },
-    t:'Hat deine Waffe mindestens [n] verschiedene Damage-Typen: ×{*m} Damage. Formen und Treffer-Augments bringen neue.',
-  st(S, n, v, run, w){ const a = new Set(); S.slots.forEach(x => x && x.w && (x.art || x.def.art).forEach(y => a.add(y))); if (a.size >= w.n) S.mul.all *= Math.pow(w.m, n); } },
+    t:'Mit mindestens [n] verschiedenen Augments: ×{*m} Damage.',
+    st(S,n,v,run,w){if(new Set((run.aug||[]).map(x=>x.k)).size>=w.n)S.mul.all*=Math.pow(w.m,n)} },
   unlichtsplitter: { n:'Unlichtsplitter', s:4, akt:2, mult:1, tags:['licht'], v:{ m:1.75, d:30 },
     t:'×{*m} Damage, aber du kassierst +{d} % Damage.', st(S,n,v,run,w){ S.mul.all*=Math.pow(w.m,n); S.taken+=v.d/100; } },
   einsiedler: { n:'Einsiedlerkrebs', s:4, akt:2, mult:1, tags:['ordnung'], v:{ m:2 },
@@ -1384,7 +1384,7 @@ GL.KURZ = {
 'r:stachelkranz':'Thorns treffen Umkreis [r] mit {p} %', 'r:dornenkrone':'×{*m} Thorns, je Hit auf dich +{a} %', 'r:haifischzahn':'+{c} % Crit Chance', 'r:schleifstein':'+{m} % Crit Damage', 'r:gluecksschuppe':'Je Crit +{c} % Crit Chance, max. {max} %',
 'r:nadeloehr':'Crits: ×{*m} Damage', 'r:taschenuhr':'Erste [s] s: +{h} % Attack Speed', 'r:schwungmasse':'Je Angriff +{h} % Attack Speed', 'r:kreisel':'+{a} % Damage je 1 % Attack Speed', 'r:resonanz':'Jeder [n]. Angriff: ×{*m} Damage',
 'r:schiffsplanke':'Blockt die ersten {n} Hits', 'r:trankanne':'+{h} Max HP, je Fight +{r} HP', 'r:ankerkreuz':'+{a} Armor', 'r:perlenkette':'{s} Shield, damit +{a} % Damage', 'r:rettungsring':'Unter 40 % HP: +{h} % Speed, +{a} Armor',
-'r:salzkruste':'Über 80 % HP: +{a} % Damage', 'r:notlaterne':'Extra Life: 1× mit [h] % HP', 'r:grossesprisma':'Ab [n] Damage-Typen: ×{*m} Damage', 'r:unlichtsplitter':'×{*m} Damage, du kassierst +{d} %', 'r:einsiedler':'Bis [k] Augments: ×{*m} Damage', 'r:treueschwur':'Nur 1 Macht: {m} % je Blessing',
+'r:salzkruste':'Über 80 % HP: +{a} % Damage', 'r:notlaterne':'Extra Life: 1× mit [h] % HP', 'r:grossesprisma':'Ab [n] Augments: ×{*m} Damage', 'r:unlichtsplitter':'×{*m} Damage, du kassierst +{d} %', 'r:einsiedler':'Bis [k] Augments: ×{*m} Damage', 'r:treueschwur':'Nur 1 Macht: {m} % je Blessing',
 'r:stolperdraht':'Trap löst Nachbarn aus, {p} % Damage', 'r:koederbeutel':'Traps ziehen an, +{a} % Damage', 'r:gezeitenpumpe':'Entladung: Echo, sonst je 4× Strahl ({p} %)', 'r:tiefenkaelte':'Slow addiert sich, ab [g] % {s} s Stun', 'r:eisbrecher':'Bei Stun: immer Crit, [n] Splitter',
 'r:blutgeld':'Je Fight −[g] Gold und +{a} % Damage', 'r:berstendeperle':'Shield bricht: {m}× als Explosion', 'r:aderlass':'Jeder [n]. Angriff: −[h] HP, {x}× extra', 'r:schattenfischer':'{c} % je Kill: Schatten für [s] s', 'r:doppelgaenger':'Waffenecho oder Strahl mit {a} %',
 'r:sonne':'Licht überall, [s] % Slow, Burn ab [p] %', 'r:urkern':'5 Treffer-Augments je [k]×, ×[m] Damage', 'r:flut':'Alle [s] s: [h] s Stopp, dann ×[m]', 'r:spiegel':'Spiegelbild kämpft mit, fängt [c] %', 'r:krone':'Besiegte Bosse kämpfen mit, fangen [c] %', 'r:truhe':'[n] Relics, dann immer alle Optionen',
@@ -1853,15 +1853,15 @@ GL.MODSEITE = {
 };
 /* Text der Mechanik eines neuen Mods */
 GL.spText = M => { const p = M.sp, a = id => A[id].n; switch (p.art){
-  case 'deck': return `Wie ein Kartendeck: Bei jedem Schuss zählt das nächste deiner Treffer-Augments ×${GL.num(p.f)}, reihum`;
+  case 'deck': return `Wie ein Kartendeck: Bei jedem Schuss zählt das nächste deiner Flug-Augments ×${GL.num(p.f)}, reihum`;
   case 'lot': return 'Dein stärkstes Augment (ohne Formen) zählt doppelt, dein schwächstes zu 75 %';
-  case 'prisma': return `Jedes Treffer-Augment bekommt einen eigenen Schuss mit ${p.p} % Damage, höchstens ${p.max}`;
+  case 'prisma': return `Jedes Flug-Augment bekommt einen eigenen Schuss mit ${p.p} % Damage, höchstens ${p.max}`;
   case 'echo': return `Jeder ${p.n}. Angriff löst alle Treffer-Effekte zweimal aus`;
-  case 'kompressor': return 'Halb so viele Schüsse, aber jeder macht doppelten Damage und trägt alle Treffer-Augments doppelt';
+  case 'kompressor': return 'Halb so viele Schüsse, aber jeder macht doppelten Damage und trägt alle Flug-Augments doppelt';
   case 'kapsel': return 'Wählst du ein Augment aus mehreren, hebt sie das seltenste abgelehnte auf. An der Werkbank holst du es heraus';
   case 'als': return `${a(p.von)} zählt zusätzlich ${p.f === 1 ? 'voll' : 'zur Hälfte'} als ${a(p.zu)}`;
   case 'spiegel': return 'Jedes Muster-Augment gibt zusätzlich +1 Stack ' + a('rueck');
-  case 'waage': return p.rest === 1 ? `${a(p.id)} zählt doppelt` : `${a(p.id)} zählt doppelt, alle anderen Treffer-Augments nur ×${GL.num(p.rest)}`;
+  case 'waage': return p.rest === 1 ? `${a(p.id)} zählt doppelt` : `${a(p.id)} zählt doppelt, alle anderen Flug-Augments nur ×${GL.num(p.rest)}`;
   } return ''; };
 /* Die zwölf neuen Mods: Wirkung nur über GL.MODSEITE */
 const NEUMOD = { lochkarte:['Lochkarte', 2, ['ordnung']], loetkolben:['Lötkolben', 1, ['brand']], prisma:['Prisma', 3, ['licht']], echokammer:['Echokammer', 2, ['tempo']], kompressor:['Kompressor', 2, ['charge']],
@@ -1934,7 +1934,7 @@ GL.synLage = run => { const n = GL.augStapel(run), mods = run.aug ? GL.modsAnWaf
   const roh = GL.augStapel(run); for (const f in GL.FAMILIEN){ const F = GL.FAMILIEN[f]; if (F.l.filter(id => roh[id] > 0).length >= GL.GESTALTN){ gestalt.push(f); E.push([F.e, 1]); } }
   const P = GL.primSumme(E); return { n, mods, aktiv, gestalt, prim:P, st:P.st, sp }; };
 /* Stacks umbauen: Lötkolben, Spiegelscherbe, Waage, als, Lochkarte. Kompressor und Prisma wirken im Kampf, siehe GL.augWaffe */
-GL.spStacks = (run, n, sp) => { const tr = () => Object.keys(n).filter(id => n[id] > 0 && A[id].art === 'treffer');
+GL.spStacks = (run, n, sp) => { const tr = () => Object.keys(n).filter(id => n[id] > 0 && A[id].art === 'flug');
   for (const m of (sp.alle || []).filter(x => x.art === 'als')) n[m.zu] = (n[m.zu] || 0) + (n[m.von] || 0) * m.f;
   if (sp.spiegel){ const m = Object.keys(n).filter(id => n[id] > 0 && A[id].art === 'muster').length; if (m) n.rueck = (n.rueck || 0) + m; }
   for (const m of (sp.alle || []).filter(x => x.art === 'waage')) for (const id of tr()) n[id] *= id === m.id ? m.f : m.rest;
@@ -2286,7 +2286,7 @@ class Kampf{
     this.sinceHurt = 0; this.nSec = 1; this.seegelT = -9;
     for (const h of this.hk.start) h.f(this, h.o);
     if (enc.hc) this.hcAuf();   /* Hardcore-Regeln, siehe Abschnitt Hardcore-Regeln im Kampf */
-    this.calcDyn();
+    this.calcDyn(); if(this.enge){const h=this.hero,r=245-this.enge*40,q=r/Math.max(r,Math.hypot(h.x,h.y));h.x*=q;h.y*=q;}
   }
   e(t, a, b, c, d, f, g){ if (!this.kopf && this.ev.length < 900) this.ev.push({ t, a, b, c, d, f, g, o:this.imSp ? { x:this.hero.x, y:this.hero.y, dir:-this.hero.dir } : null }); }
   later(sec, f){ this.tm.push({ t:this.t + sec, f:this.imSp ? () => this.alsSpiegel(f) : f }); }
@@ -2298,7 +2298,7 @@ class Kampf{
 
   /* ---------- Schritt ---------- */
   step(){
-    if (this.ende) return;
+    if (this.ende) return; if(this.t+1e-6>=this.limit4){this.hero.hp=0;this.ende=-1;this.e('tod',this.hero.x,this.hero.y);return}
     /* DPS der letzten 3 Spielsekunden: Stand von vor 90 Schritten steht noch im Ring */
     { const R = this.ring, i = this.tick % 90; this.dps = (this.total - R[i]) / 3; R[i] = this.total; if (this.dps > this.dpsMax) this.dpsMax = this.dps; }
     this.tick++; this.t = this.tick * DT; this.budget = 420;
@@ -2314,7 +2314,7 @@ class Kampf{
     this.calcDyn();
     if (this.tm.length) for (let i = 0; i < this.tm.length; i++) if (this.tm[i].t <= this.t){ const x = this.tm[i]; this.tm.splice(i--, 1); x.f(); if (this.ende) return; }
     if (this.t >= this.nSec){ this.nSec += 1; for (const k of this.hk.sec) k.f(this, k.o); }
-    const grenze = (this.enc.boss ? this.enc.flutB || RG.flutBoss : RG.flut) - this.S.flutFrueh + this.stehZeit;
+    const grenze = Math.min(this.limit4-10,(this.enc.boss ? this.enc.flutB || RG.flutBoss : RG.flut) - this.S.flutFrueh + this.stehZeit);
     if (this.t > grenze){ if (this.rage === 1) this.e('flut'); const x = this.t - grenze; this.rage = (1 + x * RG.flutPlus) * Math.pow(2, Math.max(0, x - RG.flutWende) / RG.flutDoppel);
       /* Das Wasser steigt: so endet jeder Fight, auch wenn kein Gegner mehr an dich herankommt. Zeitstopps schieben es nicht auf */
       const w = x + this.stehZeit; if (w > RG.flutWende && !this.steht && this.t >= (this.sogT || 0)){ this.sogT = this.t + 1; const h = this.hero, v = h.max * RG.flutSog * Math.pow(2, (w - RG.flutWende) / RG.flutDoppel); h.hp -= v; this.erlitten += v; this.e('aua', h.x, h.y, v, v); if (h.hp <= 0){ h.hp = 0; this.ende = -1; this.e('tod', h.x, h.y); return; } } }
@@ -2347,7 +2347,7 @@ class Kampf{
   spawnen(){
     const W = this.enc.wellen; if (this.welle >= W.length) return;
     const w = W[this.welle]; let leben = 0; for (const e of this.en) leben += 1;
-    if (this.t >= w.t || (this.enc.variante!=='rudel' && this.welle > 0 && leben <= 1)){
+    if (this.t >= w.t || (!w.ruf4 && this.enc.variante!=='rudel' && this.welle > 0 && leben <= 1)){ if(w.ruf4)this.enc.ruf4=true;
       const basis = this.rng.f() * PI2;
       for (let g = 0; g < w.l.length; g++){ const [id, n] = w.l[g]; const a0 = basis + g * 2.1;
         for (let i = 0; i < n; i++){ const typ=this.enc.variante;
@@ -2729,12 +2729,13 @@ class Kampf{
     let nSlow = 0;
     for (let i = 0; i < n; i++){ const e = E[i]; if (e.dead) continue; const d = e.d;
       e.px = e.x; e.py = e.y; if (e.flash > 0) e.flash -= DT;
+      if(e.flucht){if(this.t>=e.flucht){e.dead=true;continue}const a=Math.atan2(e.y-h.y,e.x-h.x);e.x+=Math.cos(a)*7;e.y+=Math.sin(a)*7;continue}
       let dx = h.x - e.x, dy = h.y - e.y, D = Math.hypot(dx, dy) || 1; e.hd = D; dx /= D; dy /= D;
       if (S.sonne){ const f = e.max * Math.min(1, GL.skala(GL.ACTS - 1, GL.REIHEN[GL.ACTS - 1]).hp / this.enc.hp) / (e.boss && this.enc.hcHp || 1) * S.sonne.p; if (e.burn < f && !(e.inv > 0)) e.burn = f; }
       /* Brand */
       if (e.burn > 0 && !e.zu){ e.bt -= DT * (1 + S.burnHaste); if (e.bt <= 0){ e.bt += RG.burnTakt; e.wasBurn = e.burn; const x = Math.min(e.burn, e.burn * RG.burnTeil + RG.burnPlus); e.burn -= x; if (e.burn < .05) e.burn = 0; this.schaden(e, x, -4, K.BRAND, null); if (e.dead) continue; } } else e.wasBurn = 0;
       let sl = this.slowVon(e, D); if (e.frT > 0) e.frT -= DT; if (e.slow > 0) nSlow++; if (S.kaelte && e.slow >= S.kaelte.g - 1e-9 && !(this.t < e.immun) && !(e.inv > 0)){ const t = S.kaelte.s * (e.boss ? .5 : 1); e.stun = Math.max(e.stun || 0, t); e.immun = this.t + t + S.kaelte.i; this.e('frost', e); } if (e.boss) sl = Math.max(1 - RG.slowBoss, sl); if (e.stun > 0){ e.stun -= DT; e.vx *= .6; e.vy *= .6; e.x += e.kx * DT; e.y += e.ky * DT; e.kx *= .86; e.ky *= .86; continue; }
-      const v = e.spd * sl * (this.rage > 1 ? Math.min(1.8, this.rage) : 1); let mx = 0, my = 0; e.at -= DT * Math.max(.5, sl);
+      const v = e.spd * sl * (this.tide===6?1+Math.min(.45,Math.floor(this.t)*.01):1) * (this.rage > 1 ? Math.min(1.8, this.rage) : 1); let mx = 0, my = 0; e.at -= DT * Math.max(.5, sl);
       const nah = D < e.r + h.r + 6;
       switch (d.ki){
         case 'jagen': this.nahkampf(e, nah, dx, dy); if (!nah && e.st !== 1){ mx = dx * v; my = dy * v; } break;
@@ -3122,7 +3123,7 @@ GL.augWaffe = function(run, S, s){
   /* Eigenes Verhalten der Synergien und Mechanik der neuen Mods */
   W.sp = {}; for (const id of L.aktiv){ const y = GL.SYNERGIEN[id]; if (y.sp) W.sp[y.sp.art] = y.sp; }
   if (L.sp.kompressor){ W.halb = 1; W.dmg *= 2; }
-  if (L.sp.prisma){ const k = Object.keys(n).filter(id => n[id] > 0 && A()[id].art === 'treffer').length; if (k) W.prisma = { k:Math.min(L.sp.prisma.max, k), p:L.sp.prisma.p / 100 }; }
+  if (L.sp.prisma){ const k = Object.keys(n).filter(id => n[id] > 0 && A()[id].art === 'flug').length; if (k) W.prisma = { k:Math.min(L.sp.prisma.max, k), p:L.sp.prisma.p / 100 }; }
   if (L.sp.echo) W.echo = L.sp.echo.n; W.karten = L.sp.deck?.anzahl || 0; W.karte = L.sp.deck ? L.sp.deck.karte || null : null; W.kapsel = !!L.sp.kapsel;
   // Flug-Upgrades erhalten bei unbeweglichen Angriffen einen eigenen Träger.
   W.flugzahl = ['ziel','durch','prall','rueckkehr','wachsen','beschl','schlange','duennwand'].reduce((z,id)=>z+fl(id),0);
@@ -3153,7 +3154,7 @@ GL.augMuster = function(b, s, a0){
   const stern=W.sp.stern ? (musterTakt%16)*W.sp.stern.winkel*Math.PI/180 : 0;
   const welle=W.sp.welle ? Math.sin(musterTakt*Math.PI/3)*W.sp.welle.winkel*Math.PI/180 : 0;
   if (M.spirale){ s.spir = (s.spir || 0) + A().spirale.v.w * Math.PI / 180; a0 += s.spir; }
-  add(a0, 1);
+  add(a0, 1); GL.s4Muster(s,W,a0,add);
   for (let k = 1; k < s.s.n; k++) add(a0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * .14, 1);
   for (let k = 1; k <= M.doppel; k++) add(a0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * .09, A().doppel.v.p / 100);
   for (let k = 1; k <= M.faecher; k++) add(a0 + welle + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * .24, A().faecher.v.p / 100);
@@ -3496,7 +3497,7 @@ Object.assign(KP, {
         if (art === 'minen'){ if (o.cd > 0) break; o.cd = 1.2; this.blast(o.x, o.y, 55 * W.gross, d * 1.5, s.s.pk, 0, K.PRIM, s.xa || 0); break; }
         if (this.t - e.ep[i] < .5 / hs - 1e-6) continue; e.ep[i] = this.t; this.strike(e, d * (art === 'pendel' ? .5 : 1), s.s.pk, K.PRIM, 0, s.xa || 0); } } },
   /* Fliegende Schüsse je Zeitschritt: aus geschosse(). true: Schuss ist fertig */
-  augFlug(p){ const X = p.ax, h = this.hero;
+  augFlug(p){ const X = p.ax, h = this.hero; GL.s4Flug(p,X,DT);
     if (X.sat){ X.a += 4.2 * DT; X.R = p.life > 1.3 ? Math.min(this.L * .85, X.R + 300 * DT) : Math.max(10, X.R - 300 * DT); const nx = h.x + Math.cos(X.a) * X.R, ny = h.y + Math.sin(X.a) * X.R; p.vx = (nx - p.x) / DT; p.vy = (ny - p.y) / DT; p.hl.length = 0; return false; }
     if(X.home && p.ret!==2 && (!p.ziel || p.ziel.dead || p.hl.includes(p.ziel.id))){
       p.ziel=this.augNaechster(p.x,p.y,260,null,p.hl);
@@ -3825,7 +3826,7 @@ GL.Konto = Konto;
 (function(root){
 'use strict';
 const GL = root.GL;
-GL.SEASON = 3;              /* hochzählen, wenn sich das Balancing stark ändert: dann beginnt ein leeres Leaderboard. Season 3: eine Waffe mit Augments */
+GL.SEASON = 4;              /* hochzählen, wenn sich das Balancing stark ändert: dann beginnt ein leeres Leaderboard. Season 3: eine Waffe mit Augments */
 /* ---------- Nickname ---------- */
 /* Verschlüsselte Wortstämme (ROT13), damit die Liste nicht im Klartext in der Datei steht */
 const r13 = s => s.replace(/[a-z]/g, c => String.fromCharCode((c.charCodeAt(0) - 84) % 26 + 97));
@@ -3844,7 +3845,7 @@ GL.tiefeMoeglich = (d, s) => Number.isInteger(d) && d > 0 && d <= 20000 && (s ==
 /* Grob, aber wirksam: so hart trifft in dieser Tiefe niemand */
 GL.HITGRENZE = [1e6, 1e8, 1e10, 1e12, 1e14];
 /* hn: Im Hardcore Mode kämpft man gegen Bosse mit der Stärke des Endless Mode, dort gilt keine Grenze */
-GL.hitMoeglich = (b, d, s, hn) => typeof b === 'number' && Number.isFinite(b) && b >= 0 && b <= (s === 1 && d > 360 || hn ? 1e300 : d <= GL.SIEGM ? GL.HITGRENZE[Math.ceil(d / GL.ACTM) - 1] : 1e300);
+GL.hitMoeglich = (b, d, s, hn) => typeof b === 'number' && Number.isFinite(b) && b >= 0 && b <= (s === 1 && d > 360 || hn ? 1e300 : d <= GL.SIEGM ? (s>=4?[2e6,2e8,2e10,2e12,2e14]:GL.HITGRENZE)[Math.ceil(d / GL.ACTM) - 1] : 1e300);
 /* Hardcore: nur nach einem Sieg (600 m), ab Season 2. Schneller als 15 s für alle fünf schafft es niemand */
 GL.HCZEIT = [15, 3000];
 const hcPruefe = e => { const hn = e.hn === undefined || e.hn === null ? 0 : e.hn, hc = e.hc === undefined || e.hc === null ? null : e.hc; if (!Number.isInteger(hn) || hn < 0 || hn > 5) return false; if (hn && (e.s < 2 || (hn < 5 ? e.d !== GL.SIEGM : !(e.d >= GL.SIEGM)))) return false; /* nach allen fünf darf es im Endless Mode weitergehen */ if (hc !== null && !(typeof hc === 'number' && Number.isFinite(hc) && hc >= GL.HCZEIT[0] && hc <= GL.HCZEIT[1] && hn === 5)) return false; return { hn, hc }; };
@@ -3862,7 +3863,7 @@ const istHc = k => k.includes('|hc|');
 GL.woche = ms => { const d = new Date(ms), t = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())), w = (t.getUTCDay() + 6) % 7; t.setUTCDate(t.getUTCDate() - w + 3); const j = t.getUTCFullYear(), e = new Date(Date.UTC(j, 0, 4)); return j + '-' + String(1 + Math.round(((t - e) / 864e5 - 3 + (e.getUTCDay() + 6) % 7) / 7)).padStart(2, '0'); };
 /* Augments für den Build im Leaderboard: höchstens 700 Zeichen, damit der Eintrag in die Datenbank passt (2000 Zeichen) */
 const augKurz = run => { let s = ''; for (const x of run.aug){ const t = x.k.slice(2) + ':' + (x.l || 1); if (s.length + t.length + 1 > 700) break; s += (s ? ',' : '') + t; } return s; };
-GL.rangEintrag = (run, konto, name, jetzt) => ({ n:name || '', l:konto.level, h:run.held, d:GL.tiefe(run), b:run.log.maxHit, t:jetzt || Date.now(), s:GL.SEASON, ...(GL.hcDaten && GL.hcDaten(run) && GL.hcDaten(run).nr ? { hn:GL.hcDaten(run).nr } : {}), ...(GL.hcDaten && GL.hcDaten(run) && GL.hcDaten(run).sieg ? { hc:GL.hcZeit(run) } : {}), bu:{ w:run.slots.map(x => x ? x.k[0] === 'w' ? { k:x.k, l:x.l, gs:x.gs || 1, ks:x.ks || 1 } : { k:x.k, l:x.l } : null), c:run.charm || null, ...(GL.mythVon(run) ? { m:GL.mythVon(run) } : {}), ...(run.aug && run.aug.length ? { a:augKurz(run) } : {}) } });
+GL.rangEintrag = (run, konto, name, jetzt) => ({ n:name || '', l:konto.level, h:run.held, d:GL.tiefe(run), b:run.log.maxHit, t:jetzt || Date.now(), s:run.altSaison||GL.SEASON, ...(GL.hcDaten && GL.hcDaten(run) && GL.hcDaten(run).nr ? { hn:GL.hcDaten(run).nr } : {}), ...(GL.hcDaten && GL.hcDaten(run) && GL.hcDaten(run).sieg ? { hc:GL.hcZeit(run) } : {}), bu:{ w:run.slots.map(x => x ? x.k[0] === 'w' ? { k:x.k, l:x.l, gs:x.gs || 1, ks:x.ks || 1 } : { k:x.k, l:x.l } : null), c:run.charm || null, ...(GL.mythVon(run) ? { m:GL.mythVon(run) } : {}), ...(run.aug && run.aug.length ? { a:augKurz(run) } : {}) } });
 /* Der Mythic, den du in diesem Run wirklich genommen hast */
 GL.mythVon = run => GL.MYTHICS.find(id => run.relics && run.relics[id]) || null;
 
@@ -4020,7 +4021,7 @@ GL.betrete = function(run, id){
 GL.vorKampf = function(run){ const n = run.relics.blutgeld, v = GL.RELIKTE.blutgeld.v; if (n && run.gold >= v.g){ run.gold -= v.g; run.cnt.blutgeld = (run.cnt.blutgeld || 0) + 1; run.d.blut = v.g; } };
 /* Wanderkrebs: nach einem gewonnenen Fight mit dem Nachbarn tauschen, in dessen Richtung er schaut */
 GL.krabbeln = function(run){ for (const it of run.slots.filter(x => x && x.k === 'g:wanderkrebs')){ const i = run.slots.indexOf(it), r = GL.krebsWeg(it, i), j = i + r, z = run.slots[j]; if (z && z.k[0] === 'w') z.plus = (z.plus || 0) + GL.modV(GL.GERAETE.wanderkrebs, it.l).d; run.slots[j] = it; run.slots[i] = z; it.dir = r; it.dir = GL.krebsWeg(it, j); } };
-GL.kampfNeu = function(run, opt){ const k = run.karte.kn[run.pos]; return new GL.Kampf(run, GL.gegnerCharm(run, GL.raumKampf(GL.begegnung(run.akt,k.z,run.d.typ,run.d.saat,run.alt),run.d.variante)), run.d.saat, opt); };
+GL.kampfNeu = function(run, opt){ const k = run.karte.kn[run.pos]; return new GL.Kampf(run, GL.gegnerCharm(run, GL.raumKampf(GL.waehleBoss(run,GL.begegnung(run.akt,k.z,run.d.typ,run.d.saat,run.alt)),run.d.variante)), run.d.saat, opt); };
 GL.gegnerCharm = (run, enc) => { let v; if (enc.boss && (v = GL.charm(run, 'pakt'))) enc.hpBoss *= 1 + v.h / 100; if ((v = GL.charm(run, 'kerze'))) enc.hpElite = 1 + v.h / 100; return enc; };
 GL.kampfEnde = function(run, b){
   const L = run.log, S = b.S, typ = run.d.typ;
@@ -4321,7 +4322,7 @@ const erhalte0 = GL.erhalte;
 function fluchHP(run,id){if(A()[id]?.fluch)run.hp=Math.min(run.hp,GL.blatt(run).maxHp);}
 GL.erhalte = function(run, o){ if (o.k[0] !== 'a') return erhalte0(run, o); if (!run.aug) run.aug = []; const d = GL.def(o.k); if (!d) return false;
   if(!GL.augOffen(run,d.id)) return false;
-  for (let i = 0; i < GL.fundMal(run) && GL.augOffen(run,d.id); i++) run.aug.push({ k:o.k, l:o.l || 1 }); fluchHP(run,d.id); run.funde.push({ quelle:run.d && run.d.typ || run.phase, aug:o.k, s:d.s }); return true; };
+  for (let i = 0; i < 1 && GL.augOffen(run,d.id); i++) run.aug.push({ k:o.k, l:o.l || 1 }); fluchHP(run,d.id); if(d.s>=3&&!d.fluch)run.funde.push({ quelle:run.d && run.d.typ || run.phase, aug:o.k, s:d.s }); return true; };
 GL.augDazu = (run, id, l, quelle) => { if(!GL.augOffen(run,id)) return false; run.aug.push({ k:'a:' + id, l:l || 1 }); fluchHP(run,id); run.funde.push({ quelle, aug:'a:' + id, s:A()[id].s }); return A()[id]; };
 
 /* ---------- Angebote: Elite (eine Art), Boss (ab Epic) ---------- */
@@ -4348,7 +4349,7 @@ function raumPlan(run,m){
   for(const k of Object.values(m.kn)){
     if(k.typ==='elite'){
       const art=z.pick(R.eliteArten);
-      delete k.kern;k.aug=k.aug||art;k.lohn='aug:'+k.aug;
+      delete k.kern;delete k.aug;k.lohn='relikt';
       if(k.variante===undefined)k.variante=duell[elite%3];elite++;
     }else if(k.typ==='kampf'){
       // Eine freie erste Tür bleibt klassisch. Die beiden anderen bieten eine Alternative.
@@ -4399,7 +4400,7 @@ GL.pflegeRaeume=run=>{
   raumPlan(run,run.karte);
   const d=run.d,k=run.karte.kn[run.pos];
   if(d?.typ==='elite'){
-    if(run.phase==='kampf' && !d.lohn?.startsWith('aug:'))d.lohn=k?.aug?'aug:'+k.aug:'aug:treffer';
+    if(run.phase==='kampf')d.lohn='relikt';
     delete d.kern;
     if(run.phase==='belohnung' && d.teil?.t==='k')delete d.teil;
   }
@@ -4417,7 +4418,7 @@ GL.wrackAuf = function(run){ if (!run.aug) return auf0(run); const d = run.d; if
 /* ---------- Shop: Regal Augments statt Kerne ---------- */
 const laden0 = GL.ladenNeu;
 GL.ladenNeu = function(run, wurf){ const L = laden0(run, wurf); if (!run.aug) return L; L.waren = L.waren.filter(w => !w.teil); const f = GL.aktPreis(run) * GL.preisFaktor(run);
-  mit(run, 'laden', r => { const aus = new Set(); const neu = []; if (r.chance(R.ladenC)) for (let i = 0; i < R.ladenN; i++){ const d = GL.augZieh(run, r, { arten:['treffer', 'flug', 'muster', 'haken', 'form'], aus }); if (d) neu.push({ k:d.key, p:Math.round(GL.PREIS[d.s] * f * r.r(.9, 1.1) * R.ladenP), regal:'aug' }); } L.waren.unshift(...neu); });
+  // Season 4: Das Regal enthält nur Mods, Relics und Blessings.
   return L; };
 
 /* Chance je Seltenheit für die Anzeige im Wrack: wie GL.augZieh mit den Gewichten der Tiefe */
@@ -4617,7 +4618,7 @@ GL.hcBoss = run => GL.AKTE[Math.min(HC.bosse - 1, run.hc.nr)].boss;
  und GL.HC.hp und GL.HC.dmg je Boss. Mit der Stärke von Endless 2 bis 5 hätte schon der zweite Boss das Vielfache des Lebens.
  enc.hc ist der Boss mit seiner Regel */
 GL.hcBegegnung = function(run){ const i = run.hc.nr, R = GL.REIHEN[GL.ACTS - 1], enc = GL.begegnung(GL.ACTS + i, R, 'boss', run.d.saat), e1 = GL.skala(GL.ACTS, R), K = GL.SKALA;
-  enc.hp = e1.hp; enc.dmg = e1.dmg; enc.hpBoss = K.boss[i] * HC.hp[i]; enc.hcHp = HC.hp[i]; /* Obergrenze für alles, was mit Anteilen der Boss-HP rechnet */ enc.dmgBoss = K.bossDmg[i] * HC.dmg[i]; enc.hc = enc.boss; enc.hcNr = i; enc.hcChamp = GL.hcChamp(run, i); if (enc.hcChamp === 'gluehend') enc.dmgBoss *= HC.champs.gluehend.x; enc.druck = 4; enc.flutB = enc.boss === 'grundlos' ? HC.flutGrund : HC.flut; if (enc.boss === 'grundlos') enc.wieder = 3; return enc; };
+  enc.hp = e1.hp; enc.dmg = e1.dmg; enc.hpBoss = K.boss[i] * HC.hp[i]; enc.hcHp = HC.hp[i]; /* Obergrenze für alles, was mit Anteilen der Boss-HP rechnet */ enc.dmgBoss = K.bossDmg[i] * HC.dmg[i]; enc.hc = enc.boss; enc.hcNr = i; enc.hcChamp = GL.hcChamp(run, i); if (enc.hcChamp === 'gluehend') enc.dmgBoss *= HC.champs.gluehend.x; enc.druck = 4; enc.flutB = enc.boss === 'grundlos' ? HC.flutGrund : HC.flut; if (enc.boss === 'grundlos') enc.wieder = 3; return GL.waehleBoss(run,enc); };
 const kampfNeu0 = GL.kampfNeu; GL.kampfNeu = function(run, opt){ if (!run.hc) return kampfNeu0(run, opt); return new GL.Kampf(run, GL.gegnerCharm(run, GL.hcBegegnung(run)), run.d.saat, opt); };
 /* Nach einem gewonnenen Hardcore-Kampf: keine Heilung, kein Gold, kein Reward. Aufgerufen aus GL.kampfEnde, nachdem die Statistik gebucht ist */
 GL.hcNachKampf = function(run, b, S){ const L = run.log; run.hp = Math.min(S.maxHp, b.hero.hp); GL.krabbeln(run);
@@ -4658,6 +4659,413 @@ const summe = s => GL.hash(7, s).toString(36).padStart(7, '0');
 GL.standCode = o => { const d = packe(JSON.stringify(o)); return 'GL1.' + d + '.' + summe(d); };
 GL.standLies = t => { const s = String(t || '').replace(/[\s​ ]+/g, ''), m = s.match(/GL1\.([A-Za-z0-9_-]+)\.([a-z0-9]+)/); if (!m) throw new Error(s ? 'Das ist kein Spielstand-Code. Er beginnt mit GL1.' : 'Füge zuerst deinen Code ein.'); if (summe(m[1]) !== m[2]) throw new Error('Der Code ist unvollständig. Kopiere ihn noch einmal ganz.'); let o; try { o = JSON.parse(hole(m[1])); } catch (e){ throw new Error('Der Code ist beschädigt.'); } if (!o || typeof o !== 'object' || !o.konto && !o.meta) throw new Error('In dem Code steckt kein Spielstand.'); return o; };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
+
+// Season 4 · permanent weapon identities
+;(function(G){
+'use strict';
+const A=G.AUGMENTE,S=G.SYNERGIEN,old=new Set(Object.keys(A).filter(k=>['form','treffer'].includes(A[k].art)||k==='fluchkette'));
+const extra=[
+['staffel','Stufenfeuer','Drei Nachschüsse im Abstand von 0,16 s',[[0,.38,.16],[0,.38,.32],[0,.38,.48]]],
+['sichelzug','Sichelzug','Ein Bogen aus fünf zeitversetzten Schüssen',[-2,-1,0,1,2].map(i=>[i*.29,.35,(i+2)*.08])],
+['rosette','Rosette','Sechs Speichen drehen sich pro Angriff weiter',Array.from({length:6},(_,i)=>[i*Math.PI/3,.38,0])],
+['schere','Schere','Zwei äußere Schüsse, dann zwei innere',[[-.55,.45,0],[.55,.45,0],[-.12,.45,.23],[.12,.45,.23]]],
+['ebbe','Ebbe','Erst nach hinten, dann zweimal nach vorn',[[Math.PI,.72,0],[.15,.58,.21],[-.15,.58,.21]]],
+['taktflug','Wechselschlag','Zwei Schüsse wechseln die Seite',[[.23,.7,0],[.45,.7,.08]]],
+['trichter','Trichter','Drei enge Schüsse, außen etwas später',[[0,.55,0],[.09,.5,.1],[-.09,.5,.1]]],
+['drehkreuz','Windrose','Vier versetzte Schüsse im rechten Winkel',[0,1,2,3].map(i=>[i*Math.PI/2,.56,.11*i])],
+['bogenflug','Kielbogen','Biegt nach links und wird breiter'],
+['drall','Drall','Zieht eine steile Rechtskurve, +1 Pierce'],
+['pulsflug','Pulsflug','Pulsiert zwischen normaler und doppelter Größe'],
+['springer','Taktsprung','Beschleunigt in kurzen Schüben'],
+['lot','Lot','Startet langsam und schießt nach 0,25 s vor'],
+['schub','Scherwind','Knickt nach 0,18 s abwechselnd seitlich ab']
+];
+G.s4Extra=extra;
+const fam=Object.keys(G.FAMILIEN);
+for(const [i,[id,n,t,m]] of extra.entries()){
+ const art=m?'muster':'flug',f=fam[i%6];
+ A[id]={id,n,art,key:'a:'+id,v:{},tags:[art],s:i%3+1,adj:n,fam:f,t:t+'. '+(m?'Zusatzschüsse mit '+m.map(x=>Math.round(x[1]*100)).join('/')+' % Damage.':'Bei festen Angriffen als Begleitschuss. +18 % Damage.'),m};
+ G.KURZAUG[id]=G.KURZ['a:'+id]=t;
+ G.BEGRIFFE[id]={id,n,m:[n],g:'bau',ic:'a:'+id,f:G.AUGART[art].farbe,t:()=>A[id].t};
+ G.einmal.add(id);
+}
+G.AUGARTEN=['muster','flug','haken','fluch'];
+const pool=Object.keys(A).filter(x=>!old.has(x)&&!A[x].fluch);
+const alt=Object.fromEntries([...old].map((x,i)=>[x,extra[i%14][0]]));
+function remap(e){if(!e?.st)return;for(const id in e.st)if(old.has(id)){const v=e.st[id];delete e.st[id];e.add=(e.add||0)+Math.round(22*v)}}
+for(const [id,f] of Object.entries(G.FAMILIEN)){
+ f.l=f.l.filter(k=>!old.has(k)).concat(extra.filter(([x])=>A[x].fam===id).map(([x])=>x));remap(f.e);
+}
+for(const [id,m] of Object.entries(G.MODSEITE)){
+ remap(m.l);remap(m.r);
+ if(['als','waage'].includes(m.sp?.art)){m.r={st:{[({zuendschnur:'salve',magnetspule:'ziel',goldwaage:'durch',kuehlrippe:'prall',giftdruese:'faecher'})[id]||'doppel']:1}};delete m.sp;}
+}
+G.URKERN=['doppel','durch','ziel','faecher','salve'];
+G.RELIKTE.urkern.t=G.KURZ['r:urkern']='Doppelrohr, Bohrspitze, Kompassnadel, Fächer und Salve je [k]×. ×[m] Damage.';
+const used=new Set();
+for(const [id,y] of Object.entries(S)){
+ if(y.form || y.a?.some(x=>old.has(x))||Object.keys(y.e.st||{}).some(x=>old.has(x))){
+  if(y.h){y.a=[alt[y.a[0]]||y.a[0]];y.e={add:18};delete y.sp;delete y.spt;delete y.form}
+  else {delete S[id];continue}
+ }
+ if(y.h)used.add(y.h+':'+y.a[0]);
+}
+function add(id,n,a,e,h){S[id]={id,n,a,e,art:h?'held':'aug',...(h?{h}:{})}}
+for(const [id,n,x] of [['hohlspitze','Schneidwerk','schere'],['blutsiegel','Blutmond','rosette'],['hunger','Sog','trichter']])add('s4_'+id,n,[id,x],{add:32});
+const titles=['Mondhafen','Sichelregen','Schlackentanz','Glaswind','Langwelle','Richtfunk','Leuchtspur','Laternentanz','Kielhieb','Enterkreis','Futterspur','Fischzug','Drahtseil','Aalwirbel','Dochtflug','Feuerwerk','Fanglinie','Netzschlag','Tiefenschuss','Walgesang','Perlenschnur','Muschelspiel','Nachklang','Abendgeläut'];
+Object.keys(G.HELDEN).forEach((h,i)=>{
+ for(let j=0;j<2;j++){
+ let q=(i*3+j*7)%14;while(used.has(h+':'+extra[q][0]))q=(q+1)%14;
+ const x=extra[q][0];used.add(h+':'+x);
+ add(h+'4_'+j,titles[i*2+j],[x],j?{tempo:16,add:12}:{m:1.24},h)
+ }
+});
+const pairs=['Springbogen','Trommelwirbel','Sternkarte','Scherenwind','Rückstrom','Pendelschlag','Düsentrichter','Kompassrose','Kielwasserlicht','Drallkammer','Herzschlag','Fluchtsprung','Tiefenlot','Scherkante'];
+extra.forEach(([x],i)=>add('paar4_'+i,pairs[i],[x,['bogenflug','drall','pulsflug','springer','lot','schub','ziel','beschl','prall','faecher','kranz','rueck','wachsen','spirale'][i]],{m:1.28,st:{[['salve','durch','faecher','doppel'][i%4]]:1}}));
+for(const k of old)Object.defineProperty(A,k,{enumerable:false});
+const offen=G.augOffen;
+G.augOffen=(r,id,l)=>!!A[id]&&!old.has(id)&&offen(r,id,l);
+G.waffenForm=r=>{const key=G.BASIS[G.basisVon(r)]?.form||'geschoss';return {key,a:key,n:{[key]:1},extra:0,b:null,c:null,zusatz:null}};
+G.s4Hint=(r,k)=>{
+ const x=k.slice(2),ls=Object.values(S).filter(y=>y.a?.includes(x)&&(!y.h||y.h===r.held)&&!y.g);
+ if(!ls.length){const mod=Object.values(S).find(y=>y.g&&y.a?.includes(x));if(mod)return ' · '+mod.n+' + '+G.def('g:'+mod.g).n}
+ const y=ls.find(y=>y.h)||ls.find(y=>y.a.every(i=>i===x||r.aug.some(o=>o.k==='a:'+i)))||ls[0];
+ return y?' · '+y.n+' + '+(y.h?G.HELDEN[y.h].n:y.a.filter(i=>i!==x).map(i=>A[i].n).join(' / ')):'';
+};
+const waffe=G.augWaffe;
+G.augWaffe=(r,t,s)=>{
+ waffe(r,t,s);
+ if(!r.hc)s.base*=({mira:1.48,roko:2.08,siv:1.95,nele:1.32,fenn:1.54,tamsin:1.17,ilva:1.12,vesper:1.08,bram:1.08}[r.held]||1);
+ const w=s.aug;
+ for(const [id,,,m] of extra)if(w.n[id]){
+ if(m)w.mu[id]=1;
+ else{w.flugzahl++;s.add+=.18;if(id==='drall')s.pierce++}
+ }
+ w.look.form ||= 'rund';
+};
+G.s4Muster=(s,w,a,add)=>{
+ const step=s.muster4=(s.muster4||0)+1;
+ for(const [id,,,m] of extra)if(m&&w.n[id])for(const [d,p,t] of m){
+  const shift=id==='rosette'?step*.37:id==='taktflug'&&step%2?-2*d:0;
+  add(a+d+shift,p*(1+.25*(w.n[id]-1)),t)
+ }
+};
+G.s4Flug=(p,x,dt)=>{
+ const n=x.s.s.aug.n;
+ if(!x.bahn){x.bahn={t:0,r:p.r,side:(x.s.wechsel=(x.s.wechsel||1)*-1)}}
+ const f=x.bahn;f.t+=dt;
+ let a=(n.bogenflug?-1.35:0)+(n.drall?2.45:0);
+ if(n.schub&&f.t>=.18&&!f.turn){a+=f.side*.5/dt;f.turn=1}
+ if(a){let u=Math.atan2(p.vy,p.vx)+a*dt,v=Math.hypot(p.vx,p.vy);p.vx=v*Math.cos(u);p.vy=v*Math.sin(u)}
+ if(n.bogenflug||n.pulsflug)p.r=Math.min(48,f.r*(n.bogenflug?1.45:1)*(n.pulsflug?1.5-.5*Math.cos(f.t*21):1));
+ if(n.springer||n.lot){const z=(n.springer?1.15+.68*Math.sin(f.t*27):1)*(n.lot?f.t<.25?.46:1.65:1),q=z/(f.z||1);f.z=z;p.vx*=q;p.vy*=q;p.v*=q;}
+};
+
+G.CHARMS.herz.kern=0;
+G.AUGRUN.ladenC=0;
+G.AUGRUN.startArten=['muster','flug','haken'];
+G.AUGRUN.eliteArten=['flug','muster'];
+G.AUGMENTE.doppel.v.p=95;G.AUGMENTE.salve.v.p=85;G.AUGMENTE.faecher.v.p=78;
+G.AUGMENTE.ziel.v.a=24;G.AUGMENTE.durch.v.r=35;
+for(const [id,t] of Object.entries({herz:'Starte mit 15 zusätzlichen Max HP.',gurt:'Starte mit deiner Waffe auf Level 2.',kerze:'Dein Start-Augment ist mindestens Rare.',tuer:'Elite-Siege geben 25 zusätzliches Gold.'})){
+ G.CHARMS[id].gut=t;if(G.KURZCHARM?.[id])G.KURZCHARM[id][0]=t;
+}
+const draw=(r,curse=false,min=1)=>G.mitRng(r,'beute',rng=>{
+ const aus=new Set(),list=[];
+ for(let i=0;i<3;i++){
+ const x=G.augZieh(r,rng,{aus,fluch:curse,nurFluch:curse,min})||G.augZieh(r,rng,{aus});
+ if(x)list.push({k:x.key})
+ }
+ return list;
+});
+const offer=G.angebot;
+G.angebot=(r,l,t)=>{
+ if(l==='fluch')return draw(r,true);
+ if(l==='boss'&&(!r.endlos?r.akt<4:r.akt%2===1)||l?.startsWith('aug:'))return draw(r);
+ return offer(r,l==='boss'?'relikt':l,t);
+};
+const all=G.nimmtAlles;G.nimmtAlles=r=>all(r)&&!r.d.opt?.some(o=>o.k[0]==='a');
+function plan(r,m){
+ if(!m?.kn)return m;
+ for(const k of Object.values(m.kn))if(k.typ==='elite'){delete k.aug;delete k.kern;k.lohn='relikt'}
+ return m
+}
+const map=G.karte;G.karte=r=>plan(r,map(r));
+const create=G.neuerRun;
+G.neuerRun=(...args)=>{
+ const r=create(...args);r.version4=1;r.aug=[];
+ if(G.charm(r,'herz')){r.hpPlus+=15;r.hp+=15}
+ if(G.charm(r,'gurt'))G.waffeItem(r).l=2;
+ r.d.opt=draw(r,false,G.charm(r,'kerze')?2:1);
+ return r;
+};
+const upgrade=G.standPflegen;
+G.standPflegen=r=>{
+ upgrade(r);plan(r,r.karte);
+ if(r.d?.typ==='elite'&&r.phase==='kampf'&&r.d.lohn?.startsWith('aug:'))r.d.lohn='relikt';
+ if(r.version4)return r;
+ r.version4=1;r.altSaison=3;r.vorBoss=r.akt;
+ function convert(o,p){const id=o?.[p]?.slice(2);if(o?.[p]?.startsWith('a:')&&old.has(id)){o[p]='a:'+alt[id];if(o.s)o.s=A[alt[id]].s}}
+ const kept=[];
+ for(const a of r.aug||[]){
+ if(old.has(a.k.slice(2))){r.gold+=30*(a.l||1);continue}kept.push(a)
+ }
+ r.aug=kept;convert(r.kapsel,'k');
+ for(const o of [...r.d?.opt||[],...r.d?.waren||[]])convert(o,'k');
+ for(const o of [...r.d?.wahl||[],r.d?.fund,...r.funde||[]])convert(o,'aug');
+ convert(r.d,'augNeu');
+ if(r.d?.opt?.some(o=>o.k[0]==='a')){
+ const chosen=new Set();r.d.opt=r.d.opt.filter(o=>o.k[0]!=='a'||G.augOffen(r,o.k.slice(2))&&!chosen.has(o.k)&&chosen.add(o.k)).slice(0,3);
+ for(const id of pool)if(r.d.opt.length<3&&!chosen.has('a:'+id)&&G.augOffen(r,id))r.d.opt.push({k:'a:'+id});
+ }
+ r.hp=Math.min(r.hp,G.blatt(r).maxHp);return r
+};
+const end=G.kampfEnde;
+G.kampfEnde=(r,b)=>{
+ const t=r.d.typ;if(t==='elite')r.d.lohn='relikt';
+ const x=end(r,b);
+ if(b.ende>0&&!r.hc){
+ if(t==='elite'&&G.charm(r,'tuer'))r.gold+=25;
+ if(t==='boss'||t==='elite'&&r.log.elite%2===0)G.waffeItem(r).l++;
+ }
+ return x
+};
+const events=G.EREIGNISSE;
+for(const e of events)for(const w of e.w){
+ if(/zufälliges (Treffer|Flug)-Augment/.test(w.e)){
+ const cost=e.id==='ohnegesicht'?25:0,hp=cost?0:e.id==='truhe'?8:10;
+ w.e=(cost?'−25 Gold':'−'+hp+' HP')+' für +1 Weapon Level.';
+ w.f=r=>{r.gold-=cost;r.hp=Math.max(1,r.hp-hp);G.waffeItem(r).l++;return 'Das Metall zieht sich zusammen. +1 Weapon Level.'};
+ }else if(/zufälliger Fluch/.test(w.e)||e.id==='fluchlicht'&&w===e.w[0]){
+ w.e='Wähle einen von drei Flüchen. Kostet Max HP.';
+ w.f=r=>{r.phase='belohnung';r.d={art:'fluch',typ:'ereignis',wurf:0,gold:0,opt:draw(r,true)};return null};
+ }else if(['krabbe','spiegelwrack','laichkammer'].includes(e.id)&&w===e.w[0])w.e='Elite Fight. Wähle anschließend ein Relic.';
+}
+const oldWrack=G.wrackAuf,oldPick=G.wrackNimm;
+G.wrackTauchen=r=>{
+ const d=r.d;if(r.phase!=='wrack'||d.tiefe>=3||d.wahl&&!d.fund)return false;
+ const price=!d.wahl&&d.start?0:G.wrackKosten(r,d.tiefe+1);r.hp=Math.max(1,r.hp-price);
+ if(!d.wahl)r.wracks=(r.wracks||0)+1;
+ d.tiefe++;d.fund=null;d.bergung=true;
+ d.wahl=d.tiefe===3&&!r.tiefFund?draw(r).map(x=>({aug:x.k,s:G.def(x.k).s})):[{n:'Gold',g:d.tiefe*28},{n:'Max HP',hp:d.tiefe*4},{n:'Weapon Damage',p:d.tiefe*6}];
+ return true
+};
+G.wrackNimm=(r,i)=>{
+ if(!r.d?.bergung)return oldPick(r,i);
+ if(r.phase!=='wrack'||!r.d.wahl?.[i])return false;r.d.fund=r.d.wahl[i];return true
+};
+G.wrackAuf=r=>{
+ const d=r.d;if(!d?.bergung)return oldWrack(r);
+ const x=d.fund;if(r.phase!=='wrack'||!x)return false;
+ if(x.aug){if(!G.erhalte(r,{k:x.aug}))return false;r.tiefFund=true}
+ if(x.hp){r.hpPlus+=x.hp;r.hp+=x.hp}if(x.g)r.gold+=x.g;
+ if(x.p){const w=G.waffeItem(r);w.plus=(w.plus||0)+x.p}
+ r.phase='karte';r.d=null;return true
+};
+const get=G.erhalte;
+G.erhalte=(r,o)=>{
+ const q=get(r,o);
+ if(q===true&&G.def(o.k)?.s===2)r.stillFund=true;
+ return q
+};
+G.s4Old=old;
+})(globalThis.GL);
+
+
+;(function(G){
+const list=G.bosse4=[
+ ['saege','Die Riffsäge',0,'#e69a51','Ein gezackter Rücken durchstößt die Reling.','ramme regen','schere2 ramme laeuten'],
+ ['spindel','Die Fadenzieherin',1,'#9cc9ae','Ihre Fäden spannen sich um dein Licht.','sog schere2','regen strahl ramme'],
+ ['dom','Der Salzdom',2,'#b3e8f4','Die Fenster des Doms öffnen ihre Augen.','strahl regen','ruf ramme','strahl2 regen2'],
+ ['maul','Die Hungerfähre',3,'#ea7959','Ein eiserner Bug schnappt nach der Laterne.','ramme sog','schere2 regen','ramme strahl2 laeuten'],
+ ['krone','Die Ertrunkene Krone',4,'#ffb438','Drei Siegel brechen. Die Wände ziehen sich zusammen.','regen strahl ruf','strahl2 sog regen','regen2 strahl2 laeuten'],
+ ['chor','Der Chor der Namenlosen',4,'#bd98e3','Jede Maske antwortet mit einem zweiten Schlag.','ruf schere2 regen','sog ramme strahl','strahl2 regen2 schere2'],
+ ['korall','Die Rote Witwe',1,'#f77a80','Ein Spinnennetz aus Korallen.','ruf regen','schere2 sog ramme'],
+ ['uhr','Der Pendler',2,'#efca61','Der Takt der Tiefe beschleunigt.','ramme strahl','sog regen','strahl2 ramme'],
+ ['frost','Der Eiskiefer',3,'#97d8ff','Spitze Zähne im schwarzen Eis.','schere2 regen','ramme sog','regen2 ramme strahl'],
+ ['mund','Der letzte Schlund',4,'#f86658','Der Horizont klappt zu. Das Licht wird verschluckt.','sog schere2','regen2 strahl','sog ramme strahl2 laeuten']
+];
+for(const [i,[id,n,act,f,t,...seq]] of list.entries()){
+ const ref=G.GEGNER.glockenkrebs;
+ const akte=G.clone({...ref.akte,...G.GEGNER.unlicht.akte});
+ akte.ruf.wen=['kieferling','nadelhecht','splitterfalter','tintenspeier','leerling'][act];akte.ruf.cnt=2;
+ akte.ramme.n='Kielstoß';akte.schere2.n='Scherenschnitt';
+ for(const a of Object.values(akte)){if(a.d)a.d*=.78+act*.075;a.t+=.12}
+ const ph=seq.map((s,j)=>({bis:1-j/seq.length,folge:s.split(' '),n:[['Erwachen','Riss','Letzte Flut'],['Vorspiel','Gegenstimme','Schlussakkord'],['Flüstern','Die Enge','Verschlungen']][id==='chor'?1:id==='mund'?2:0][j],gap:.95-.22*j,spd:1+j*.16,dim:id==='mund'?j*.14:0}));
+ G.GEGNER[id]={...ref,id,n,akt:act+1,t,ph,akte,r:act===4?66:43+act*4,hp:[760,1350,2100,1900,4650][act],dist:75+i%3*20,spd:37+act*4,ink:f,schnitt:i};
+ G.BEGRIFFE['boss_'+id]={id:'boss_'+id,n,m:[n],g:'run',f,ic:'u:boss',t:()=>t};
+}
+G.boss4=(r,i=G.aktIdx(r),hard=false)=>{
+ const base=G.AKTE[i]?.boss||'grundlos';
+ if(!hard&&r.pfad4?.akt===r.akt)return list[5+i][0];
+ if(r.altSaison&&!hard&&r.vorBoss===r.akt)return base;
+ const opt=[base,...list.slice(0,6).filter(x=>x[2]===i).map(x=>x[0])];
+ return opt[G.hash(r.seed,'boss4',hard?'hc':r.akt,i)%opt.length];
+};
+G.waehleBoss=(r,enc)=>{
+ if(!enc.boss)return enc;
+ const id=r.hc?G.hcBoss(r):G.boss4(r);
+ if(id!==enc.boss){
+  enc.wellen[0].l=[[id,1]];enc.boss=id;
+  if(G.GEGNER[id].akt===5)enc.flutB=120;
+ }
+ return enc
+};
+const hc=G.hcRegel;
+G.hcRegel=(id,b)=>hc(G.GEGNER[id]?.ink?G.AKTE[G.GEGNER[id].akt-1].boss:id,b);
+const start=G.hcStart;
+G.hcStart=r=>{const ok=start(r);if(ok)for(let k of Object.values(r.karte.kn))k.boss=G.boss4(r,k.z,true);return ok};
+G.hcBoss=r=>r.karte.kn['h'+Math.min(4,r.hc.nr)].boss;
+const P=G.Kampf.prototype,los=P.los;
+P.los=function(e,a){
+ const res=los.call(this,e,a);
+ if(e.typ==='chor'&&['kreis','nova'].includes(a.f)){
+ const echo={...a,t:1.2,d:a.d*.48,f:'kreis',an:'held',cnt:1,r:72};
+ this.tele(e,echo);
+ }
+ return res
+};
+const phase=P.phaseWechsel;
+P.phaseWechsel=function(e){
+ phase.call(this,e);
+ if(e.typ==='krone'){
+  this.enge=e.phase;this.e('augring',0,0,245-e.phase*40,'#ffb438');
+ }
+};
+})(globalThis.GL);
+
+
+;(function(G){
+const tides=G.tides=[
+ ['Stille','#9eb7aa','Keine Veränderung.'],
+ ['Laichzeit','#bada57','Jeder normale Gegner hinterlässt zwei kleine Jungtiere.'],
+ ['Panzerflut','#e8c672','Muscheln blocken die ersten zwei Hits. Danach +24 % Damage gegen das Ziel.'],
+ ['Dunkelwasser','#9a8ad2','Außerhalb des Lichts bleiben normale Gegner verborgen und nehmen halben Damage.'],
+ ['Rudel','#e37351','Dreiergruppen fliehen, wenn ihr Leittier zuerst fällt.'],
+ ['Strömung','#50bcbc','Die Strömung bewegt Gegner, Helden, Traps und Bodeneffekte.'],
+ ['Mondsucht','#efa698','Jede Sekunde +1 % Speed und Damage, bis +45 %.'],
+ ['Parasiten','#9db852','Ein sterbender Wirt überträgt Kraft und Tempo auf den nächsten Gegner.'],
+ ['Spiegelbrut','#d3c7f1','Nach einem Treffer antwortet der Angreifer mit einer schwachen Kopie deiner Waffe.'],
+ ['Kälteeinbruch','#a4e8ff','Gegner sind 25 % langsamer, haben 45 % mehr HP und frieren dich bei Kontakt kurz ein.'],
+ ['Tiefenruf','#ffac46','Nach 10 s erscheint ein Elite. Überlebe für 35 zusätzliches Gold.']
+];
+G.tide4=r=>r.hc?0:r.akt===0?[0,5][G.hash(r.seed,'mild')%2]:1+G.hash(r.seed,'tide4',r.akt)%10;
+const branches=G.branches=[
+ ['Korallenfriedhof','Splitterschnecke','kieferling','#e46963','Besiege einen Elite in weniger als 18 s.'],
+ ['Salzarchiv','Folienschwarm','nesselhaube','#dfb252','Besiege einen Boss in weniger als 32 s.'],
+ ['Eisbruch','Eislanze','nadelhecht','#7cdafa','Besiege einen Elite in weniger als 21 s.'],
+ ['Knochenmeer','Rippenläufer','kieferling','#c895af','Besiege einen Boss in weniger als 45 s.']
+];
+for(const [i,[n,t,ref,f,hint]] of branches.entries()){
+ const id='ufer'+i;
+ G.GEGNER[id]={...G.GEGNER[ref],id,n:t,akt:i+2,t:'In '+n+' verteidigt diese Brut ihre Nester.',spd:68+i*8,hp:18+i*5,dmg:4+i,ink:f};
+}
+tides.forEach(([n,f,t],i)=>{if(i)G.BEGRIFFE['flut4_'+i]={n,f,t:()=>t,m:[n],g:'run',id:'flut4_'+i,ic:'u:licht'}});
+G.ufer=r=>!r.hc&&r.pfad4?.akt===r.akt?branches[r.akt-1]:null;
+const map=G.karte,enter=G.betrete,end=G.kampfEnde,neu=G.kampfNeu;
+G.karte=r=>{
+ const m=map(r);
+ if(r.gang===r.akt&&r.akt>0&&r.akt<5){
+ const first=Object.values(m.kn).filter(k=>k.z===0);if(first.length>1)first[first.length-1].furt=r.akt;
+ }
+ return m
+};
+G.betrete=(r,id)=>{
+ const k=r.karte.kn[id];
+ if(k?.furt&&r.phase==='karte'&&G.erreichbar(r).includes(id)){
+ r.pfad4={akt:r.akt};(r.entdeckt4||={})[r.akt]=1;
+ }
+ return enter(r,id);
+};
+G.kampfEnde=(r,b)=>{
+ const t=r.d.typ;
+ if(b.ende>0&&!r.hc&&r.akt<4&&((t==='elite'&&[0,2].includes(r.akt)&&b.t<(r.akt===0?18:21))||(t==='boss'&&[1,3].includes(r.akt)&&b.t<(r.akt===1?32:45))))r.gang=r.akt+1;
+ const v=end(r,b);
+ if(b.ende>0&&b.enc.ruf4){r.gold+=35;if(r.d?.gold!=null)r.d.gold+=35}
+ return v
+};
+G.kampfNeu=(r,opt)=>{
+ const b=neu(r,opt),e=b.enc;b.tide=G.tide4(r);
+ b.limit4=r.hc?300:e.boss?G.aktIdx(r)===4?120:90:40;
+ if(r.hc)return b;
+ if(e.boss)e.hpBoss*=[1,1.33,1.31,1.24,1.34][G.aktIdx(r)];
+ e.dmg*=[1.16,1.59,1.59,1.36,.74][G.aktIdx(r)];
+ e.hp*=[1,1.12,1.07,1.03,1][G.aktIdx(r)];
+ if(G.ufer(r)&&!e.boss)for(const w of e.wellen){const q=w.l.find(([x])=>!G.GEGNER[x].elite);if(q)q[0]='ufer'+(r.akt-1)}
+ if(b.tide===4)for(const w of e.wellen)for(const q of w.l)if(!G.GEGNER[q[0]].elite&&!G.GEGNER[q[0]].boss)q[1]=Math.max(3,3*Math.round(q[1]/3));
+ if(b.tide===10)e.wellen.push({t:10,l:[[G.AKTE[G.aktIdx(r)].elite,1]],ruf4:true}),e.wellen.sort((x,y)=>x.t-y.t);
+ return b
+};
+const P=G.Kampf.prototype,spawn=P.spawn,kill=P.kill,damage=P.schaden,hurt=P.hurt,move=P.bewegeHeld;
+P.spawn=function(id,x,y){
+ const e=spawn.call(this,id,x,y);if(!e||!this.tide||e.boss||e.d.koerper)return e;
+ const t=this.tide;
+ if(t===1&&!this.baby&&!e.elite)e.max=e.hp*=.76;
+ if(this.baby)e.klein=true;
+ if(t===2){e.ward+=2;e.muschel=e.ward}
+ if(t===4&&!e.elite){
+ const group=this.pack4||=[];
+ e.pack4=group;e.alpha=!group.length;group.push(e);if(group.length===3)this.pack4=[];
+ e.max=e.hp*=e.alpha?1.05:.78;
+ }
+ if(t===7)e.wirt=e.id%3===0;
+ if(t===9){e.max=e.hp*=1.45;e.spd*=.75}
+ return e
+};
+P.kill=function(e,h){
+ if(!e.dead&&!e.boss&&!this.ende){
+ if(this.tide===1&&!e.elite&&!e.klein){
+ this.baby=true;for(const sign of [-1,1]){
+ const z=this.spawn('kieferling',e.x+18*sign,e.y-5);
+ if(z){z.klein=true;z.r=7;z.max=z.hp=e.max*.13;z.dmg*=.4}
+ }this.baby=false
+ }
+ if(this.tide===4&&e.alpha&&e.pack4.every(q=>q===e||!q.dead)){
+ for(const q of e.pack4)if(q!==e){q.flucht=this.t+.95;q.dmg=0}
+ }
+ if(this.tide===7&&e.wirt){
+ const z=this.en.filter(q=>q!==e&&!q.boss&&!q.dead&&!q.geerbt).sort((a,b)=>Math.hypot(a.x-e.x,a.y-e.y)-Math.hypot(b.x-e.x,b.y-e.y))[0];
+ if(z){z.wirt=z.geerbt=true;z.dmg*=1.35;z.spd*=1.22;this.e('blitz',e.x,e.y,z.x,z.y)}
+ }
+ }
+ return kill.call(this,e,h)
+};
+P.schaden=function(e,d,...args){
+ if(e.muschel&&!e.ward)d*=1.24;
+ if(this.tide===3&&!e.boss&&e.hd>this.L)d*=.5;
+ return damage.call(this,e,d,...args)
+};
+P.hurt=function(d,src){
+ if(this.tide===6)d*=1+Math.min(.45,Math.floor(this.t)*.01);
+ const hp=this.hero.hp,out=hurt.call(this,d,src);
+ if(src&&!src.dead&&this.hero.hp<hp){
+ if(this.tide===9&&src.hd<=src.r+this.hero.r+18)this.eisBis=this.t+.38;
+ if(this.tide===8&&this.t>=(src.spiegelBis||0)&&!this.ende){
+ src.spiegelBis=this.t+2.5;
+ const form=G.waffenForm(this.run).key,a=Math.atan2(this.hero.y-src.y,this.hero.x-src.x),n=Math.min(5,Math.max(1,this.sl.find(Boolean)?.s?.n||1));
+ this.e('augring',src.x,src.y,33,'#d3c7f1');
+ this.later(.6,()=>{
+ if(src.dead)return;
+ const speed=({strahl:420,ladung:325,falle:55,nahkampf:245,schwarm:95,bumerang:145,orbit:125})[form]||190;
+ for(let j=0;j<n;j++){
+ const u=a+(j-(n-1)/2)*.28;
+ this.ebul(src.x,src.y,Math.cos(u)*speed,Math.sin(u)*speed,Math.min(14,d*.22),src,'funke',form==='nahkampf'?.6:2);
+ }
+ });
+ }
+ }
+ return out
+};
+P.bewegeHeld=function(){
+ if(this.eisBis>this.t)return;
+ move.call(this);
+ if(this.tide===5){
+ const dir=G.hash(this.run.seed,'wind',this.run.akt)%2?1:-1;
+ for(const x of [this.hero,...this.en,...this.fa,...this.gl,...this.zo.filter(z=>z.f==='feuer')])if(Number.isFinite(x.x)&&Math.abs(x.x)<325)x.x+=dir*G.DT*(x===this.hero?9:17);
+ }
+};
+})(globalThis.GL);
+
 
 /* ===== GRUNDLICHT · Figuren: alle Helden, Gegner und Bosse als Vektorzeichnung =====
  Maßstab: 100 Einheiten = Radius der Figur, Blick nach rechts. t läuft 0..1 als Schleife. */
@@ -4929,12 +5337,175 @@ const MEHR = {
   vesper(c, t){ O(c, 20, -50, 3.800, '#ffffff', 0); O(c, 20, -50, 2, '#15424a', 0); L(c, 'M28 -46L33 -40L27 -39M16 -36C20 -35 24 -35 27 -37', TINTE, 2.400); LI(c, 'M8 -36C6 -28 10 -24 8 -18', .7, '#7fa9b5', 3); for (let i = 0; i < 4; i++){ const k = (t + i * .25) % 1; O(c, -50 + i * 34 + Math.sin(k * 9 + i) * 4, 60 - k * 130, 3 + i % 2 * 2, '#d3f0ff', 0); } pocke(c, -24, 34, 6); pocke(c, 30, 48, 5); LI(c, 'M-18 -70C-8 -80 10 -82 22 -74', .9, '#6fb0b4', 4); }
 };
 for (const id in MEHR){ const alt = FIG[id]; FIG[id] = (c, t, o) => { alt(c, t, o); MEHR[id](c, t, o); }; }
+for(const [id,n,act,ink] of GL.bosse4){
+ FIG[id]=(c,t,o={})=>{
+ const q=GL.GEGNER[id].schnitt,p=o.phase||0,beat=Math.sin(t*6.283),red=o.akt?'#fff5b8':'#ef5436',dark='#081826',bone='#eedbae',a=ink;
+ const eye=(x,y,r)=>{O(c,x,y,r,bone);O(c,x,y,r*.68,red);O(c,x+2,y,r*.33,dark);O(c,x-2,y-2,1.8,bone,0)};
+ c.save();c.rotate(.035*beat);
+ if(id==='krone'){
+ for(let j=0;j<7;j++){
+ c.save();c.rotate((j-3)*.43);const l=-102+6*beat+(j%2)*18;
+ F(c,'M-24 -42L-12 '+(l+22)+'L0 '+l+'L16 '+(l+25)+'L24 -42Z',j%2?bone:ink);
+ S(c,'M0 -57V'+(l+17),dark,3);c.restore()}
+ F(c,'M-73 -32Q0 -72 73 -32L44 46L18 100L0 74L-24 105L-50 37Z','#653749');
+ for(const k of [-1,1]){c.save();c.scale(k,1);F(c,'M7 -6L70 -32L38 19L13 56Z',ink);S(c,'M15 5L50 -12',dark,4);c.restore()}
+ eye(0,-20,22+p*3);
+ for(let i=0;i<5;i++)S(c,'M'+(i*9-18)+' 40l-3 21',bone,4);
+ }else if(id==='chor'){
+ for(let i=0;i<9;i++){
+ const x=(i-4)*19;S(c,'M'+x+' 57Q'+(x+beat*10)+' 0 '+x+' '+(-96+Math.abs(i-4)*9),a,11);
+ }
+ for(let i=0;i<3;i++){c.save();c.translate((i-1)*53,i===1?-20:21);c.rotate((i-1)*.32);
+ F(c,'M-33 -38Q0 -69 33 -38L19 27L0 72L-23 27Z',i===1?bone:a);
+ eye(-13,-17,8);eye(12,-17,8);c.scale(1,1+.2*Math.sin(i+t*6.28));F(c,'M-12 8Q0 -17 12 8L0 47Z',dark);c.restore()}
+ }else{
+ const tooth=7+q,fish=['maul','frost','mund'].includes(id);
+ for(let j=0;j<tooth;j++){c.save();c.rotate(j*6.283/tooth+(q%2?beat*.11:t*6.283/tooth));
+ const r=-92+beat*(j%3)*5;
+ if(id==='spindel'||id==='korall'){S(c,'M0 -36L26 -73L6 '+r,a,10);O(c,6,r,6,bone)}
+ else F(c,'M-19 -41L'+(q%2?0:22)+' '+r+'L18 -44Z',j%2?a:bone);c.restore()}
+ O(c,0,0,63,a);O(c,0,0,49,dark);
+ if(fish){
+ for(const f of [-1,1])for(let j=-3;j<=3;j++){const x=j*12,y=f*(40-Math.abs(j)*4+beat*6);
+ F(c,'M'+x+' '+y+'l11 0l-6 '+(-f*(17+p*4))+'Z',bone)}
+ eye(0,-54,16)
+ }else if(id==='dom'){for(let i=-1;i<=1;i++){F(c,'M'+(i*26-11)+' 38v-71l11 -27l11 27v71Z',a);eye(i*26,-7,8)}}
+ else{eye(0,0,26);if(id==='uhr'){c.rotate(t*6.28);S(c,'M0 54V0L29 -16',bone,6)}}
+ }
+ for(let i=0;i<8;i++)L(c,'M-46 '+(27+i*3)+'l'+(6+i)+' -5',dark,1.6);
+ for(let i=0;i<p;i++)eye(i?32:-32,33,9);
+ c.restore()
+ }
+}
+
+/* Die zehn Bosse aus Season 4 als eigene Kreaturen im Druckstil (Claude, 21.12.2026). Werte und Verhalten bleiben bei GL.GEGNER, hier nur das Bild. */
+const BOSS4 = {
+  /* Die Riffsäge: Sägefisch mit Riffkamm auf dem Rücken, die Säge schlägt beim Angriff */
+  saege(c, t, o = {}){ const w = Math.sin(t * PI2), p = o.phase || 0, a = o.akt ? 1 : 0, z = n => n.toFixed(0);
+    F(c, `M-70 0C-96 -6 -110 -30 -${z(128 + w * 6)} -${z(58 - w * 6)}C-118 -20 -118 14 -${z(128 + w * 6)} ${z(52 + w * 6)}C-108 30 -96 8 -70 0Z`, '#b86a34');
+    for (let i = 0; i < 7; i++){ const x = -56 + i * 16, h = 26 + (i % 2) * 14 + (i === 3 ? 12 : 0) + p * 6; F(c, `M${x - 9} ${-40 + Math.abs(i - 3) * 2}L${x + 2} ${-40 - h}L${x + 10} ${-38 + Math.abs(i - 3) * 2}Z`, i % 2 ? '#d26a5c' : '#c9b89a'); }
+    F(c, 'M-80 -6C-60 -46 0 -60 50 -40C66 -34 78 -22 84 -10L84 14C70 26 40 38 0 38C-46 38 -72 20 -80 -6Z', '#e69a51');
+    F(c, 'M-76 6C-60 26 -30 38 0 38C40 38 70 26 84 14L84 2C50 14 -20 16 -76 6Z', '#f3d9a8');
+    F(c, `M10 22C0 48 -10 60 -${z(28 + w * 4)} 70C-6 58 20 46 34 26Z`, '#b86a34');
+    R(c, a ? -.1 + w * .04 : w * .03, 80, -2, () => { F(c, 'M0 -9H110L122 0L110 9H0Z', '#d9c9a4'); F(c, 'M0 1H120L110 9H0Z', '#a8916a'); for (let i = 0; i < 9; i++){ const x = 10 + i * 12; F(c, `M${x} -8L${x + 5} -20L${x + 9} -8Z`, '#f1e6c6'); F(c, `M${x} 8L${x + 5} 20L${x + 9} 8Z`, '#f1e6c6'); } });
+    S(c, 'M42 -24C38 -12 38 0 42 12M52 -24C48 -12 48 0 52 12M62 -22C58 -12 58 -2 62 8', '#7a3a20', 3.5);
+    auge(c, 70, -20, 6 + p); pocke(c, -30, -30, 6); pocke(c, -12, -36, 4); pocke(c, 16, -42, 5); LI(c, 'M-60 -10C-30 -4 10 -4 50 -14', .5, '#7a3a20', 3);
+    if (p > 0) L(c, 'M-40 -10L-24 6L-30 20M0 -20L10 -4', TINTE, 3); },
+  /* Die Fadenzieherin: Seespinne mit gestreiftem Spindelleib, hängt an Fäden, die Garnrolle dreht sich */
+  spindel(c, t, o = {}){ const p = o.phase || 0, a = o.akt ? 1 : 0;
+    for (const x of [-60, -20, 26, 70]) LI(c, `M${x} -150L${(x * .3).toFixed(0)} -40`, .7, '#dfead2', 2);
+    for (const s of [-1, 1]) for (let i = 0; i < 4; i++){ const b = Math.sin(t * PI2 * 2 + i + s) * 6, kx = s * (48 + i * 14), ky = -46 + i * 20 + b; S(c, `M${s * 16} ${-6 + i * 8}L${kx} ${ky.toFixed(1)}L${s * (80 + i * 10)} ${(62 + i * 10 - b).toFixed(1)}`, i % 2 ? '#6f9f86' : '#9cc9ae', 7); O(c, kx, ky, 4, '#dfead2', 0); }
+    F(c, 'M0 -74C32 -74 42 -32 30 0C22 22 10 40 0 52C-10 40 -22 22 -30 0C-42 -32 -32 -74 0 -74Z', '#9cc9ae'); F(c, 'M0 -74C32 -74 42 -32 30 0C22 22 10 40 0 52Z', '#6f9f86');
+    for (let i = 0; i < 4; i++) S(c, `M${-26 + i * 3} ${-52 + i * 18}Q0 ${-42 + i * 18} ${26 - i * 3} ${-52 + i * 18}`, '#2f5a4a', 4);
+    O(c, 0, 14, 22, '#cfe6dc'); for (const [x, y, r] of [[-10, 8, 5], [10, 8, 5], [-18, 18, 3.5], [18, 18, 3.5], [0, 22, 3]]) auge(c, x, y, r);
+    F(c, 'M-6 30L-10 42L-2 34ZM6 30L10 42L2 34Z', '#dfead2');
+    S(c, 'M0 52C4 70 -6 86 0 100', '#dfead2', 2.5);
+    R(c, t * PI2 * (a ? 2 : .7), 0, 110, () => { F(c, 'M-16 -12H16V12H-16Z', '#d9c9a4'); S(c, 'M-16 -6H16M-16 0H16M-16 6H16', '#6f9f86', 2.5); F(c, 'M-22 -17H22V-12H-22ZM-22 12H22V17H-22Z', '#8a6540'); });
+    for (let i = 0; i < p * 2; i++) LI(c, `M${-100 + i * 44} ${-96 + i * 12}L${-40 + i * 26} 24`, .6, '#dfead2', 1.6); },
+  /* Der Salzdom: Kristallkathedrale auf Krebsbeinen, die Fenster öffnen sich zu Augen */
+  dom(c, t, o = {}){ const p = o.phase || 0, a = o.akt ? 1 : 0, offen = p > 0 || a;
+    for (const s of [-1, 1]) for (let i = 0; i < 3; i++) S(c, `M${s * (30 + i * 16)} 50L${s * (60 + i * 18)} ${(70 + i * 6 + Math.sin(t * PI2 * 2 + i) * 5).toFixed(1)}L${s * (66 + i * 20)} 104`, '#7fa9b5', 9);
+    F(c, 'M-92 30L-80 62H80L92 30Z', '#8fb6c0');
+    F(c, 'M-70 30V-40L-40 -60H40L70 -40V30Z', '#b3e8f4'); F(c, 'M0 -60H40L70 -40V30H0Z', '#8fc9d8');
+    F(c, 'M-40 -60C-40 -112 40 -112 40 -60Z', '#d8f4fa'); F(c, 'M0 -106C24 -102 40 -86 40 -60H0Z', '#a9d8e4');
+    F(c, 'M-71 -40L-62 -112L-53 -40Z', '#eafbff'); F(c, 'M53 -40L62 -118L71 -40Z', '#eafbff'); F(c, 'M-8 -102L0 -152L8 -102Z', '#eafbff');
+    for (const [x, y, r] of [[-82, 20, 13], [86, 14, 11], [-50, -72, 8], [52, -74, 9], [26, 46, 7]]) F(c, `M${x} ${y - r}L${(x + r * .6).toFixed(1)} ${y}L${x} ${(y + r * .7).toFixed(1)}L${(x - r * .6).toFixed(1)} ${y}Z`, '#ffffff');
+    for (const x of [-44, -15, 15, 44]){ F(c, `M${x - 10} 22V-16C${x - 10} -32 ${x + 10} -32 ${x + 10} -16V22Z`, '#0b2b31'); if (offen) auge(c, x, -4, 6); else S(c, `M${x - 7} -4H${x + 7}`, '#7fa9b5', 3); }
+    O(c, 0, -80, 13, '#0b2b31'); if (offen) auge(c, 0, -80, 7); else for (let i = 0; i < 6; i++) L(c, `M0 -80L${(Math.cos(i) * 11).toFixed(1)} ${(-80 + Math.sin(i) * 11).toFixed(1)}`, '#7fa9b5', 2);
+    LI(c, 'M-70 -20H70M-70 10H70', .35, '#5f8f8c', 2);
+    if (p > 1) L(c, 'M-60 -30L-40 -10L-52 10M50 -36L36 -14L48 6', TINTE, 3); },
+  /* Die Hungerfähre: Fährschiff mit eisernem Bug als Kiefer, Ankerkette als Zunge, Bullaugen leuchten */
+  maul(c, t, o = {}){ const w = Math.sin(t * PI2), p = o.phase || 0, a = o.akt ? 1 : 0, k = a ? .3 + w * .05 : .1 + w * .04;
+    for (let i = 0; i < 3; i++) O(c, -40 + Math.sin(t * PI2 + i * 2) * 6, -100 - i * 18 - t * 14, 12 - i * 2, '#5f6b76', 0);
+    F(c, 'M-52 -84H-28V-40H-52Z', '#3a3f48'); F(c, 'M-56 -90H-24V-82H-56Z', '#ea7959');
+    F(c, 'M-84 -46H18V-8H-84Z', '#d9c9a4'); F(c, 'M-84 -52H24V-44H-84Z', '#7c3a34'); for (const x of [-68, -44, -20]){ O(c, x, -26, 7.5, '#0b2b31'); O(c, x, -26, 4.5, a ? '#fff5b8' : '#ffc23d', 0); }
+    F(c, 'M-104 -10H40L50 40C10 62 -60 62 -94 38Z', '#7c3a34'); F(c, 'M-104 -10H40L42 0H-102Z', '#a9483d'); S(c, 'M-98 8H44', '#ea7959', 6); for (let i = 0; i < 7; i++) niete(c, -86 + i * 20, 26, 3);
+    R(c, k, 40, 30, () => { F(c, 'M0 -10L88 -4L72 22C40 30 10 26 0 14Z', '#5a2420'); for (let i = 0; i < 6; i++){ const x = 12 + i * 12; F(c, `M${x} -6L${x + 6} -22L${x + 10} -5Z`, '#f1e6c6'); } });
+    const ket = []; for (let i = 0; i <= 6; i++) ket.push([44 + i * 10, 22 + Math.sin(t * PI2 + i * .7) * (2 + i * 1.4)]); for (const [x, y] of ket) O(c, x, y, 4.2, '#8a8f86', 0);
+    R(c, -k * .8, 40, -10, () => { F(c, 'M0 -36L76 -16L98 2L0 10Z', '#a9483d'); F(c, 'M0 -2L98 2L0 10Z', '#7c3a34'); for (let i = 0; i < 7; i++){ const x = 10 + i * 12; F(c, `M${x} 6L${x + 6} 24L${x + 10} 5Z`, '#f1e6c6'); } niete(c, 20, -22, 3.5); niete(c, 44, -16, 3.5); auge(c, 60, -14, 7 + p); });
+    if (p > 0) L(c, 'M-74 0L-60 20L-68 40M-24 4L-12 28', TINTE, 3); },
+  /* Die Ertrunkene Krone: Schädel eines versunkenen Königs, Seetangbart, schiefe Krone mit drei Steinen, drei Siegel an Ketten */
+  krone(c, t, o = {}){ const w = Math.sin(t * PI2), p = o.phase || 0, a = o.akt ? 1 : 0, z = n => n.toFixed(0);
+    F(c, `M-92 10C-112 60 -102 100 -${z(82 + w * 6)} 122H${z(82 - w * 6)}C102 100 112 60 92 10Z`, '#653749'); F(c, `M0 10H92C112 60 102 100 ${z(82 - w * 6)} 122H0Z`, '#4a2636'); S(c, 'M-88 30C-40 46 40 46 88 30', '#ffb438', 6);
+    for (let i = 0; i < 3; i++){ const x = -50 + i * 50, y = 66 + Math.sin(t * PI2 + i) * 4; S(c, `M${x} 34V${(y - 10).toFixed(1)}`, '#8a8f86', 3); if (p > i){ F(c, `M${x - 11} ${y}L${x - 2} ${y - 7}L${x} ${y + 8}Z`, '#8e1f14'); F(c, `M${x + 2} ${y - 9}L${x + 12} ${y + 2}L${x + 2} ${y + 10}Z`, '#8e1f14'); } else { O(c, x, y, 11, '#c2574a'); O(c, x, y, 5.5, '#8e1f14', 0); L(c, `M${x - 4} ${y - 2}L${x + 4} ${y + 2}`, '#ffb4a0', 2); } }
+    for (let i = 0; i < 7; i++){ const pts = []; for (let k = 0; k <= 6; k++) pts.push([-36 + i * 12 + Math.sin(t * PI2 + k * .8 + i) * (2 + k * 2), 2 + k * 13]); band(c, pts, 6, 1.5, i % 2 ? '#3f7a4a' : '#5a9a5a'); }
+    F(c, 'M-44 -30C-48 -82 48 -82 44 -30C44 -6 30 8 0 10C-30 8 -44 -6 -44 -30Z', '#e7dcc0'); F(c, 'M0 -74C30 -72 46 -54 44 -30C44 -6 30 8 0 10Z', '#cbbd9a');
+    for (const x of [-18, 18]){ O(c, x, -36, 12, '#140d0c'); O(c, x + 2, -36, a ? 6 : 4.5, a ? '#fff5b8' : '#ffb438', 0); }
+    F(c, 'M-4 -20L0 -10L4 -20Z', '#140d0c'); S(c, 'M-20 -2H20', '#140d0c', 3); for (let i = -2; i <= 2; i++) L(c, `M${i * 8} -7V3`, '#140d0c', 2); pocke(c, -30, -52, 4); pocke(c, 32, -18, 3);
+    R(c, -.12 + w * .03, 0, -76, () => { F(c, 'M-56 10L-62 -40L-34 -14L-18 -56L0 -20L18 -56L34 -14L62 -40L56 10Z', '#ffb438'); F(c, 'M0 -20L18 -56L34 -14L62 -40L56 10H0Z', '#d98e1c'); S(c, 'M-56 4H56', '#a86f10', 5);
+      const farbe = ['#c2574a', '#61e4ed', '#b8ea58']; for (let i = 0; i < 3; i++){ const x = -32 + i * 32; if (p > i) L(c, `M${x - 6} -9L${x + 6} 2M${x + 6} -9L${x - 6} 2`, TINTE, 3); else { O(c, x, -4, 7, farbe[i]); O(c, x - 2, -6, 2, '#fff6dc', 0); } }
+      for (const [x, y] of [[-62, -42], [-18, -58], [18, -58], [62, -42]]) O(c, x, y, 4, '#fff1c4', 0); }); },
+  /* Der Chor der Namenlosen: drei maskierte Sänger in einem gemeinsamen Gewand vor Orgelpfeifen, Schallringe beim Singen */
+  chor(c, t, o = {}){ const w = Math.sin(t * PI2), p = o.phase || 0, a = o.akt ? 1 : 0, z = n => n.toFixed(0);
+    for (let i = 0; i < 9; i++){ const x = -80 + i * 20, h = 70 + (4 - Math.abs(i - 4)) * 16; F(c, `M${x - 7} -10V${-10 - h}H${x + 7}V-10Z`, i % 2 ? '#8a6fae' : '#bd98e3'); F(c, `M${x - 7} ${z(-26 - h * .3)}H${x + 7}V${z(-21 - h * .3)}H${x - 7}Z`, '#2a1c38'); }
+    F(c, `M-96 0C-104 60 -90 100 -${z(70 + w * 5)} 120H${z(70 - w * 5)}C90 100 104 60 96 0Z`, '#4a3a66'); F(c, `M0 0H96C104 60 90 100 ${z(70 - w * 5)} 120H0Z`, '#3a2c52'); for (const x of [-50, 0, 50]) LI(c, `M${x} 20C${x - 6} 60 ${x + 4} 90 ${x - 2} 116`, .5, '#2a1c38', 3);
+    for (let i = 0; i < 3; i++){ const x = (i - 1) * 56, y = i === 1 ? -30 : -6, sing = .5 + .5 * Math.sin(t * PI2 * 2 + i * 2.1) + a * .5;
+      R(c, (i - 1) * .14 + w * .03, x, y, () => { c.scale(1.35, 1.35);
+        F(c, 'M-24 -6C-30 -46 30 -46 24 -6L20 28H-20Z', '#2a1c38');
+        F(c, 'M-15 -26C-15 -44 15 -44 15 -26L13 6C8 14 -8 14 -13 6Z', i === 1 ? '#eedbae' : '#d8c8e8');
+        for (const sx of [-6, 6]) F(c, `M${sx - 4} -24L${sx + 4} -24L${sx} -15Z`, '#140d0c');
+        if (p > 0 || a){ O(c, -6, -21, 2, '#ff5340', 0); O(c, 6, -21, 2, '#ff5340', 0); }
+        F(c, `M-6 -4C-6 ${z(-4 + 12 * sing)} 6 ${z(-4 + 12 * sing)} 6 -4Z`, '#140d0c');
+        L(c, 'M-12 -32C-4 -36 4 -36 12 -32', i === 1 ? '#a86f10' : '#8a6fae', 2); });
+      const q = (t * 2 + i * .33) % 1, r = 10 + q * 20; LI(c, `M${z(x + 12 + q * 26)} ${z(y - r * .6)}A${z(r)} ${z(r)} 0 0 1 ${z(x + 12 + q * 26)} ${z(y + r * .6)}`, 1 - q, '#d4a0ff', 3); }
+    for (const x of [-88, 88]){ F(c, `M${x - 5} 30H${x + 5}V56H${x - 5}Z`, '#f1e6c6'); F(c, `M${x} ${z(16 + w * 2)}C${x + 5} 24 ${x + 4} 30 ${x} 30C${x - 4} 30 ${x - 5} 24 ${x} ${z(16 + w * 2)}Z`, '#ffc23d'); } },
+  /* Die Rote Witwe: Spinne aus roter Koralle mit Sanduhr auf dem Leib, im Netz */
+  korall(c, t, o = {}){ const p = o.phase || 0, a = o.akt ? 1 : 0;
+    c.save(); c.globalAlpha = .55; for (let i = 0; i < 8; i++){ const an = i / 8 * PI2; L(c, `M0 0L${(Math.cos(an) * 122).toFixed(0)} ${(Math.sin(an) * 112).toFixed(0)}`, '#f7c4c4', 1.6); } for (const r of [40, 72, 104]){ let d = ''; for (let i = 0; i <= 8; i++){ const an = i / 8 * PI2; d += (i ? 'L' : 'M') + (Math.cos(an) * r).toFixed(0) + ' ' + (Math.sin(an) * r * .92).toFixed(0); } L(c, d, '#f7c4c4', 1.6); } c.restore();
+    for (const s of [-1, 1]) for (let i = 0; i < 4; i++){ const b = Math.sin(t * PI2 * 2 + i * 1.3 + s) * 5, kx = s * (54 + i * 6), ky = -46 + i * 26 + b, ex = s * (98 + (i % 2) * 8), ey = -74 + i * 48 - b; S(c, `M${s * 18} ${-10 + i * 8}L${kx} ${ky.toFixed(1)}L${ex} ${ey.toFixed(1)}`, '#f77a80', 8); S(c, `M${((kx + ex) / 2).toFixed(1)} ${((ky + ey) / 2).toFixed(1)}l${s * 10} -12M${((kx * 2 + ex) / 3).toFixed(1)} ${((ky * 2 + ey) / 3).toFixed(1)}l${s * 4} 10`, '#f77a80', 4); O(c, ex, ey, 4, '#ffd0c8', 0); }
+    F(c, 'M0 -8C36 -8 44 30 34 52C24 72 -24 72 -34 52C-44 30 -36 -8 0 -8Z', '#8e1f2a'); F(c, 'M0 -8C36 -8 44 30 34 52C28 64 14 70 0 70Z', '#6a1420');
+    F(c, 'M-11 16H11L2 32L11 48H-11L-2 32Z', a ? '#fff5b8' : '#ffc23d');
+    for (const [x, y] of [[-24, 4], [22, 8], [-28, 44], [26, 50]]) pocke(c, x, y, 4);
+    O(c, 0, -26, 20, '#c2394a'); for (const [x, y, r] of [[-8, -30, 5], [8, -30, 5], [-15, -20, 3], [15, -20, 3]]) auge(c, x, y, r);
+    F(c, 'M-8 -10L-12 4L-4 -4ZM8 -10L12 4L4 -4Z', '#f1e6c6');
+    for (let i = 0; i < p; i++) O(c, -40 + i * 80, 92 + Math.sin(t * PI2 + i) * 6, 7, '#f77a80'); },
+  /* Der Pendler: Standuhr mit Zifferblatt als Gesicht, schwingendem Pendel und Zahnrädern, schneller je Phase */
+  uhr(c, t, o = {}){ const p = o.phase || 0, a = o.akt ? 1 : 0, sp = 1 + p * .5 + a * .6;
+    const rad = r => { let s = ''; for (let i = 0; i < 20; i++){ const an = i / 20 * PI2, q = i % 2 ? r : r * 1.25; s += (i ? 'L' : 'M') + (Math.cos(an) * q).toFixed(1) + ' ' + (Math.sin(an) * q).toFixed(1); } return s + 'Z'; };
+    for (let i = 0; i < 4; i++) O(c, 0, -112 - i * 12, 5, '#8a8f86', 0);
+    R(c, Math.sin(t * PI2 * sp) * .42, 0, 30, () => { S(c, 'M0 0V84', '#a86f10', 5); O(c, 0, 92, 18, '#efca61'); O(c, 0, 92, 11, '#c9a040'); O(c, -5, 87, 4, '#fff1c4', 0); });
+    for (const s of [-1, 1]) S(c, `M${s * 30} 40Q${s * 46} 60 ${s * 34} 76Q${s * 24} 90 ${s * 42} 106`, '#c9a040', 4);
+    F(c, 'M-60 42V-60C-60 -102 60 -102 60 -60V42Z', '#7a4a28'); F(c, 'M0 -96C40 -92 60 -78 60 -60V42H0Z', '#5a3420'); S(c, 'M-60 42H60', '#efca61', 6); S(c, 'M-50 20H50', '#3a2410', 3);
+    for (const [x, y, r, d] of [[-60, -8, 17, 1], [62, 8, 13, -1]]) R(c, t * PI2 * d * sp * .4, x, y, () => { F(c, rad(r), '#efca61'); O(c, 0, 0, r * .35, '#5a3420'); });
+    O(c, 0, -42, 41, '#efca61'); O(c, 0, -42, 35, '#f1e6c6');
+    for (let i = 0; i < 12; i++){ const an = i / 12 * PI2; L(c, `M${(Math.cos(an) * 28).toFixed(1)} ${(-42 + Math.sin(an) * 28).toFixed(1)}L${(Math.cos(an) * 33).toFixed(1)} ${(-42 + Math.sin(an) * 33).toFixed(1)}`, TINTE, i % 3 ? 2 : 4); }
+    auge(c, -12, -52, 6); auge(c, 12, -52, 6);
+    R(c, t * PI2 * sp * .25, 0, -42, () => { S(c, 'M0 0L0 22', '#3a2410', 5); S(c, 'M0 0L17 9', '#3a2410', 4); }); O(c, 0, -42, 4, '#a86f10', 0);
+    if (p > 0) L(c, 'M-20 -72L-8 -56L-16 -42', TINTE, 2.6); },
+  /* Der Eiskiefer: Anglerfisch in schwarzem Eis, Kiefer aus Eiszähnen, Leuchtköder an der Angel */
+  frost(c, t, o = {}){ const w = Math.sin(t * PI2), p = o.phase || 0, a = o.akt ? 1 : 0, k = a ? .3 : .12 + w * .04;
+    F(c, 'M-100 -40L-70 -90L10 -96L80 -70L96 -10L70 60L-20 76L-92 40Z', '#14243a'); F(c, 'M10 -96L80 -70L96 -10L70 60L-20 76L10 -10Z', '#0b1726');
+    S(c, 'M-80 -60L-40 -70M60 -60L80 -20M-70 40L-40 56', '#97d8ff', 3);
+    for (let i = 0; i < 6; i++){ const x = -70 + i * 26; F(c, `M${x - 10} -72L${x} ${-112 - (i % 2) * 16}L${x + 10} -72Z`, i % 2 ? '#dff6ff' : '#97d8ff'); }
+    S(c, `M10 -82Q40 -132 ${(84 + w * 6).toFixed(0)} -112`, '#5f7a8a', 4); O(c, 84 + w * 6, -108, 9, a ? '#fff5b8' : '#97d8ff'); O(c, 82 + w * 6, -110, 3, '#ffffff', 0);
+    R(c, k, 20, 20, () => { F(c, 'M-20 -6L92 -2L72 30C30 40 -10 30 -20 18Z', '#1f3a54'); for (let i = 0; i < 7; i++){ const x = -4 + i * 13; F(c, `M${x} -4L${x + 5} ${-26 - (i % 2) * 8}L${x + 10} -4Z`, '#e8f8ff'); } });
+    R(c, -k, 20, -10, () => { F(c, 'M-20 -30L70 -20L92 6L-10 10Z', '#2a4a66'); for (let i = 0; i < 7; i++){ const x = -4 + i * 13; F(c, `M${x} 6L${x + 5} ${28 + (i % 2) * 8}L${x + 10} 6Z`, '#e8f8ff'); } auge(c, 46, -10, 7 + p); });
+    for (const [x, y] of [[-60, 20], [-30, -40], [-70, -20]]) L(c, `M${x - 8} ${y}H${x + 8}M${x} ${y - 8}V${y + 8}M${x - 6} ${y - 6}L${x + 6} ${y + 6}M${x + 6} ${y - 6}L${x - 6} ${y + 6}`, '#dff6ff', 2);
+    if (p > 0) L(c, 'M-90 0L-60 -10L-50 20L-20 10', '#97d8ff', 3); },
+  /* Der letzte Schlund: ein Maul so breit wie der Horizont, Zahnreihen, Zäpfchen mit Auge, Zunge. Öffnet sich beim Angriff */
+  mund(c, t, o = {}){ const w = Math.sin(t * PI2), p = o.phase || 0, a = o.akt ? 1 : 0, A = 34 + w * 6 + a * 16 - p * 4, z = n => n.toFixed(0);
+    F(c, `M-124 0C-114 -50 -60 -${z(A + 44)} 0 -${z(A + 48)}C60 -${z(A + 44)} 114 -50 124 0C114 50 60 ${z(A + 44)} 0 ${z(A + 48)}C-60 ${z(A + 44)} -114 50 -124 0Z`, '#7c2a2a');
+    F(c, `M-118 14C-100 40 -60 ${z(A + 40)} 0 ${z(A + 44)}C60 ${z(A + 40)} 100 40 118 14C90 30 50 ${z(A + 20)} 0 ${z(A + 22)}C-50 ${z(A + 20)} -90 30 -118 14Z`, '#5a1c20');
+    for (const [x, y] of [[-96, -30], [-70, -50], [80, -44], [100, 20], [-90, 34]]) pocke(c, x, y, 5);
+    F(c, `M-98 0C-80 -${z(A * 1.2)} 80 -${z(A * 1.2)} 98 0C80 ${z(A * 1.2)} -80 ${z(A * 1.2)} -98 0Z`, '#050608');
+    for (let i = 0; i < 11; i++){ const x = -84 + i * 16.8, yo = -A * .9 * (1 - Math.pow(x / 98, 2)), l = 16 + (i % 3) * 7; F(c, `M${(x - 6).toFixed(1)} ${yo.toFixed(1)}L${x.toFixed(1)} ${(yo + l).toFixed(1)}L${(x + 6).toFixed(1)} ${yo.toFixed(1)}Z`, '#f1e6c6'); F(c, `M${(x - 6).toFixed(1)} ${(-yo).toFixed(1)}L${(x + 2).toFixed(1)} ${(-yo - l).toFixed(1)}L${(x + 6).toFixed(1)} ${(-yo).toFixed(1)}Z`, '#e3d3a8'); }
+    S(c, `M0 -${z(A * .75)}V${z(-A * .2 + w * 4)}`, '#c2394a', 9); auge(c, 0, -A * .2 + w * 4 + 5, 8 + p * 2);
+    const pts = []; for (let k = 0; k <= 8; k++) pts.push([24 + k * 11, 12 + Math.sin(t * PI2 * 1.4 + k * .7) * (3 + k * 1.6)]); band(c, pts, 9, 2, '#c2394a');
+    for (let i = 0; i < 2 + p * 2; i++){ const an = -2.7 + i * (p > 1 ? .9 : 1.3); auge(c, Math.cos(an) * 112, Math.sin(an) * (A + 34), 5); }
+    S(c, `M-130 ${z(-A - 56)}H130`, '#ffc23d', 3); LI(c, `M-122 ${z(-A - 64)}H-60M40 ${z(-A - 64)}H122`, .5, '#ffc23d', 2); }
+};
+for (const [id] of GL.bosse4 || []) if (BOSS4[id]) FIG[id] = BOSS4[id];
+;for(const [i,[name,mob,ref,f]] of (GL.branches||[]).entries())FIG['ufer'+i]=(c,t,o)=>{FIG[ref](c,t,o);c.strokeStyle=f;c.lineWidth=3;for(let j=-i-1;j<=i+1;j++){c.beginPath();c.moveTo(j*4,-6);c.lineTo(j*6,-23+Math.abs(j)*2);c.stroke()}};
+GL.farbCache4=new WeakMap();
+GL.druck4=(p,i)=>{let a=GL.farbCache4.get(p);if(!a)GL.farbCache4.set(p,a=[]);if(!a[i]){const v=document.createElement('canvas');v.width=p.width;v.height=p.height;const c=v.getContext('2d');c.drawImage(p,0,0);c.globalCompositeOperation='source-in';c.fillStyle=GL.tides[i][1];c.fillRect(0,0,v.width,v.height);a[i]=v}return a[i]};
+
 /* Laterne: die Flamme brennt in der gewählten Farbe, n = 0 ist das Tranlicht vom Anfang */
 GL.FLAMME = { n:0, a:'#ffc65c', b:'#fff1c4' };
 function lat(c, x, y, s){ const ton = TON; TON = null; c.save(); c.translate(x, y); c.scale(s, s); S(c, 'M-11 -14C-11 -30 11 -30 11 -14', '#b58a45', 4); F(c, 'M-15 -14H15L11 -6H-11Z', '#b58a45'); F(c, 'M-11 -6H11L14 26H-14Z', GL.FLAMME.b); F(c, 'M-5 -2H5L7 24H-7Z', GL.FLAMME.n ? GL.FLAMME.a : '#ffffff'); S(c, 'M-12 -6L-15 26M12 -6L15 26', '#7c5c2c', 3.5); F(c, 'M-18 26H18V34H-18Z', '#b58a45'); c.restore(); TON = ton; }
 GL.LATERNE = { mira:[-38,52],roko:[14,62],siv:[-46,30], ilva:[64, 18], bram:[92, 28], nele:[108, -50], juno:[64, 18], tamsin:[-50, 62], kaspar:[14, 70], odile:[-36, 52], fenn:[64, 52], vesper:[4, 8] };
 /* Augen leuchten auch im Dunkeln: [x, y, Größe] */
 GL.AUGEN = { kieferling:[[37,-35,1]], nesselhaube:[[-14,-24,1],[16,-24,1]], klammerkrabbe:[[-23,-79,.8],[25,-79,.8]], nadelhecht:[[64,-7,.9]], tintenspeier:[[50,2,1.1]], rostigel:[[0,0,1.8]], lichtschlucker:[[41,-45,1]], zwillingsaal:[[100,-50,.7],[100,42,.7]], jungaal:[[89,-11,1]], taucherhuelle:[[3,-62,.7],[20,-62,.7]], schattenrochen:[[58,-16,.8],[58,16,.8]], splitterfalter:[[52,0,1.1]], flutpriester:[[33,-76,.8]], grundwaechter:[[-17,-58,.8],[23,-58,.8]], augenschwarm:[[12,0,1.3]], leerling:[[8,-43,.9],[32,-43,.9]], altmuraene:[[57,-33,.8]], kesselassel:[[102,-10,.8],[98,18,.6]], spiegelqualle:[[4,-24,1]], glockenkrebs:[[-20,-12,.7],[24,-12,.7]], kesselkrake:[[0,-12,1.6]], unlicht:[[6,3,1]] };
+Object.assign(GL.AUGEN, { saege:[[70,-20,.8]], spindel:[[-10,8,.7],[10,8,.7]], dom:[[0,-80,.8]], maul:[[100,-26,.8]], krone:[[-18,-36,.9],[18,-36,.9]], chor:[[0,-50,.6]], korall:[[-8,-30,.7],[8,-30,.7]], uhr:[[-12,-52,.7],[12,-52,.7]], frost:[[66,-14,.8],[84,-108,1]], mund:[[0,-4,1.2]] });
 
 /* Vorgerenderte Bilder: 10 Phasen je Figur. n normal, w Treffer, s Schatten, l Laternenlicht aus 8 Richtungen */
 const N = 10; GL.FRAMES = N;
@@ -5381,7 +5952,7 @@ GL.malCharm = (c, id, px) => { const d = GL.CHARMS[id], [a, b, h] = FASS[d.s]; {
   if (d.s > 2) for (let i = 0; i < 8; i++){ const w = i / 8 * 6.2832 + .39; c.fillStyle = d.s === 4 ? '#fff1c4' : '#7a4a10'; c.beginPath(); c.arc(Math.cos(w) * 30, Math.sin(w) * 30, 1.8, 0, 6.2832); c.fill(); } c.scale(.8, .8); c.translate(-24, -24); GL.malForm(c, I['c:' + id], FB, .34); } };
 GL.markeUrl = (k, px) => { px = px || 144; if (k[0] === 'c') return GL.charmUrl(k.slice(2), Math.round(px * 1.1)); if (k[0] === 'w') return GL.waffenUrl({ k }, px); if (GL.def(k).s === 5) return mythUrl(k, px); return bildVon('m' + k + px, px, px, c => { const q = px / 68; c.scale(q, q); c.translate(2, 2); const t = k[0], d = GL.def(k); let z = .9, o = 32;
   if (t === 's' || t === 'd'){ const ms = t === 's' ? [d.m] : d.m; c.save(); c.scale(64 / 48, 64 / 48); GL.malForm(c, 'x:' + GL.RAHMEN[ms[0]], { x:MF[ms[0]] }, .3); c.translate(24, 24); c.scale(.82, .82); c.translate(-24, -24); if (ms[1]) { GL.malForm(c, 'x:' + GL.RAHMEN[ms[1]], { x:MF[ms[1]] }, .3); c.translate(24, 24); c.scale(.82, .82); c.translate(-24, -24); } c.fillStyle = '#0b2b31'; c.fill(new Path2D(GL.RAHMEN[ms[ms.length - 1]])); c.restore(); z = ms[1] ? .6 : .7; }
-  else if (t === 'a'){ const art = d.art; GL.malForm(c, 'x:' + AUGPLATTE[art], { x:GL.AUGART[art].farbe }, .36); c.save(); c.translate(32, 32); c.scale(.8, .8); c.translate(-32, -32); c.fillStyle = art === 'fluch' ? '#1a0606' : '#0b2b31'; c.fill(new Path2D(AUGPLATTE[art])); c.restore(); z = .78; }
+  else if (t === 'a'){ const art = d.art;if(!I[k]){const i=GL.s4Extra.findIndex(x=>x[0]===d.id);I[k]='s3h:M7 35L24 '+(5+i)+'L41 35|s3y:M10 '+(10+i)+'L24 40L38 '+(10+i)} GL.malForm(c, 'x:' + AUGPLATTE[art], { x:GL.AUGART[art].farbe }, .36); c.save(); c.translate(32, 32); c.scale(.8, .8); c.translate(-32, -32); c.fillStyle = art === 'fluch' ? '#1a0606' : '#0b2b31'; c.fill(new Path2D(AUGPLATTE[art])); c.restore(); z = .78; }
   else GL.malForm(c, 'x:' + PLATTE[t][0], { x:PLATTE[t][1] }, .36);
   c.translate(o, o); c.scale(z, z); c.translate(-24, -24); GL.malForm(c, I[k], FB, .3); }); };
 /* Mythics: auf Papier gedruckt, jede Druckfarbe sitzt ein Stück daneben */
@@ -5700,16 +6271,19 @@ class Szene{
     let wx = 0, wy = 0; if (this.wackel > .2){ const s = this.wackel * this.opt.wackeln; wx = rnd(-s, s); wy = rnd(-s, s); this.wackel *= Math.pow(.0025, dt); }
     const d = this.dpr, ox = this.cx - this.cam.x * Z + wx, oy = this.cy - this.cam.y * Z + wy; const W = () => c.setTransform(d * Z, 0, 0, d * Z, d * ox, d * oy); W();
     const L = b.L * (ein === null || ein === undefined ? 1 : this.lampe(ein)) * (1 + .012 * Math.sin(this.T * 7) + .008 * Math.sin(this.T * 13)), licht = b.S.licht, hell = GL.clamp((licht - 6) / 90, 0, 1);
-    if (this.akt === 4) this.gesicht(b, hx, hy, L, W, 0);
+    if (b.enc.boss==='grundlos') this.gesicht(b, hx, hy, L, W, 0);
+ const shore=GL.ufer(b.run);
+ if(shore){c.save();c.strokeStyle=shore[3];c.lineWidth=4;c.globalAlpha=.22;for(let i=0;i<36;i++){c.rotate(Math.PI/18);c.beginPath();for(let j=0;j<=5;j++){c.lineTo(j*8-20,210+Math.sin(j*b.run.akt+i)*24)}c.stroke()}c.restore()}
+ if(b.limit4-b.t<=10){c.save();c.fillStyle='#ffac46';c.font='bold 17px Georgia';c.textAlign='center';c.fillText('Flut in '+Math.ceil(b.limit4-b.t)+' s',hx,hy-47);c.restore()}
     if(b.grund)this.tiefenZeichen(b);
     this.my = b.my === undefined ? (b.my = GL.mythVon(b.run)) : b.my; if (this.my && !this.tod) this.mythUnten(b, hx, hy);
     if (b.fa.length || b.gl.length) this.traps(b);
-    /* Figuren */
-    for (const e of b.en){ if (e.dead) continue; const x = e.px + (e.x - e.px) * al, y = e.py + (e.y - e.py) * al; e.sx = x; e.sy = y; if (e.boss){ this.boss(e, x, y, hx, hy, L); continue; }
+    /* Figuren */ if(b.enge){c.save();c.lineWidth=7;c.strokeStyle='#ffb438';c.setLineDash([12,6]);c.beginPath();c.arc(0,0,245-b.enge*40,0,Math.PI*2);c.stroke();c.restore()}
+    for (const e of b.en){ if (e.dead||b.tide===3&&!e.boss&&e.hd>b.L) continue; const x = e.px + (e.x - e.px) * al, y = e.py + (e.y - e.py) * al; e.sx = x; e.sy = y; if (e.boss){ this.boss(e, x, y, hx, hy, L); continue; }
       const B = this.bilder.hol(e.typ, e.r * Z * d * 1.12, e.elite ? 3.1 : 2.3), f = (((b.steht ? this.flutZ || this.T : this.T) * (e.spd > 70 ? 1.5 : .9) + e.ph) % 1) * GL.FRAMES | 0, g = B.g / (Z * d), al2 = Math.min(1, (b.t - e.born) * 2.5);
       c.save(); c.translate(x, y); let rot = 0, fl = e.dir; if (e.d.ki === 'stoss' && e.st > 0){ const a = Math.atan2(e.ay, e.ax); fl = Math.cos(a) < 0 ? -1 : 1; rot = fl < 0 ? Math.atan2(e.ay, -e.ax) : a; } else if (e.d.ki === 'gleiten'){ const a = e.a; fl = 1; rot = a; } else if (e.typ !== 'nesselhaube' && e.typ !== 'klammerkrabbe' && e.typ !== 'grundwaechter' && e.typ !== 'spiegelqualle') rot = GL.clamp(e.vy / 160, -.4, .4);
-      c.scale(fl, 1); c.rotate(rot); let q = 1; if (e.st === 1) q = 1 + .14 * Math.sin(this.T * 40); const nw = e.born + .4 > b.t ? .6 + (b.t - e.born) : 1; c.scale(q * nw, (2 - q) * nw); const tx = hx - x, ty = hy - y, D = Math.hypot(tx, ty) || 1, nah = GL.clamp(1.12 - D / L, 0, 1); if (nah > 0){ c.restore(); c.save(); c.globalAlpha = al2 * .42 * Math.min(1, nah * 3); const w = 9 + D * .07; c.translate(x - tx / D * w, y - ty / D * w + 6); c.scale(fl, 1); c.rotate(rot); c.scale(1.1, 1.1); c.drawImage(B.s[f], -g, -g, g * 2, g * 2); c.restore(); c.save(); c.translate(x, y); c.scale(fl, 1); c.rotate(rot); c.scale(q * nw, (2 - q) * nw); } c.globalAlpha = al2; c.drawImage(e.flash > .03 ? B.w[f] : B.n[f], -g, -g, g * 2, g * 2); if (nah > 0 && e.flash <= .03){ c.globalAlpha = al2 * Math.min(1, .25 + nah * 1.1); c.drawImage(this.bilder.licht(B, f, Math.atan2(ty, tx * fl) - rot), -g, -g, g * 2, g * 2); } c.restore();
-      if (e.ward > 0){ c.strokeStyle = 'rgba(220,235,238,.75)'; c.lineWidth = 2; c.beginPath(); for (let i = 0; i < e.ward; i++){ const a0 = i / e.d.ward * PI2 + this.T * .6; c.moveTo(x + Math.cos(a0) * (e.r + 9), y + Math.sin(a0) * (e.r + 9)); c.arc(x, y, e.r + 9, a0, a0 + PI2 / e.d.ward * .7); } c.stroke(); } }
+      c.scale(fl, 1); c.rotate(rot); let q = 1; if (e.st === 1) q = 1 + .14 * Math.sin(this.T * 40); const nw = e.born + .4 > b.t ? .6 + (b.t - e.born) : 1; c.scale(q * nw, (2 - q) * nw); const tx = hx - x, ty = hy - y, D = Math.hypot(tx, ty) || 1, nah = GL.clamp(1.12 - D / L, 0, 1); if (nah > 0){ c.restore(); c.save(); c.globalAlpha = al2 * .42 * Math.min(1, nah * 3); const w = 9 + D * .07; c.translate(x - tx / D * w, y - ty / D * w + 6); c.scale(fl, 1); c.rotate(rot); c.scale(1.1, 1.1); c.drawImage(B.s[f], -g, -g, g * 2, g * 2); c.restore(); c.save(); c.translate(x, y); c.scale(fl, 1); c.rotate(rot); c.scale(q * nw, (2 - q) * nw); } c.globalAlpha = al2; c.drawImage(e.flash > .03 ? B.w[f] : B.n[f], -g, -g, g * 2, g * 2); if (nah > 0 && e.flash <= .03){ c.globalAlpha = al2 * Math.min(1, .25 + nah * 1.1); c.drawImage(this.bilder.licht(B, f, Math.atan2(ty, tx * fl) - rot), -g, -g, g * 2, g * 2); } if(b.tide){c.globalAlpha=.44;c.drawImage(GL.druck4(B.n[f],b.tide),-g,-g,g*2,g*2);if(e.alpha||e.wirt){c.strokeStyle=GL.tides[b.tide][1];c.lineWidth=5;c.beginPath();c.arc(0,0,e.r+4,0,Math.PI*2);c.stroke()}}c.restore();
+      if (e.ward > 0){ c.strokeStyle = 'rgba(220,235,238,.75)'; c.lineWidth = 2; c.beginPath(); for (let i = 0; i < e.ward; i++){ const a0 = i / (e.muschel||e.d.ward||e.ward) * PI2 + this.T * .6; c.moveTo(x + Math.cos(a0) * (e.r + 9), y + Math.sin(a0) * (e.r + 9)); c.arc(x, y, e.r + 9, a0, a0 + PI2 / (e.muschel||e.d.ward||e.ward) * .7); } c.stroke(); } }
     for (const f of b.br) this.brutwesen(b, f, al);
     /* Dunkelheit mit Schattenwurf */
     const m = this.mc, q = .5, mw = this.mask.width, mh = this.mask.height, X = x => (ox + x * Z) * q, Y = y => (oy + y * Z) * q, R = L * Z * q * 1.12;
@@ -6069,6 +6643,7 @@ Object.assign(MERK, {
   orbit:{ eb:1, f:(c, R, t, f) => { const a = t * 6; druck(c, f, () => { c.beginPath(); c.arc(Math.cos(a) * R * 1.6, Math.sin(a) * R * 1.6, R * .26, 0, PI2); }); } }
 });
 Object.assign(GL.MERKNAME, { doppel:'Zwillingsring', faecher:'Fächerkerben', rueck:'Heckspitze', spirale:'Spiralband', salve:'Salvenstriche', kreuz:'Kreuzschnitt', kranz:'Perlenkranz', geschoss:'Kernring', nahkampf:'Klingen', schwarm:'Flosse', falle:'Sägezahn', ladung:'Ladebögen', strahl:'Lichtnadel', bumerang:'Sichel', orbit:'Trabant' });
+for(const [id,n] of GL.s4Extra)GL.MERKNAME[id]=n;
 SP.merkW = function(b){ return lookVon(b); };
 Object.assign(SP, {
   /* Ein Schuss der Waffe */
@@ -7294,7 +7869,7 @@ function karteHtml(o, i, akt, x){ const zu = x.preis !== undefined && !o.weg && 
 function streifen(o, i, akt, preis){ if (o.teil){ const T = o.teil; return karteHtml(o, i, akt, { f:FARBEN[T.s], cls:'teil ' + (T.s === 4 ? 'leg' : ''), bild:GL.teilUrl(T, 220), n:GL.teilDef(T).n, meta:teilMeta(T), lang:mk(T.t === 'k' ? GL.kernText(T.id, T.s) : GL.GEHAEUSE[T.id].t), kurz:GL.kurzTeil(T), preis, info:['t', T.t, T.id, T.s].join() }); }
   if (o.myth && mythDran() && OPT.fund !== 'aus') return `<div class="ka verdeckt" data-a="${akt}" data-i="${i}" style="--f:#174d4f"><button class="kart" tabindex="-1"><span class="kb"><img src="${GL.schlammUrl()}" alt=""></span><span class="wort"><strong>???</strong></span></button></div>`;
   const k = o.k, d = GL.def(k), t = k[0], [n, neu, alt] = danach(o), held = A.run ? A.run.held : null; const f = t === 's' || t === 'd' ? GL.MAECHTE[t === 's' ? d.m : d.m[0]].farbe : FARBEN[d.s]; const sel = t === 's' ? GL.SELTEN[o.q || 1] + ' Blessing' : t === 'd' ? 'Duo-Blessing' : t === 'a' ? GL.SELTEN[d.s] + ' ' + GL.AUGART[d.art].n : GL.SELTEN[d.s] + ' ' + artName[t];
-  return karteHtml(o, i, akt, { f, cls:t === 'a' && d.fluch ? 'fluch' : (t === 'g' || t === 'r' || t === 'a') && d.s === 4 ? 'leg' : d.s === 5 ? 'myth' : '', bild:GL.markeUrl(k, 220), n:d.n, neu:alt || t === 's' || n > 1 ? mn(neu.replace(/^(Stack|Level)\s.*→\s*(.*)$/, '$1 $2').replace(/^Power.*→\s*/, 'Power ')) : '', meta:sel, syn:synBilder(k, 4), lang:mk(GL.text(k, n, held)), kurz:GL.kurzText(k, n, held), preis, info:[k, n].join() }); }
+  return karteHtml(o, i, akt, { f, cls:t === 'a' && d.fluch ? 'fluch' : (t === 'g' || t === 'r' || t === 'a') && d.s === 4 ? 'leg' : d.s === 5 ? 'myth' : '', bild:GL.markeUrl(k, 220), n:d.n, neu:alt || t === 's' || n > 1 ? mn(neu.replace(/^(Stack|Level)\s.*→\s*(.*)$/, '$1 $2').replace(/^Power.*→\s*/, 'Power ')) : '', meta:sel+(t==='a'&&A.run?GL.s4Hint(A.run,k):''), syn:synBilder(k, 4), lang:mk(GL.text(k, n, held)), kurz:GL.kurzText(k, n, held), preis, info:[k, n].join() }); }
 /* Alle Optionen müssen ohne Scrollen ins Bild: erst enger setzen, dann den längsten Text gegen seine Kurzzeile tauschen. Nie wird ein Satz abgeschnitten.
    data-frei sagt, wie viele Bildhöhen Platz sind (Reward 1, Shop anderthalb) */
 function passe(){ const F = $('.fit'); if (!F) return; const m = $('.haupt'), bis = F.querySelector('.bis') || F, kl = $$('.fit .ka'), w = wenig(), st = ['eng', 'eng2', 'eng3'], d = A.run && A.run.d, P = A.passt; F.classList.remove(...st);
@@ -7310,7 +7885,7 @@ function teilStreifen(T, i, akt, o){ o = o || {}; const leg = T.s === 4, arm = o
 
 /* ---------- Kopf und Slots ---------- */
 const hpBalken = (hp, max, sh) => `<div class="hp ${hp / max < .35 ? 'tief' : ''}"><i style="transform:scaleX(${GL.clamp(hp / max, 0, 1)})"></i><i class="sch" style="transform:scaleX(0)"></i><span>${Math.ceil(hp)} / ${max}</span></div>`;
-function kopf(){ const r = A.run, S = GL.blatt(r), ak = GL.AKTE[GL.aktIdx(r)]; return `<header class="kopf">${hpBalken(r.hp, S.maxHp)}<button class="wert" data-a="info-licht" aria-label="Licht ${Math.round(S.licht)}">${sym('u:licht')}${GL.num(Math.round(S.licht))}</button><span class="wert">${sym('u:gold')}${r.gold}</span>${r.krone ? `<button class="wert krn" data-a="info-krone" aria-label="Krone des Grundes">${KRONE}</button>` : ''}<div class="ort">${r.hc ? `Hardcore Mode <small>Boss ${Math.min(GL.HC.bosse, r.hc.nr + 1)}/${GL.HC.bosse}, ${GL.tiefe(r)} m</small>` : `${esc(ak.n)} <small>${GL.aktName(r.akt)}${r.akt < GL.ACTS ? '/' + GL.ACTS : ''}, ${GL.tiefe(r)} m</small>`}</div><button class="menuek" data-a="menue">Menü</button></header>`; }
+function kopf(){ const r = A.run, S = GL.blatt(r), ak = GL.AKTE[GL.aktIdx(r)]; return `<header class="kopf">${hpBalken(r.hp, S.maxHp)}<button class="wert" data-a="info-licht" aria-label="Licht ${Math.round(S.licht)}">${sym('u:licht')}${GL.num(Math.round(S.licht))}</button><span class="wert">${sym('u:gold')}${r.gold}</span>${r.krone ? `<button class="wert krn" data-a="info-krone" aria-label="Krone des Grundes">${KRONE}</button>` : ''}<div class="ort">${r.hc ? `Hardcore Mode <small>Boss ${Math.min(GL.HC.bosse, r.hc.nr + 1)}/${GL.HC.bosse}, ${GL.tiefe(r)} m</small>` : `${esc(GL.ufer(r)?.[0]||ak.n)} <small>${GL.aktName(r.akt)}${r.akt < GL.ACTS ? '/' + GL.ACTS : ''}, ${GL.tiefe(r)} m</small>`}</div><button class="menuek" data-a="menue">Menü</button></header>`; }
 function platzHtml(o, it, i){ const d = it && GL.def(it.k); let pf = '';
   /* Season 3: Mods wirken über ihre Seite an der Waffe. Pfeil zur Waffe, darunter vor dem Schuss oder beim Treffer, ohne Verbindung blass */
   if (o[0] === 's' && it && it.k[0] === 'g' && A.run.aug && GL.MODSEITE[d.id]){ const m = GL.modsAnWaffe(A.run).find(x => x.i === i); pf = m ? `<i class="pfeil ${m.seite === 'l' ? 'r' : 'l'} an"></i><i class="seitez ${m.seite}">${m.seite === 'l' ? 'Schuss' : 'Treffer'}</i>` : '<i class="seitez aus">lose</i>'; }
@@ -7342,7 +7917,7 @@ const ANS = {
     return `<main class="haupt heldenwahl"><div class="reihen"><div class="helden"><div class="hinten">${alle.filter(ban).map(bild).join('')}</div><div class="vorn">${alle.filter(x => !ban(x)).map(bild).join('')}</div></div><div class="steck"><h2>${H.n}${(konto.k.hc || []).includes(h) ? `<span class="hctitel">${KRONE}Hardcore bezwungen</span>` : ''}</h2><p class="rolle">${mk(H.rolle + ', ' + H.hp + ' HP')}</p><p class="txt er">${mk(H.spiel)}</p><p class="txt">${mk(GL.heldText(H))}</p><div class="start">${ding('w:' + H.waffe)}<p class="txt"><b>${w.n}</b><br>${mk(GL.BASIS[H.waffe].t)}</p>${ding('g:' + H.geraet)}<p class="txt"><b>${g.n}</b><br>${mk(wenig() ? GL.kurzText('g:' + H.geraet, 1, h) : GL.text('g:' + H.geraet, 1, h))}</p></div>${UI.charmWahl ? UI.charmWahl(da) : ''}${fuss}</div></div></main>`; },
   belohnung(){ const r = A.run, d = r.d, startig = d.art === 'start' || d.art === 'startaug'; let t, s = ''; if (d.art === 'startaug'){ t = 'Gabe und Start-Augment'; s = 'Wähle zuerst deine Gabe. Mit dem Augment bestätigst du beides.'; } else if (d.art === 'fluch'){ t = 'Das schwarze Licht'; s = 'Ein Fluch macht dich stärker und kostet dich Max HP, solange du ihn trägst.'; } else if (d.art.startsWith('aug:')){ t = 'Elite Loot: ' + GL.AUGART[d.art.slice(4)].n; } else if (d.art === 'start'){ t = 'Dein erstes Blessing'; s = 'Es gibt deinem Build eine Richtung.'; } else if (d.art.startsWith('segen:')){ const m = GL.MAECHTE[d.art.slice(6)]; t = `${m.n}, ${m.titel}`; s = m.spruch; } else if (d.art === 'boss') t = 'Boss Loot'; else t = d.typ === 'elite' ? 'Elite Loot' : d.art === 'relikt' ? 'Such dir ein Relic aus' : 'Such dir einen Mod aus';
     const p = startig ? 0 : GL.wurfPreis(r), alles = GL.nimmtAlles(r);
-    return `${kopf()}<main class="haupt rew"><div class="fit"><div class="kzeile"><h2>${t}</h2>${d.gold ? `<b>+${d.gold} ${mk('Gold')}</b>` : ''}</div>${d.art==='startaug'?gabenWahl(r):''}<div class="zls">${d.teil && d.typ!=='elite' ? kernZeile(d.teil) : ''}${d.pakt ? `<button class="zl" data-a="mehr" data-i="${d.pakt},1"><img src="${GL.markeUrl(d.pakt, 120)}" alt=""><span>Pakt: <b>${GL.def(d.pakt).n}</b></span><i>i</i></button>` : ''}${alles ? `<button class="zl" data-a="mehr" data-i="r:truhe,1"><img src="${GL.markeUrl('r:truhe', 120)}" alt=""><span><b>Truhe:</b> Du bekommst alle Optionen</span><i>i</i></button>` : ''}</div><div class="karten n${d.opt.length}">${d.opt.map((o, i) => streifen(o, i, 'nimm')).join('')}</div>${startig ? '<div class="bis"></div>' : `<div class="knoepfe bis">${alles ? '<button class="knopf" data-a="nimm" data-i="0">Alles nehmen</button>' : ''}<button class="knopf leise" data-a="wurf" ${r.gold < p ? 'disabled' : ''}>${mn(p ? `Reroll, ${p} Gold` : 'Reroll, gratis')}</button><button class="knopf leise" data-a="lassen">${mn(`Skip, +${GL.skipGold(r)} Gold`)}</button></div>`}</div>${s ? `<p class="spruch er">${s}</p>` : ''}${d.art === 'startaug' ? hinweis('startaug', 'Augments verändern deine Waffe. Gleiche stapeln sich. Die eigene Form bleibt, zwei weitere verbinden sich.') : d.art === 'start' ? hinweis('start', 'Tippe ein Blessing an. Wenn du später zwei Mächte mischst, können Duo-Blessings droppen.') : hinweis('reihe', A.run && A.run.aug ? 'Mods links der Waffe wirken vor dem Schuss, rechts beim Treffer, und nur ohne Lücke zur Waffe. Zum Umhängen ziehen oder zwei Slots antippen.' : 'Mods wirken auf ihre Nachbarn. Ist der Keil gelb, sitzt der Mod richtig. Zum Umhängen ziehen oder zwei Slots antippen.')}${startig ? '' : schadenHtml()}</main>${dock()}`; },
+    return `${kopf()}<main class="haupt rew"><div class="fit"><div class="kzeile"><h2>${t}</h2>${d.gold ? `<b>+${d.gold} ${mk('Gold')}</b>` : ''}</div>${d.art==='startaug'?gabenWahl(r):''}<div class="zls">${d.teil && d.typ!=='elite' ? kernZeile(d.teil) : ''}${d.pakt ? `<button class="zl" data-a="mehr" data-i="${d.pakt},1"><img src="${GL.markeUrl(d.pakt, 120)}" alt=""><span>Pakt: <b>${GL.def(d.pakt).n}</b></span><i>i</i></button>` : ''}${alles ? `<button class="zl" data-a="mehr" data-i="r:truhe,1"><img src="${GL.markeUrl('r:truhe', 120)}" alt=""><span><b>Truhe:</b> Du bekommst alle Optionen</span><i>i</i></button>` : ''}</div><div class="karten n${d.opt.length}">${d.opt.map((o, i) => streifen(o, i, 'nimm')).join('')}</div>${startig ? '<div class="bis"></div>' : `<div class="knoepfe bis">${alles ? '<button class="knopf" data-a="nimm" data-i="0">Alles nehmen</button>' : ''}<button class="knopf leise" data-a="wurf" ${r.gold < p ? 'disabled' : ''}>${mn(p ? `Reroll, ${p} Gold` : 'Reroll, gratis')}</button><button class="knopf leise" data-a="lassen">${mn(`Skip, +${GL.skipGold(r)} Gold`)}</button></div>`}</div>${s ? `<p class="spruch er">${s}</p>` : ''}${d.art === 'startaug' ? hinweis('startaug', 'Augments verändern deine Waffe. Deine Waffe bleibt erhalten. Kombiniere Muster, Flug und Haken.') : d.art === 'start' ? hinweis('start', 'Tippe ein Blessing an. Wenn du später zwei Mächte mischst, können Duo-Blessings droppen.') : hinweis('reihe', A.run && A.run.aug ? 'Mods links der Waffe wirken vor dem Schuss, rechts beim Treffer, und nur ohne Lücke zur Waffe. Zum Umhängen ziehen oder zwei Slots antippen.' : 'Mods wirken auf ihre Nachbarn. Ist der Keil gelb, sitzt der Mod richtig. Zum Umhängen ziehen oder zwei Slots antippen.')}${startig ? '' : schadenHtml()}</main>${dock()}`; },
   karte(){ return `${kopf()}<main class="haupt" id="kartenfeld">${hinweis('leiste', 'Am Rand stehen deine Stats und alles, was du gefunden hast. Antippen erklärt es.')}${A.run.hc ? hcSchacht() : schacht()}</main>${dock()}`; },
   laden(){ const r = A.run, d = r.d, S = GL.blatt(r), hp = GL.heilPreis(r), wp = GL.ladenWurfPreis(r), kt = r.teile.filter(T => T.t === 'k');
     /* Regale: das Seltenste zuerst, bei gleicher Seltenheit das Teuerste. Der Index zeigt weiter auf d.waren */
@@ -7351,12 +7926,16 @@ const ANS = {
     return `${kopf()}<main class="haupt shop"><div class="fit" data-frei="1.49"><div class="lk"><img src="${GL.szene('laden')}" alt=""><h2>Shop</h2><p class="er">„Alles gesunken, alles geprüft, nichts umtauschbar.“</p></div><div class="dl">${dienst('heilen', 'u:herz', 'Heal', `${Math.round(30 * S.heil)} % ${mn('HP')}, <em>${hp} G</em>`, r.gold < hp || r.hp >= S.maxHp)}${dienst('schleifen', 'u:auf', 'Upgrade', mn('+1 Level'))}${dienst('ladenwurf', 'u:wurf', 'Reroll', `<em>${wp} G</em>`, r.gold < wp)}${r.aug ? '' : dienst('tauschen', 'u:kern', 'Tauschen', kt.length ? `${mn('Kern')}, ab <em>${Math.min(...kt.map(T => GL.tauschPreis(r, T.s)))} G</em>` : mn('Kein loser Kern'), !kt.length)}</div><div class="rgs">${regal('Waffen', w => w.k && w.k[0] === 'w')}${regal('Kerne', w => w.teil, 'r1')}${regal('Augments', w => w.k && w.k[0] === 'a', 'r1')}${regal('Relics', w => w.k && w.k[0] === 'r', 'r2')}${regal('Mods', w => w.k && w.k[0] === 'g', 'r3')}${regal('Blessing', w => w.k && (w.k[0] === 's' || w.k[0] === 'd'), 'r4')}</div><div class="knoepfe bis"><button class="knopf" data-a="verlassen">Shop verlassen</button></div></div></main>${dock()}`; },
   rast(){ const r = A.run, d = r.d, S = GL.blatt(r), v = Math.min(S.maxHp - r.hp, GL.rastHeilt(r, S.maxHp)); return `${kopf()}<main class="haupt"><div class="bild"><img src="${GL.szene('rast')}" alt=""></div><div class="kopfzeile"><h2>Rest</h2><p ${d.fertig ? '' : 'class="er"'}>${d.fertig ? mk(d.fertig) : 'Hier ist es trocken. Der Ofen reicht für eine Sache.'}</p></div>${d.fertig ? `<div class="knoepfe"><button class="knopf" data-a="verlassen">Weiter</button></div>` : `<div class="wahlen"><button class="wahl" data-a="ruhe"><strong>Ausruhen</strong><span>${mk('Heilt 40 % deiner Max HP')} (+${Math.round(v)} ${mk('HP')})</span></button><button class="wahl" data-a="schmiede"><strong>${mn('Upgrade')}</strong><span>${mk('Ein Item deiner Wahl: +1 Level')}</span></button><button class="wahl" data-a="gebet" ${Object.keys(r.boons).length ? '' : 'aria-disabled="true"'}><strong>Beten</strong><span>${mk('Ein Blessing deiner Wahl: +1 Power')}</span></button></div>`}</main>${dock()}`; },
   ereignis(){ const r = A.run, e = GL.ereignis(r), fertig = r.d.erg !== null; return `${kopf()}<main class="haupt"><div class="bild"><img src="${GL.szene(e.bild)}" alt=""></div><div class="kopfzeile"><h2>${esc(e.n)}</h2><p ${fertig ? '' : 'class="er"'}>${fertig ? mk(r.funde.length ? r.d.erg.replace(/Du bekommst: .*$/, '') : r.d.erg) : esc(e.t)}</p></div>${fertig && r.d.teil ? fundHtml(r.d.teil) : ''}${fertig && r.d.augNeu ? augFundHtml(r.d.augNeu) : ''}${fertig ? `<div class="knoepfe"><button class="knopf" data-a="verlassen">Weiter</button></div>` : `<div class="wahlen">${e.w.map((w, i) => `<button class="wahl" data-a="ereignis" data-i="${i}" ${w.wenn && !w.wenn(r) ? 'aria-disabled="true"' : ''}><strong>${esc(w.t)}</strong><span>${mk(w.e)}</span></button>`).join('')}</div>`}</main>${dock()}`; },
-  wrack(){ const r = A.run, d = r.d, T = d.tiefe, vor = !d.wahl, zu = r.funde.length > 0 || A.taucht, N = WRACKT[T], f = d.fund, hat = !!f, min = f ? f.s : 1, name = f ? f.aug ? GL.def(f.aug).n : GL.SELTEN[f.s] + ' ' + GL.GEHAEUSE[f.id].n : ''; return `${kopf()}<main class="haupt wrackseite t${T}"><div class="bild"><canvas data-buehne="wrack"></canvas></div><div class="kopfzeile"><h2>${N[0]}</h2><p>${vor && T ? mk('Dein rostiger Schlüssel passt in die Luke. Der Tauchgang in Tiefe 2 ist gratis.') : T === 1 ? mk(r.aug ? N[1].replace('zwei Gehäuse', 'zwei Augments') : N[1]) : N[1]}</p></div>${!vor ? '' : r.aug ? hinweis('wrackaug', 'Hier findest du Augments für deine Waffe. Je tiefer du tauchst, desto seltener wird der Fund, ganz unten liegen auch Flüche. Jeder Tauchgang kostet HP.') : hinweis('wrack', 'Hier findest du Gehäuse. Zusammen mit einem Kern baust du daraus an der Werkbank eine Waffe. Je tiefer du tauchst, desto seltener wird der Fund, aber jeder Tauchgang kostet HP.')}${d.kern && T === d.start + 1 ? fundHtml(d.kern, 'Daneben lag ein Kern') : ''}${!vor ? `<div class="drucke regal paar">${d.wahl.map((x, i) => zu ? `<div class="streifen schlamm" aria-hidden="true"><img class="druck" src="${GL.schlammUrl()}" alt=""><span class="wort"><strong>Noch im Schlamm</strong></span></div>` : x.aug ? augStreifen(x, i, 'wrackNimm', { an:hat && f.aug === x.aug && d.wahl.indexOf(f) === i || hat && f.aug === x.aug && d.wahl.findIndex(y => y.aug === f.aug) === i }) : teilStreifen(x, i, 'wrackNimm', { an:hat && f.id === x.id })).join('')}</div>` : ''}${T < 3 ? plan(T + 1, min, name) : ''}<div class="knoepfe">${!vor ? `<button class="knopf" data-a="auftauchen" ${hat && !zu ? '' : 'disabled'}>${hat && !zu ? 'Auftauchen mit ' + name : r.aug ? 'Wähle ein Augment' : 'Wähle ein Gehäuse'}</button>` : ''}${T < 3 ? `<button class="knopf ${!vor ? 'leise' : ''}" data-a="tauchen" ${!vor && !hat || zu ? 'disabled' : ''}>${!vor ? 'Aufgeben und tiefer tauchen' : 'Hinabtauchen'}, −${vor && d.start ? 0 : GL.wrackKosten(r, T + 1)} ${mn('HP')}</button>` : ''}${!vor ? '' : '<button class="knopf leise" data-a="auftauchen">Vorbeischwimmen</button>'}</div></main>${dock()}`; },
+  wrack(){if(A.run.d.bergung || !A.run.d.wahl){
+ const r=A.run,d=r.d,t=d.tiefe,f=d.fund,preis=!d.wahl&&d.start?0:t<3?GL.wrackKosten(r,t+1):0;
+ const cards=(d.wahl||[]).map((x,i)=>'<button class="knopf '+(f&&(f.aug||f.n)===(x.aug||x.n)?'an':'')+'" data-a="wrackNimm" data-i="'+i+'">'+(x.aug?ding(x.aug)+esc(GL.def(x.aug).n)+'<small>'+esc(GL.kurzText(x.aug,1)+GL.s4Hint(r,x.aug))+'</small>':'+'+(x.g||x.hp||x.p)+(x.p?' %':'')+' '+x.n)+'</button>').join('');
+ return kopf()+'<main class="haupt"><h2>Wrack · '+t+' / 3</h2><p class="txt">'+(r.tiefFund?'Suche Gold, Max HP oder Damage.':'Einmal pro Run liegt auf Tiefe 3 ein Augment. Beim Abtauchen verlierst du den letzten Fund.')+'</p><div class="knoepfe">'+cards+'</div><div class="knoepfe"><button class="knopf" data-a="auftauchen" '+(d.wahl&&!f?'disabled':'')+'>'+(f?'Bergen':'Vorbeischwimmen')+'</button>'+(t<3?'<button class="knopf leise" data-a="tauchen" '+(d.wahl&&!f?'disabled':'')+'>Tiefer · −'+preis+' HP</button>':'')+'</div></main>'+dock();
+} const r = A.run, d = r.d, T = d.tiefe, vor = !d.wahl, zu = r.funde.length > 0 || A.taucht, N = WRACKT[T], f = d.fund, hat = !!f, min = f ? f.s : 1, name = f ? f.aug ? GL.def(f.aug).n : GL.SELTEN[f.s] + ' ' + GL.GEHAEUSE[f.id].n : ''; return `${kopf()}<main class="haupt wrackseite t${T}"><div class="bild"><canvas data-buehne="wrack"></canvas></div><div class="kopfzeile"><h2>${N[0]}</h2><p>${vor && T ? mk('Dein rostiger Schlüssel passt in die Luke. Der Tauchgang in Tiefe 2 ist gratis.') : T === 1 ? mk(r.aug ? N[1].replace('zwei Gehäuse', 'zwei Augments') : N[1]) : N[1]}</p></div>${!vor ? '' : r.aug ? hinweis('wrackaug', 'Hier findest du Augments für deine Waffe. Je tiefer du tauchst, desto seltener wird der Fund, ganz unten liegen auch Flüche. Jeder Tauchgang kostet HP.') : hinweis('wrack', 'Hier findest du Gehäuse. Zusammen mit einem Kern baust du daraus an der Werkbank eine Waffe. Je tiefer du tauchst, desto seltener wird der Fund, aber jeder Tauchgang kostet HP.')}${d.kern && T === d.start + 1 ? fundHtml(d.kern, 'Daneben lag ein Kern') : ''}${!vor ? `<div class="drucke regal paar">${d.wahl.map((x, i) => zu ? `<div class="streifen schlamm" aria-hidden="true"><img class="druck" src="${GL.schlammUrl()}" alt=""><span class="wort"><strong>Noch im Schlamm</strong></span></div>` : x.aug ? augStreifen(x, i, 'wrackNimm', { an:hat && f.aug === x.aug && d.wahl.indexOf(f) === i || hat && f.aug === x.aug && d.wahl.findIndex(y => y.aug === f.aug) === i }) : teilStreifen(x, i, 'wrackNimm', { an:hat && f.id === x.id })).join('')}</div>` : ''}${T < 3 ? plan(T + 1, min, name) : ''}<div class="knoepfe">${!vor ? `<button class="knopf" data-a="auftauchen" ${hat && !zu ? '' : 'disabled'}>${hat && !zu ? 'Auftauchen mit ' + name : r.aug ? 'Wähle ein Augment' : 'Wähle ein Gehäuse'}</button>` : ''}${T < 3 ? `<button class="knopf ${!vor ? 'leise' : ''}" data-a="tauchen" ${!vor && !hat || zu ? 'disabled' : ''}>${!vor ? 'Aufgeben und tiefer tauchen' : 'Hinabtauchen'}, −${vor && d.start ? 0 : GL.wrackKosten(r, T + 1)} ${mn('HP')}</button>` : ''}${!vor ? '' : '<button class="knopf leise" data-a="auftauchen">Vorbeischwimmen</button>'}</div></main>${dock()}`; },
   kampf(){ const r = A.run; return `<div class="kh"><div class="z1">${hpBalken(r.hp, GL.blatt(r).maxHp)}<div class="tempo" role="group" aria-label="Speed">${[1,2,4].map(t => `<button data-a="tempo" data-i="${t}" class="${OPT.tempo === t ? 'an' : ''}">${t}×</button>`).join('')}</div><button class="menuek pausek" data-a="pause" aria-label="Pause">${sym('u:pause')}</button></div>${r.aug ? `<div class="wname ${META.ziele.includes('syn60') ? 'allfeuer' : ''}">${esc(GL.waffenName(r))}</div>` : ''}<div class="gabenleiste"><span>${esc(GL.RAUMART[r.d.variante]?.n||GL.HELDEN[r.held].n)}</span><b id="gabe"></b></div><div class="z2"><div class="welle" id="kw"></div>${OPT.dps ? `<button class="dps" data-a="dps" aria-label="DPS, antippen für Details"><span>DPS</span><b>0</b><span>Best</span><b>0</b></button>` : ''}</div><div class="boss" id="kb" hidden><div class="nm"><span></span><small></small></div><div class="bb"><i></i></div><div class="bs" aria-label="Effekte auf dem Boss"></div><div class="bz"><div class="absicht"><i></i><span class="sy"></span><span class="tx"></span></div><em></em></div></div></div><div id="meld"></div><div class="kd"><div class="reihe">${r.slots.map((s, i) => `<div class="platz" data-k="${i}"><span class="ding ${s ? '' : 'leer'}">${s ? `<img src="${bildUrl(s)}" alt="">` : ''}<span class="cd"><i></i></span></span><div class="anteil"><i></i></div></div>`).join('')}</div></div>`; },
   tot(){ const r = A.run; return `<main class="haupt ende"><div class="kopfzeile"><h2>${r.hc && r.hc.sieg ? 'Hardcore bezwungen' : 'Game Over'}</h2><p>${r.hc && r.hc.sieg ? mk(`Alle ${GL.HC.bosse} Hardcore-Bosse in ${zeitText(GL.hcZeit(r))} Kampfzeit.`) : r.hcFertig ? mk(`Hardcore Mode bezwungen in ${zeitText(GL.hcZeit(r))} Kampfzeit, danach bis ${GL.tiefe(r)} m im Endless Mode.${r.d && r.d.von ? ' ' + GL.GEGNER[r.d.von].n + ' hat dein Licht gelöscht.' : ''}`) : r.hc ? mk(`Hardcore Mode: ${r.hc.nr} von ${GL.HC.bosse} Bossen besiegt.${r.d && r.d.von ? ' ' + GL.GEGNER[r.d.von].n + ' hat dein Licht gelöscht.' : ''} Alles vom Sieg bleibt dir.`) : r.gewonnen ? 'Du hattest den Run schon gewonnen und bist trotzdem weitergegangen.' : r.d && r.d.von ? esc(GL.GEGNER[r.d.von].n) + ' hat dein Licht gelöscht.' : 'Dein Licht ist aus.'}</p></div>${UI.abrechnung()}<div class="abrh rbh">${UI.rangBox ? UI.rangBox() : ''}</div>${bilanz('<button class="knopf" data-a="nochmal">New Run</button><button class="knopf leise" data-a="titel">Zum Titel</button>')}</main>`; },
   sieg(){ return `<main class="haupt ende"><div class="kopfzeile"><h2>Der Grundlose ist besiegt</h2><p style="color:#ffc23d">600 m · ${esc(GL.HELDEN[A.run.held].n)} · ${esc(GL.waffenName(A.run))}</p><p class="er">Sein Herz schweigt. Zum ersten Mal seit Jahrhunderten fällt Licht auf den Meeresgrund. Im Endless Mode zählt jeder Fund doppelt, und die Gegner skalieren ohne Ende. Im Hardcore Mode kommen alle fünf Bosse noch einmal, direkt hintereinander und viel stärker.</p></div>${UI.abrechnung()}<div class="abrh rbh">${UI.rangBox ? UI.rangBox() : ''}</div>${bilanz('<button class="knopf" data-a="endlos">Endless Mode</button><button class="knopf hck" data-a="hardcore">Hardcore Mode</button><button class="knopf leise" data-a="beenden">Run beenden</button>')}</main>`; },
   /* Hardcore Mode: Atempause zwischen zwei Bossen und der Sieg über alle fünf */
-  atem(){ const r = A.run, v = GL.hcHeilt(r), nr = r.hc.nr, B = GL.GEGNER[GL.hcBoss(r)], H = GL.HC, C = GL.hcChampText(GL.hcChamp(r, nr)); return `${kopf()}<main class="haupt atem"><div class="kopfzeile"><h2>Atempause</h2><p class="er">${mk(`${GL.GEGNER[GL.AKTE[nr - 1].boss].n} liegt, ${nr} von ${H.bosse}. Als Nächstes kommt ${B.n}${C ? `, als Champion ${C[0]}: ${C[1]}` : '.'} Wähle eins.`)}</p></div><div class="wahlen"><button class="wahl" data-a="atemHeil"><strong>Heilen</strong><span>${mk(`Heilt ${Math.round(H.atemHeil * 100)} % deiner Max HP`)} (+${v} ${mk('HP')})</span></button><button class="wahl" data-a="atemStufe"><strong>${mn('Upgrade')}</strong><span>${mk('Ein Item deiner Wahl: +1 Level')}</span></button><button class="wahl" data-a="atemLoot"><strong>${mn('Boss Loot')}</strong><span>${mk(A.run.aug ? '1 aus 3 Augments, mindestens Epic' : '1 aus 3 Relics, mindestens Epic')}</span></button></div><p class="leise atemnote">${mk('Sonst gibt es im Hardcore Mode keine Heilung.')}</p></main>${dock()}`; },
+  atem(){ const r = A.run, v = GL.hcHeilt(r), nr = r.hc.nr, B = GL.GEGNER[GL.hcBoss(r)], H = GL.HC, C = GL.hcChampText(GL.hcChamp(r, nr)); return `${kopf()}<main class="haupt atem"><div class="kopfzeile"><h2>Atempause</h2><p class="er">${mk(`${GL.GEGNER[r.karte.kn['h'+(nr-1)].boss].n} liegt, ${nr} von ${H.bosse}. Als Nächstes kommt ${B.n}${C ? `, als Champion ${C[0]}: ${C[1]}` : '.'} Wähle eins.`)}</p></div><div class="wahlen"><button class="wahl" data-a="atemHeil"><strong>Heilen</strong><span>${mk(`Heilt ${Math.round(H.atemHeil * 100)} % deiner Max HP`)} (+${v} ${mk('HP')})</span></button><button class="wahl" data-a="atemStufe"><strong>${mn('Upgrade')}</strong><span>${mk('Ein Item deiner Wahl: +1 Level')}</span></button><button class="wahl" data-a="atemLoot"><strong>${mn('Boss Loot')}</strong><span>${mk(A.run.aug ? '1 aus 3 Augments, mindestens Epic' : '1 aus 3 Relics, mindestens Epic')}</span></button></div><p class="leise atemnote">${mk('Sonst gibt es im Hardcore Mode keine Heilung.')}</p></main>${dock()}`; },
   hcsieg(){ const r = A.run; return `<main class="haupt ende hcende"><div class="kopfzeile"><h2>Hardcore bezwungen</h2><p class="er">${mk(`Alle fünf noch einmal, und alle fünf liegen. Kampfzeit zusammen: ${zeitText(GL.hcZeit(r))}.`)}</p>${hcZeiten(r)}${r.eigen ? `<p class="leise">${mk('Eigener Seed: keine Belohnungen und kein Eintrag im Leaderboard.')}</p>` : ''}</div>${UI.abrechnung()}<div class="abrh rbh">${UI.rangBox ? UI.rangBox() : ''}</div><p class="er hcweiter">${mk(`Du kannst im Endless Mode weitergehen, so weit du kommst. Dafür bekommst du volle HP, einen Boss Loot und die Krone des Grundes bis zum Ende des Runs: ×${GL.HC.krone.dmg} Damage, +${Math.round(GL.HC.krone.hp * 100)} % Max HP, Enrage ${GL.HC.krone.flut} s später. Stirbst du, ist der Run vorbei.`)}</p>${bilanz('<button class="knopf hck" data-a="hcEndlos">Endless Mode</button><button class="knopf leise" data-a="beenden">Run beenden</button>')}</main>`; }
 };
 function bilanz(kn){ const r = A.run, L = r.log, t = Math.round(L.zeit); return `<p class="meter">${GL.tiefe(r)}<small>m tief</small></p><p class="stats"><b>${L.kills}</b> Kills in <b>${L.kaempfe}</b> Kämpfen und <b>${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}</b> Minuten.<br>Best Hit <b>${fmt(L.maxHit)}</b>, Total Damage <b>${fmt(L.dmg)}</b>${fmt(L.dmg).endsWith('.') ? '' : '.'}</p><div class="knoepfe">${kn}</div><h3>${r.aug ? esc(GL.waffenName(r)) : 'Dein Build'}</h3><div class="gitter klein">${r.slots.filter(x => x).map(s => `<button data-k="${s.k}" data-n="${s.l}"${qA(s)}>${ding(s, s.l)}</button>`).join('')}${alleFunde()}</div><p class="leise">${GL.HELDEN[r.held].n}, Seed ${esc(r.saatText)}</p>`; }
@@ -7368,7 +7947,7 @@ function schadenHtml(){ const z = A.run.zuletzt; if (!z) return ''; const s = Ob
 
 /* ---------- Map: ein Schacht, pro Stockwerk ein Raum ---------- */
 const TYP = { kampf:'Fight', elite:'Elite', laden:'Shop', ereignis:'Event', rast:'Rest', boss:'Boss', wrack:'Wrack' };
-const lohnKurz = l => l.startsWith('aug:') ? 'Augment: ' + GL.AUGART[l.slice(4)].n : l === 'boss' && A.run && A.run.aug ? 'Augment ab Epic, 60 % Heal' : l === 'relikt' ? 'Relic' : l === 'geraet' ? 'Mod' : l === 'boss' ? 'Epic Relic, 60 % Heal' : 'Blessing: ' + GL.MAECHTE[l.slice(6)].n;
+const lohnKurz = l => l.startsWith('aug:') ? 'Augment: ' + GL.AUGART[l.slice(4)].n : l === 'boss' && A.run && A.run.aug ? 'Beute nach Wahl, 60 % Heal' : l === 'relikt' ? 'Relic' : l === 'geraet' ? 'Mod' : l === 'boss' ? 'Epic Relic, 60 % Heal' : 'Blessing: ' + GL.MAECHTE[l.slice(6)].n;
 const lohnT = l => l.startsWith('aug:') ? 'Augment nach Wahl · '+GL.AUGART[l.slice(4)].n : l === 'relikt' ? '1 aus 3 Relics' : l === 'geraet' ? '1 aus 3 Mods' : l === 'boss' ? '1 aus 3 Epic oder Legendary Relics, dazu 60 % Heal' : `1 aus 3 Blessings von ${GL.MAECHTE[l.slice(6)].n}`;
 const RAUMT = { laden:'Shoppen und heilen', ereignis:'Was passiert, siehst du drinnen', rast:'Heal, Upgrade oder Beten', get wrack(){ return A.run && A.run.aug ? 'Augments, tief unten auch Flüche' : 'Gehäuse für neue Waffen'; } };
 /* Wrack: Name und Text je Tiefe */
@@ -7390,22 +7969,22 @@ function bogenSvg(id, B, H, f1, f2, pal){ const R = new GL.Rng(GL.hash('tor', id
   for (let i = 0; i < 9; i++){ const x = cx - rx + 7 + i * 4.6, y = H - 4 - i * 1.2; s += `<path d="M${z(x)} ${z(y)}l${z(R.r(5, 9))} ${z(-R.r(10, 24))}" stroke="${T}" stroke-opacity=".28" stroke-width="2.2" stroke-linecap="round"/>`; }
   return s + '</svg>'; }
 const leiterSvg = '<svg class="leiter" viewBox="0 0 30 26" aria-hidden="true"><path d="M6 -3L5 30M24 -3L25 30M5 4H25M5 12H25M5 20H25" stroke="#04141a" stroke-width="8" fill="none"/><path d="M6 -3L5 30M24 -3L25 30M5 4H25M5 12H25M5 20H25" stroke="#8dbbad" stroke-width="3.4" fill="none"/></svg>';
-function schacht(){ const r = A.run, m = r.karte, kn = Object.values(m.kn), da = GL.erreichbar(r).map(i => m.kn[i]), z0 = da[0].z, pal = AKTF[GL.aktIdx(r)], boss = GL.GEGNER[GL.AKTE[GL.aktIdx(r)].boss], zumBoss = z0 === m.reihen, rest = m.reihen - z0, flach = innerHeight < 560;
+function schacht(){ const r = A.run, m = r.karte, kn = Object.values(m.kn), da = GL.erreichbar(r).map(i => m.kn[i]), z0 = da[0].z, pal = AKTF[GL.aktIdx(r)], boss = GL.GEGNER[GL.boss4(r)], zumBoss = z0 === m.reihen, rest = m.reihen - z0, flach = innerHeight < 560;
   const kz = k => k.aug ? '<i class="augzeichen" title="Augment · '+GL.AUGART[k.aug].n+'"><img src="'+GL.markeUrl(AUGLOHN[k.aug],96)+'" alt=""></i>' : '';
-  const raumName=k=>GL.RAUMART[k.variante]?.n||TYP[k.typ];
+  const raumName=k=>k.furt?GL.branches[k.furt-1][0]:GL.RAUMART[k.variante]?.n||TYP[k.typ];
   const tor = k => { const bo = k.typ === 'boss', rot = bo || k.typ === 'elite', n = da.length; return `<button class="tuer ${k.typ} ${k.variante?'sonder':''}" data-a="betrete" data-i="${k.id}">${bogenSvg(k.id + r.akt, bo ? 250 : n > 2 ? 124 : 150, bo ? (flach ? 170 : 210) : flach ? (n > 2 ? 136 : 150) : 190, rot ? '#ff5340' : '#ffc23d', rot ? '#d93a28' : '#f0a51f', pal)}<span class="drin">${bo ? `<canvas data-fig="${boss.id}" width="420" height="420" data-s=".6"></canvas>` : `<span class="zei">${sym('u:' + k.typ)}</span>`}<strong>${bo ? esc(boss.n) : mn(raumName(k))}</strong>${k.lohn ? `<span class="lohn">${bo ? '' : `<span class="lb">${k.aug?kz(k):'<i>'+lohnBild(k.lohn)+'</i>'}</span>`}<span>${mn(lohnKurz(k.lohn))}</span></span>` : `<span class="lohn"><span>${mn(RAUMT[k.typ])}</span></span>`}</span></button>`; };
   const raum = k => `<button class="raum ${k.typ} ${k.variante?'sonder':''}" data-r="${k.id}" aria-label="${TYP[k.typ]}${k.lohn ? ', Reward: ' + lohnKurz(k.lohn) : ''}${k.variante?', '+raumName(k):''}">${sym('u:' + k.typ)}<span>${raumName(k)}</span>${k.lohn && !k.lohn.startsWith('aug:') ? `<i>${lohnBild(k.lohn)}</i>` : ''}${kz(k)}</button>`;
   let tief = ''; for (let z = z0 + 1; z < m.reihen; z++){ const l = kn.filter(k => k.z === z).sort((a, b) => a.s - b.s); tief += `<div class="etage e${l.length}" style="--x:${12 + GL.hash(r.seed, 'leiter', r.akt, z) % 74}%">${leiterSvg}${l.map(raum).join('')}</div>`; }
   if (!zumBoss) tief += `<div class="etage tiefst" style="--x:48%">${leiterSvg}<button class="raum boss" data-r="boss"><canvas data-fig="${boss.id}" width="240" height="240" data-s=".58"></canvas><span>Boss: ${esc(boss.n)}</span></button></div>`;
-  return `<div class="schacht" style="--w0:${pal[0]};--w1:${pal[1]};--w2:${pal[2]}"><section class="oberer"><div class="podest"><canvas data-fig="${r.held}" width="260" height="260" data-s=".8"></canvas><div><h2>${zumBoss ? 'Der Boss wartet' : r.pos === null ? 'Wähle eine Tür' : 'Nächste Tür'}</h2><p>${zumBoss ? mk(r.akt < GL.ACTS - 1 ? 'Danach geht es in den nächsten Act.' : r.akt < GL.ACTS ? 'Besiegst du ihn, hast du den Run gewonnen.' : 'Danach geht es im Endless Mode weiter.') : mk(`Noch ${mz(rest, 'Raum', 'Räume')} bis zum Boss. Jede Tür führt weiter nach unten.`)}</p>${r.weg.length ? `<p class="spur" aria-label="Bisher besucht">${r.weg.map(i => sym('u:' + (m.kn[i] || { typ:'kampf' }).typ)).join('')}</p>` : ''}</div></div><div class="tueren n${da.length}">${da.sort((a, b) => a.s - b.s).map(tor).join('')}</div></section>${tief ? `<section class="tiefer" aria-label="Weiter unten">${tief}</section>` : ''}</div>`; }
+  return `<div class="schacht" style="--w0:${pal[0]};--w1:${pal[1]};--w2:${pal[2]}"><section class="oberer"><div class="podest"><canvas data-fig="${r.held}" width="260" height="260" data-s=".8"></canvas><div><h2>${zumBoss ? 'Der Boss wartet' : r.pos === null ? 'Wähle eine Tür' : 'Nächste Tür'}</h2><p>${esc(GL.tides[GL.tide4(r)][0])} · ${esc(GL.tides[GL.tide4(r)][2])}</p>${r.weg.length ? `<p class="spur" aria-label="Bisher besucht">${r.weg.map(i => sym('u:' + (m.kn[i] || { typ:'kampf' }).typ)).join('')}</p>` : ''}</div></div><div class="tueren n${da.length}">${da.sort((a, b) => a.s - b.s).map(tor).join('')}</div></section>${tief ? `<section class="tiefer" aria-label="Weiter unten">${tief}</section>` : ''}</div>`; }
 /* Hardcore-Map: ein einziger Weg mit fünf Boss-Türen, rot und schwarz gedruckt */
 const zeitText = s => GL.num(Math.round(s * 10) / 10) + ' s';
-const hcZeiten = r => { const H = GL.hcDaten(r); return H && H.zeit.length ? `<p class="hczeit" aria-label="Kampfzeiten">${H.zeit.map((s, i) => `<span>${esc(GL.GEGNER[GL.AKTE[i].boss].n)} <b>${zeitText(s)}</b></span>`).join('')}</p>` : ''; };
+const hcZeiten = r => { const H = GL.hcDaten(r); return H && H.zeit.length ? `<p class="hczeit" aria-label="Kampfzeiten">${H.zeit.map((s, i) => `<span>${esc(GL.GEGNER[r.karte.kn['h'+i]?.boss||GL.AKTE[i].boss].n)} <b>${zeitText(s)}</b></span>`).join('')}</p>` : ''; };
 function hcSchacht(){ const r = A.run, m = r.karte, k = m.kn[GL.erreichbar(r)[0]], i = k.z, B = GL.GEGNER[k.boss], R = GL.hcRegel(k.boss), C = GL.hcChampText(GL.hcChamp(r, i)), pal = ['#160405', '#33090a', '#5e110e'], flach = innerHeight < 560, sk = GL.HC.skin;
   let tief = ''; for (let z = i + 1; z < m.reihen; z++){ const x = m.kn['h' + z], g = GL.GEGNER[x.boss]; tief += `<div class="etage tiefst" style="--x:${16 + z * 15}%">${leiterSvg}<button class="raum boss" data-r="${x.id}"><canvas data-fig="${g.id}" data-skin="${sk}" width="240" height="240" data-s=".58"></canvas><span>${z + 1}. ${esc(g.n)}${GL.hcChamp(r, z) ? ' (' + esc(GL.HC.champs[GL.hcChamp(r, z)].n) + ')' : ''}</span></button></div>`; }
   const tor = `<button class="tuer boss" data-a="betrete" data-i="${k.id}">${bogenSvg(k.id + 'hc', 250, flach ? 170 : 210, '#ff5340', '#a3170f', pal)}<span class="drin"><canvas data-fig="${B.id}" data-skin="${sk}" width="420" height="420" data-s=".6"></canvas><strong>${esc(B.n)}</strong><span class="lohn"><span>${mn(R[0])}</span>${C ? `<span>${esc(C[0])}</span>` : ''}</span></span></button>`;
   return `<div class="schacht hc" style="--w0:${pal[0]};--w1:${pal[1]};--w2:${pal[2]}"><section class="oberer"><div class="podest"><canvas data-fig="${r.held}" width="260" height="260" data-s=".8"></canvas><div><h2>Hardcore: Boss ${i + 1} von ${m.reihen}</h2><p><b>${esc(R[0])}:</b> ${mk(R[1])}</p>${C ? `<p><b>${mn('Champion')} ${esc(C[0])}:</b> ${mk(C[1])}</p>` : ''}<p class="leise">${mk(GL.hcSchrankeText(i))}</p>${hcZeiten(r)}</div></div><div class="tueren n1">${tor}</div></section>${tief ? `<section class="tiefer" aria-label="Danach">${tief}</section>` : ''}</div>`; }
-function raumTip(id, el){ const r = A.run, k = r.karte.kn[id], t = $('#tip'); let n = TYP[k.typ], x; if (k.typ === 'boss' && k.boss){ const g = GL.GEGNER[k.boss], R = GL.hcRegel(k.boss), C = GL.hcChampText(GL.hcChamp(r, k.z)); n = g.n; x = `${R[0]}: ${R[1]}${C ? ` Champion ${C[0]}: ${C[1]}` : ''} ${GL.hcSchrankeText(k.z)}`; } else if (k.typ === 'boss'){ const g = GL.GEGNER[GL.AKTE[GL.aktIdx(r)].boss]; n = g.n; x = `${g.t} Reward: ${lohnT('boss')}.`; } else if (k.typ === 'elite'){ const E = GL.AKTE[GL.aktIdx(r)]; x = `${E.elite2 ? GL.GEGNER[E.elite].n + ' und ' + GL.GEGNER[E.elite2].n + ', zwei starke Gegner' : GL.GEGNER[E.elite].n + ', ein starker Gegner'} mit Begleitung. Reward: ${lohnT(k.lohn)}.`; } else if (k.lohn) x = `Reward: ${lohnT(k.lohn)}.`; else x = { laden:'Augments, Mods, Relics, Heal und Upgrades gegen Gold.', ereignis:`Eine Begegnung mit einer Entscheidung. Es gibt ${GL.EREIGNISSE.length} verschiedene.`, rast:'Heilen, ein Item upgraden oder ein Blessing stärken.', wrack:A.run && A.run.aug ? 'Drei Tiefen. Auf jeder liegen zwei Augments, eins darfst du behalten. Tiefer tauchen kostet HP und bringt seltenere Funde, ganz unten auch Flüche.' : 'Drei Tiefen. Auf jeder liegen zwei Gehäuse, eins darfst du behalten. Tiefer tauchen kostet HP und bringt seltenere Funde.' }[k.typ];
+function raumTip(id, el){ const r = A.run, k = r.karte.kn[id], t = $('#tip'); let n = TYP[k.typ], x; if (k.typ === 'boss' && k.boss){ const g = GL.GEGNER[k.boss], R = GL.hcRegel(k.boss), C = GL.hcChampText(GL.hcChamp(r, k.z)); n = g.n; x = `${R[0]}: ${R[1]}${C ? ` Champion ${C[0]}: ${C[1]}` : ''} ${GL.hcSchrankeText(k.z)}`; } else if (k.typ === 'boss'){ const g = GL.GEGNER[GL.boss4(r)]; n = g.n; x = `${g.t} Reward: ${lohnT('boss')}.`; } else if (k.typ === 'elite'){ const E = GL.AKTE[GL.aktIdx(r)]; x = `${E.elite2 ? GL.GEGNER[E.elite].n + ' und ' + GL.GEGNER[E.elite2].n + ', zwei starke Gegner' : GL.GEGNER[E.elite].n + ', ein starker Gegner'} mit Begleitung. Reward: ${lohnT(k.lohn)}.`; } else if (k.lohn) x = `Reward: ${lohnT(k.lohn)}.`; else x = { laden:'Mods, Relics, Heal und Upgrades gegen Gold.', ereignis:`Eine Begegnung mit einer Entscheidung. Es gibt ${GL.EREIGNISSE.length} verschiedene.`, rast:'Heilen, ein Item upgraden oder ein Blessing stärken.', wrack:A.run && A.run.aug ? 'Drei Tiefen. Wähle Gold, Max HP oder Damage. Tiefe 3 bietet einmal pro Run ein Augment.' : 'Drei Tiefen. Auf jeder liegen zwei Gehäuse, eins darfst du behalten. Tiefer tauchen kostet HP und bringt seltenere Funde.' }[k.typ];
   if(k.variante && GL.RAUMART[k.variante]){
     const v=GL.RAUMART[k.variante];n+=' · '+v.n;
     x=v.t+' '+(k.typ==='elite'?'Augment nach Wahl · '+GL.AUGART[k.aug].n+'.':x);
@@ -7471,7 +8050,7 @@ function synCodex(){ const F = new Set(META.syn || []), Y = Object.values(GL.SYN
   return h; }
 /* Mythics im Codex: was noch fehlt, bleibt ein Rätsel */
 function mythCodex(){ const M = GL.MYTH, pz = x => GL.num(x) + ' %'; return `<h3>Mythics</h3><p class="leise">${mk(`Die seltensten Relics, höchstens eins pro Run. Chance je Reward: Fight ${pz(M.kampf)}, Elite ${pz(M.elite)}, Boss ${pz(M.boss)}. Nach ${M.pech} Runs bis Act 2 ohne Mythic ist eins sicher. Gerade: ${Math.min(M.pech, META.mythPech || 0)} von ${M.pech}.`)}</p><div class="gitter mythen">${GL.MYTHICS.map(id => META.mythen.includes(id) ? `<button data-k="r:${id}" data-n="1" aria-label="${esc(GL.def('r:' + id).n)}">${ding('r:' + id)}<span>${esc(GL.def('r:' + id).n)}</span></button>` : '<button data-a="mythZu" class="fremd" aria-label="Noch nicht entdeckt"><span class="ding"><b>???</b></span><span>???</span></button>').join('')}</div>`; }
-function logbuch(teil){ teil = teil || 'fund'; const R = [['fund', 'Items'], ['syn', 'Synergien'], ['macht', 'Blessings'], ['gegner', 'Gegner'], ['ziele', 'Unlocks'], ['regeln', 'Basics'], ['glossar', 'Glossar'], ['rang', 'Highscores']]; let h = '';
+function logbuch(teil){ teil = teil || 'fund'; const R = [['fund', 'Items'], ['syn', 'Synergien'], ['macht', 'Blessings'], ['gegner', 'Gegner'], ['ziele', 'Unlocks'], ['regeln', 'Basics'], ['glossar', 'Glossar'], ['rang', 'Highscores']]; let h=teil==='fund'?Object.keys(META.entdeckt4||{}).map(k=>'<p>'+esc(GL.branches[k-1][0]+' · '+GL.branches[k-1][4])+'</p>').join(''):'';
   if (teil === 'fund'){ /* Seit Season 3: neun Basiswaffen und die Augments, nach Art sortiert */ h += `<h3>Augments</h3><p class="leise">${mk('Jeder Charakter hat eine Waffe. Augments verändern jeden Angriff, alle wirken zusammen, gleiche stapeln sich.')}</p>` + GL.AUGARTEN.map(a => `<h4 class="augcodex" style="--af:${GL.AUGART[a].farbe}">${GL.AUGART[a].mz}<small>${mk(GL.AUGART[a].t)}</small></h4><div class="gitter">${Object.values(GL.AUGMENTE).filter(d => d.art === a).sort((x, y) => x.s - y.s || x.n.localeCompare(y.n, 'de')).map(d => `<button data-k="${d.key}" data-n="1" aria-label="${esc(d.n)}">${ding(d.key)}</button>`).join('')}</div>`).join(''); for (const [t, n, T] of [['w', 'Waffen', Object.fromEntries(Object.entries(GL.WAFFEN).filter(([i]) => GL.BASIS[i]))], ['g', 'Mods', GL.GERAETE], ['r', 'Relics', GL.RELIKTE], ['c', 'Charms', GL.CHARMS]]) h += `<h3>${n}</h3><div class="gitter">${Object.values(T).filter(d => d.s < 5 || t !== 'r').sort((a, b) => a.s - b.s).map(d => `<button data-k="${d.key}" data-n="1" ${frei(d.key) ? '' : 'data-zu="1"'} aria-label="${frei(d.key) ? esc(d.n) : 'Locked'}">${ding(d.key, '', frei(d.key) ? '' : 'zu')}</button>`).join('')}</div>` + (t === 'r' ? mythCodex() : ''); }
   else if (teil === 'syn') h += synCodex();
   else if (teil === 'macht'){ for (const m in GL.MAECHTE){ const M = GL.MAECHTE[m]; h += `<h3 style="color:${M.farbe}">${M.n}, ${M.titel}</h3><div class="gitter">${Object.values(GL.SEGEN).filter(s => s.m === m).map(d => `<button data-k="${d.key}" data-n="1" aria-label="${esc(d.n)}">${ding(d.key)}</button>`).join('')}</div>`; } h += `<h3>Duo-Blessings</h3><p class="leise">${mk('Können droppen, sobald du von beiden Mächten ein Blessing hast.')}</p><div class="gitter">${Object.values(GL.DUOS).map(d => `<button data-k="${d.key}" data-n="1" aria-label="${esc(d.n)}">${ding(d.key)}</button>`).join('')}</div>`; }
@@ -7515,7 +8094,7 @@ function bankAnim(an, dauer, fertig){ const w = WB(); w.an = Object.assign({ t0:
 /* Zeigt alle Funde, die noch nicht gezeigt wurden, dann danach(). Die Teile selbst sind da längst gespeichert. */
 function fundeZeigen(danach){ const r = A.run, f = r && r.funde[0]; if (!f){ if (danach) danach(); return; } const weiter = () => { if (A.run !== r) return; r.funde.shift(); speichern(); fundeZeigen(danach); };
   // Kein blockierender Fundbildschirm für Rare oder bereits bestätigte Flüche.
-  if(f.s===2 || (f.aug && GL.def(f.aug)?.fluch)){K('nimm');return weiter();}
+  if(f.s===2||GL.def(f.aug||f.legend||"r:_")?.s===2 || (f.aug && GL.def(f.aug)?.fluch)){K('nimm');return weiter();}
   const k=f.legend||f.aug;
   if(k && f.s===4 && GL.def(k)){
     if(OPT.fund==='aus'){ K('gold'); return weiter(); }
@@ -7542,13 +8121,13 @@ function mythZeigen(){ const r = A.run, m = r.d.myth, fertig = () => { if (A.run
 /* Nachfragen, bevor ein Mythic liegen bleibt */
 function mythFrage(tun){ const r = A.run, m = r.phase === 'belohnung' && r.d.myth; if (!m || GL.nimmtAlles(r)) return false; modal(`${oben('Mythic liegen lassen?')}<div class="kopfz"><img src="${GL.markeUrl('r:' + m.id)}" alt=""><div><h3>${esc(GL.def('r:' + m.id).n)}</h3><p class="txt">${mk('In diesem Run kommt kein zweites Mythic.')}</p></div></div><div class="knoepfe"><button class="knopf" data-a="zu">Zurück</button><button class="knopf leise" data-a="${tun[0]}" data-i="${tun[1]}">Liegen lassen</button></div>`); return true; }
 function truheZeigen(){ const r = A.run, l = r && r.truhe; if (!l) return; delete r.truhe; speichern(); modal(`${oben('Aus der Truhe')}<p class="txt">${mk(`${l.length} Relics auf einmal:`)}</p><div class="liste">${l.map(k => `<div class="z">${ding(k)}<div><strong>${esc(GL.def(k).n)}</strong><br>${mk(wenig() ? GL.kurzText(k, besitzN(k), r.held) : GL.text(k, besitzN(k), r.held))}</div></div>`).join('')}</div><div class="knoepfe"><button class="knopf" data-a="zu">Weiter</button></div>`); }
-function kinoZeigen(k, gedeckt, it, fertig){ if (GL.Mythos.hat(k)) return mythSpielen(k.slice(2), null, null); const d = GL.def(k), n = A.run && !A.modal ? besitzN(k) || 1 : 1, t = k[0]; sperre(() => kino.druecke()); klang.leiser(true); kino.opt = { wackeln:OPT.wackeln, blitze:OPT.blitze, kurz:OPT.fund === 'kurz', gold:d.s===4 };
+function kinoZeigen(k, gedeckt, it, fertig){ if(GL.def(k)?.s===2){if(fertig)fertig();return} if (GL.Mythos.hat(k)) return mythSpielen(k.slice(2), null, null); const d = GL.def(k), n = A.run && !A.modal ? besitzN(k) || 1 : 1, t = k[0]; sperre(() => kino.druecke()); klang.leiser(true); kino.opt = { wackeln:OPT.wackeln, blitze:OPT.blitze, kurz:OPT.fund === 'kurz', gold:d.s===4 };
   kino.zeige(k, { name:esc(d.n), art:t === 'd' ? `Duo-Blessing von ${d.m.map(m => GL.MAECHTE[m].n).join(' und ')}` : t === 'w' ? teilSatz(it || { k, gs:1, ks:1 }) : GL.SELTEN[d.s] + ' ' + artName[t], txt:esc(GL.text(k, n, A.run ? A.run.held : null)) }, gedeckt, () => { klang.leiser(false); entsperre(); if(fertig) fertig(); }); }
 /* Erst speichern. zeige verarbeitet die Fundliste auch nach einem Reload. */
 function mitFund(f, danach){ const x=f(); if(!x || x==="voll") return x; speichern(); danach(); return x; }
 
 /* ---------- Ablauf ---------- */
-function synMelden(){ const r = A.run; if (!r || !r.aug) return; synVergleich(r); const neu = GL.synPruefen(r); if (!neu.length) return; META.syn = META.syn || []; const frisch = neu.filter(x => !META.syn.includes(x)); for (const x of frisch) META.syn.push(x); if (frisch.length){ spMeta(); randZeig(frisch.length > 2 ? [{ syn:'viele', l:frisch }] : frisch.map(x => ({ syn:x }))); } }
+function synMelden(){ const r = A.run; if (!r || !r.aug) return; const still=r.stillFund;delete r.stillFund;synVergleich(r,still); const neu = GL.synPruefen(r); if (!neu.length) return; META.syn = META.syn || []; const frisch = neu.filter(x => !META.syn.includes(x)); for (const x of frisch) META.syn.push(x); if (frisch.length){ spMeta(); if(!still)randZeig(frisch.length > 2 ? [{ syn:'viele', l:frisch }] : frisch.map(x => ({ syn:x }))); } }
 /* Was sich seit dem letzten Bild an der Waffe geändert hat: neue Form oder beendete Synergien. Eine kleine Meldung am Rand */
 /* Dein Schuss im Build: der aktuelle Schuss groß, mit allen Merkmalen und woher sie kommen */
 function schussVorschau(){ const r = A.run; if (!r || !r.aug || !GL.Szene || !GL.MERKNAME) return ''; let sl; try { sl = GL.blatt(r).slots.find(s => s && s.aug); } catch (e) { return ''; } if (!sl || !sl.aug.look) return '';
@@ -7562,11 +8141,11 @@ function schussLauf(sl){ const cv = document.querySelector('.schussvor canvas');
     c.fillStyle = '#174d4f'; for (let i = 0; i < 9; i++){ const x = 600 - ((T * 160 + i * 71) % 640), y = 24 + (i * 37) % 170; c.fillRect(x, y, 26 + (i % 3) * 10, 3); }
     c.setTransform(4.2, 0, 0, 4.2, 0, 0); try { sc.augSchuss(p, 84, 25 + Math.sin(T * 2) * 2, 1, 0, 10, G, 1); } catch (e) { return; } requestAnimationFrame(lauf); };
   requestAnimationFrame(lauf); }
-function synVergleich(r){ const L = GL.synLage(r), key = GL.waffenForm(r).key, jetzt = { r, key, aktiv:L.aktiv.concat(L.gestalt.map(f => 'gestalt:' + f)), merk:GL.MERKNAME ? Object.keys(GL.augStapel(r)).filter(id => GL.MERKNAME[id]) : [] }, v = A.synVor; A.synVor = jetzt; if (!v || v.r !== r) return;
+function synVergleich(r,still){ const L = GL.synLage(r), key = GL.waffenForm(r).key, jetzt = { r, key, aktiv:L.aktiv.concat(L.gestalt.map(f => 'gestalt:' + f)), merk:GL.MERKNAME ? Object.keys(GL.augStapel(r)).filter(id => GL.MERKNAME[id]) : [] }, v = A.synVor; A.synVor = jetzt; if (still || !v || v.r !== r) return;
   const weg = v.aktiv.filter(x => !jetzt.aktiv.includes(x)), name = id => id.startsWith('gestalt:') ? GL.FAMILIEN[id.slice(8)].gestalt : GL.SYNERGIEN[id].n;
   if (key !== v.key || weg.length) randZeig([{ syn:'aender', form:key !== v.key ? GL.formInfo(key).n : null, weg:weg.map(name) }]);
   const neuM = jetzt.merk.filter(x => !(v.merk || []).includes(x)); if (neuM.length) randZeig([{ syn:'merk', l:neuM }]); }
-function zeige(a){ if (A.neuBei && A.neuBei !== a){ A.neuFrei = null; A.neuBei = null; } A.ansicht = a; $('#ebene').classList.remove('abgrund'); tipWeg(); if (erkl) erkl.zu(0); A.wahl = null; const E = $('#ebene'); E.innerHTML = ANS[a](); if (A.neuFrei && A.neuFrei.length && (a === 'tot' || a === 'sieg')){ const q = $('.haupt'); if (q){ q.insertAdjacentHTML('afterbegin', neuHtml()); A.neuBei = a; } } E.classList.toggle('frei', a === 'kampf'); A.figNeu = 1; if (klang) klang.stimmung = a === 'kampf' ? (A.b && A.b.enc.boss ? 'boss' : 'kampf') : a === 'titel' ? 'titel' : 'ruhe'; leisteAn(); passe(); if (a !== 'titel') synMelden();
+function zeige(a){for(const k in A.run?.entdeckt4){if(!(META.entdeckt4||={})[k]){META.entdeckt4[k]=1;spMeta()}} if (A.neuBei && A.neuBei !== a){ A.neuFrei = null; A.neuBei = null; } A.ansicht = a; $('#ebene').classList.remove('abgrund'); tipWeg(); if (erkl) erkl.zu(0); A.wahl = null; const E = $('#ebene'); E.innerHTML = ANS[a](); if (A.neuFrei && A.neuFrei.length && (a === 'tot' || a === 'sieg')){ const q = $('.haupt'); if (q){ q.insertAdjacentHTML('afterbegin', neuHtml()); A.neuBei = a; } } E.classList.toggle('frei', a === 'kampf'); A.figNeu = 1; if (klang) klang.stimmung = a === 'kampf' ? (A.b && A.b.enc.boss ? 'boss' : 'kampf') : a === 'titel' ? 'titel' : 'ruhe'; leisteAn(); passe(); if (a !== 'titel') synMelden();
   /* Funde, die noch niemand gesehen hat: auch nach einem Reload */
   if (A.run && A.run.funde && A.run.funde.length && a !== 'kampf' && MITL.has(a) && !A.kino && !A.taucht) fundeZeigen(() => neu()); else if (a === 'belohnung' && mythDran() && !A.kino) mythZeigen(); }
 function neu(halt){ const m = $('.haupt'), s = m ? m.scrollTop : 0; zeige(A.ansicht); const q = $('.haupt'); if (q && halt !== false) q.scrollTop = s; }
@@ -7574,7 +8153,7 @@ function dockNeu(){ const d = $('.dock'), k = $('.kopf'); if (d) d.outerHTML = d
 function zurPhase(){ const r = A.run; speichern(); if (r.phase === 'kampf') return kampfStart(0); if (r.phase === 'hcsieg'){ hcBelohnen(r); UI.zahle(r); } if (r.phase === 'sieg') UI.zahle(r); zeige(r.phase); if (r.phase !== 'kampf') ziele(); }
 function ziele(b){ if (!A.run) return; const n = GL.pruefeZiele(A.run, META, b); if (n.length){ spMeta(); if (A.run.offen) for (const z of n) if (!GL.ZIELE[z].spaet && !A.run.offen.includes(z)) A.run.offen.push(z); speichern(); K('frei'); if (A.ansicht !== 'tot' && A.ansicht !== 'sieg') return randZeig(n); A.neuFrei = (A.neuFrei || []).concat(n); const q = $('.haupt'); if (q){ const alt = $('.frei-neu'); if (alt) alt.remove(); q.insertAdjacentHTML('afterbegin', neuHtml()); A.neuBei = A.ansicht; } } }
 function starte(){ const t = (A.saat || '').trim(); const text = t || String(Math.floor(Math.random() * 9e7) + 1e7); aufnehmen(); const alt = ladeRun(), alter = alt && alt.phase !== 'tot' ? UI.beende(alt) : null; const r = GL.neuerRun(A.held, GL.hash('seed', text.toLowerCase()), META.ziele.concat(META.poolStand===1?['bestandS3']:[]), UI.charmFuer ? UI.charmFuer() : null, t ? null : { da:META.mythen, pech:META.mythPech }); r.saatText = text; r.id = konto.k.pid + '-' + Date.now().toString(36) + '-' + Math.floor(Math.random() * 1e6).toString(36); if (t) r.eigen = 1; A.run = r; META.held = A.held; spMeta(); A.saat = ''; LS.del('tick'); A.zuletztSlots = null; zurPhase(); UI.altLohn(alt, alter); K('tuer'); }
-function kampfStart(bis){ const r = A.run; A.b = GL.kampfNeu(r); if (bis) GL.vorspulen(A.b, bis); A.acc = 0; A.fertig = 0; A.pause = false; A.gespeichert = A.b.t; szene.leeren(); szene.eintritt = null; A.ein = null; $('#leiste').classList.remove('dicht'); zeige('kampf'); rahmen(); if (!bis && r.d.blut) szene.zahl.push({ x:0, y:-58, t:'−' + r.d.blut + ' Gold', l:1.5, L:1.5, f:'#ffc23d', s:1.15, vx:0 }); if (bis) pauseAn(); else { LS.set('tick', '0'); const e = A.b.enc; if (e.boss === 'grundlos') einAn(); else if (e.hc) meldung(GL.GEGNER[e.boss].n, GL.hcRegel(e.hc, A.b), GL.hcChampText(e.hcChamp)); else if (e.boss) meldung(GL.GEGNER[e.boss].n); else if (e.elite) meldung(GL.GEGNER[e.elite].n); } K('tuer'); }
+function kampfStart(bis){ const r = A.run; A.b = GL.kampfNeu(r); if (bis) GL.vorspulen(A.b, bis); A.acc = 0; A.fertig = 0; A.pause = false; A.gespeichert = A.b.t; szene.leeren(); szene.eintritt = null; A.ein = null; $('#leiste').classList.remove('dicht'); zeige('kampf'); rahmen(); if (!bis && r.d.blut) szene.zahl.push({ x:0, y:-58, t:'−' + r.d.blut + ' Gold', l:1.5, L:1.5, f:'#ffc23d', s:1.15, vx:0 }); if (bis) pauseAn(); else { LS.set('tick', '0'); const e = A.b.enc; if (e.boss === 'grundlos') einAn(); else if (e.hc) meldung(GL.GEGNER[e.boss].n, GL.hcRegel(e.hc, A.b), GL.hcChampText(e.hcChamp)); else if(e.boss)meldung(GL.GEGNER[e.boss].n+(GL.GEGNER[e.boss].ink?' · '+GL.GEGNER[e.boss].t:'')); else if (e.elite) meldung(GL.GEGNER[e.elite].n); } K('tuer'); }
 /* Auftritt des Grundlosen: gut 4 Sekunden, mit einem Tipp überspringbar. Der Fight steht so lange */
 const EINZEIT = 4.3, EINTON = [[.75, 'grundfels'], [1.75, 'grundlid'], [2.35, 'grundblick'], [2.85, 'grundname']];
 function einAn(){ A.ein = 0; A.einT = 0; szene.eintritt = 0; klang.leiser(0); const h = $('.kh'); if (h) h.classList.add('ein'); sperre(einAus); }
@@ -7612,7 +8191,7 @@ const AKT = {
   mythZu(){ K('nein'); const t = $('#tip'); t.innerHTML = `<h3>???</h3><p class="txt">${mk('Dieses Mythic hast du noch nicht gefunden.')}</p>`; tipOrt($('#deckel .mythen')); },
   nimmDoch(i){ if (A.modal) modalZu(); if (nachAktion(mitFund(() => GL.nimm(A.run, +i), () => { zurPhase(); truheZeigen(); }))) return; K('nimm'); },
   wurf(){ if (GL.neuwuerfeln(A.run)){ K('wurf'); speichern(); neu(); } else K('nein'); }, lassen(){ if (mythFrage(['lassenDoch', 0])) return; AKT.lassenDoch(); }, lassenDoch(){ if (A.modal) modalZu(); GL.ueberspringen(A.run); K('gold'); zurPhase(); },
-  tauchen(){ const r = A.run; if (!GL.wrackTauchen(r)){ K('nein'); return; } speichern(); A.taucht = 1; A.tauchT = performance.now(); K('tauch' + r.d.tiefe); let aus = 0; const ende = () => { if (aus) return; aus = 1; clearTimeout(t); A.taucht = 0; entsperre(); if (A.run === r && A.ansicht === 'wrack') zeige('wrack'); }, t = setTimeout(ende, OPT.fund === 'aus' ? 420 : 800); sperre(ende); zeige('wrack'); },
+  tauchen(){if(GL.wrackTauchen(A.run)){speichern();K('tuer');zeige('wrack')}else K('nein')},
   wrackNimm(i){ if (GL.wrackNimm(A.run, +i)){ K('legen'); speichern(); neu(); } else K('nein'); }, auftauchen(){ const t = A.run.d.tiefe; if (GL.wrackAuf(A.run)){ K(t ? 'auftauch' : 'tuer'); zurPhase(); } else K('nein'); },
   werkbank(){ A.wb = { h:null, k:null }; A.wbAn = 0; werkbank(); }, teilWahl(i){ const w = WB(), T = A.run.teile[+i]; if (!T) return; w[T.t] = +i; w.fertig = null; w.zerl = null; w.legT = performance.now(); werkbank(); },
   bauen(){ const r = A.run, w = WB(), H = r.teile[w.h], Kn = r.teile[w.k], it = GL.baue(r, w.h, w.k); if (!it || it === 'voll'){ K('nein'); return; } speichern(); w.h = w.k = null; bankAnim({ art:'bau', H, K:Kn, it }, 1350, q => { const o = [...r.slots.map((x, i) => [x, 's' + i]), ...r.kiste.map((x, i) => [x, 'k' + i])].find(x => x[0] === it); q.fertig = { it, t:'Gebaut! Hängt ' + (o && o[1][0] === 's' ? 'in ' + ortName(o[1]) : 'im Stash') + '.' }; r.gezeigt = r.gezeigt || [];  }); },
