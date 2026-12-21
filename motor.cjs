@@ -20,14 +20,14 @@ for(const hook of ['GL.duoDraw','GL.pairStart','GL.pairEnd','GL.koSave','UI.koFe
 }
 
 function make(data){
- let speed,paused,session,round,heroes,save,votes,room,tick,finished,again,changed=false;
+ let speed,paused,session,round,heroes,save,votes,room,tick,finished,again,endl,changed=false;
  const seats=[true,true],persist=()=>{};
  function reset(){
- speed=1;paused=[false,false];session=Date.now();round=0;heroes=[null,null];save=[null,null];votes=[null,null];room=null;tick=0;finished=null;again=[false,false];
+ speed=1;paused=[false,false];session=Date.now();round=0;heroes=[null,null];save=[null,null];votes=[null,null];room=null;tick=0;finished=null;again=[false,false];endl=[false,false];
 }
 
  reset();
- if(data)({speed,paused,session,round,heroes,save,votes,room,tick,finished,again}=data);
+ if(data)({speed,paused,session,round,heroes,save,votes,room,tick,finished,again,endl=[false,false]}=data);
  for(const run of [...save,...room?.runs||[],...room?.results||[]])if(run&&!run.version4)G.standPflegen(run);
 
  function act(i,m){
@@ -37,6 +37,16 @@ function make(data){
  else if(m.type==='again'){
   again[i]=!again[i];
   if(again.every(Boolean)){reset();changed=true}
+ }else if(m.type==='endlos'){
+  // Endless im Koop: nach dem gemeinsamen Sieg stimmen beide zu, dann geht es mit beiden Runs eine Tiefe weiter.
+  if(finished==='sieg'&&save.every(r=>r&&r.phase==='sieg')){
+   endl[i]=!endl[i];
+   if(endl.every(Boolean)){
+    save=save.map(r=>{const x=structuredClone(r);G.endlosStart(x);return x});
+    finished=null;endl=[false,false];again=[false,false];votes=[null,null];paused=[false,false];room={kind:'karte'};round++;tick=0;
+   }
+   changed=true;
+  }
  }else if(m.type==='ready'&&!room&&Object.hasOwn(G.HELDEN,m.id)){
   heroes[i]=m.id;
   if(heroes.every(Boolean)){
@@ -53,10 +63,12 @@ function make(data){
    m.run=run;
    if(m.type==='save'){apply(run,i,m);}
   if(m.type==='save'){
+   // Schon gezeigte Funde (Legendary-Auftritte) bleiben beim Client gezeigt: nur die noch offenen behalten.
+   if(Number.isInteger(m.fl)&&m.fl>=0&&m.fl<100&&Array.isArray(m.run.funde))m.run.funde=m.fl?m.run.funde.slice(-m.fl):[];
    save[i]=m.run;votes[i]=null;
    if(['tot','sieg'].includes(m.run.phase))finished=m.run.phase;
   }
-  const event=m.run.phase==='ereignis'&&['krabbe','spiegelwrack','laichkammer'].includes(m.run.d.id)&&m.run.d.erg===null;
+  const event=m.run.phase==='ereignis'&&['krabbe','spiegelwrack','laichkammer','spiegelraum'].includes(m.run.d.id)&&m.run.d.erg===null;
   if(m.type==='vote'&&((event&&['0','1'].includes(m.id))||(m.run.phase==='karte'&&G.erreichbar(m.run).includes(m.id)))){
    save[i]=m.run;votes[i]={id:m.id};
    if(seats.every(Boolean)&&votes.every(v=>v?.id===m.id)&&save[0].akt===save[1].akt){
@@ -95,7 +107,7 @@ function make(data){
    const local={belohnung:['nimm','neuwuerfeln','ueberspringen'],laden:['kaufe','ladenHeilen','ladenWurf','ladenSchleifen'],wrack:['wrackTauchen','wrackNimm','wrackAuf'],rast:['rasten'],ereignis:['ereignisWahl']};
    if(![...local[r.phase]||[],'tausche','verkaufe','augAusbauen','augVerschmelzen','kapselNimm'].includes(name)||['kampf','sieg','tot'].includes(r.phase))throw Error('Aktion');
    if(args.length>2||args.some(v=>!(Number.isInteger(v)&&v>=0&&v<128)&&!(typeof v==='string'&&/^[a-zA-Z0-9]{1,32}$/.test(v)&&!Object.hasOwn(Object.prototype,v))))throw Error('Argument');
-   if(name==='ereignisWahl'&&['krabbe','spiegelwrack','laichkammer'].includes(r.d.id))throw Error('Abstimmung');
+   if(name==='ereignisWahl'&&['krabbe','spiegelwrack','laichkammer','spiegelraum'].includes(r.d.id))throw Error('Abstimmung');
    if(name==='tausche'||name==='verkaufe'||name==='ladenSchleifen'){
     if(args.length!==(name==='tausche'?2:1)||args.some(o=>!(/^[sk][0-9]$/.test(o)&&Number(o[1])<(o[0]==='s'?r.slots:r.kiste).length)))throw Error('Platz');
    }
@@ -109,8 +121,8 @@ function make(data){
  }
  return {execute(i,m,online){
    if(m.session!==session||m.round!==round)throw Error('Veraltet');
-   if(!['pause','tempo','again','ready','save','vote'].includes(m.type)||m.run||m.ops&&(!Array.isArray(m.ops)||m.ops.length>24)||m.id!==undefined&&typeof m.id!=='string')throw Error('Nachricht');
+   if(!['pause','tempo','again','ready','save','vote','endlos'].includes(m.type)||m.run||m.ops&&(!Array.isArray(m.ops)||m.ops.length>24)||m.id!==undefined&&typeof m.id!=='string')throw Error('Nachricht');
    seats[0]=online[0];seats[1]=online[1];act(i,m);return changed;
- },state:()=>({speed,paused,session,round,heroes,save,votes,room,tick,finished,again})}
+ },state:()=>({speed,paused,session,round,heroes,save,votes,room,tick,finished,again,endl})}
 }
 module.exports={make,src,game};

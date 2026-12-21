@@ -44,10 +44,10 @@ function sync(l,i){
  emit(l,i,'sync',{session,round,room,run:save[i],tick,heroes,finished});
 }
 function info(l){
- const {session,round,heroes,tick,speed,paused,save,votes,again,finished}=l.data.state;
+ const {session,round,heroes,tick,speed,paused,save,votes,again,finished,endl=[false,false]}=l.data.state;
  for(let i=0;i<2;i++){
   const invite=i===0&&!l.data.keys[1]?l.origin+'/#'+l.id:null;
-  emit(l,i,'info',{session,round,heroes,tick,speed,paused,privateGame:true,invite,code:invite?l.id:null,savedAt:l.saved,saveError:l.failure,online:l.seats.map(Boolean),votes:votes.map(v=>v?.id),phases:save.map(r=>r?.phase),again,finished})
+  emit(l,i,'info',{session,round,heroes,tick,speed,paused,privateGame:true,invite,code:invite?l.id:null,savedAt:l.saved,saveError:l.failure,online:l.seats.map(Boolean),votes:votes.map(v=>v?.id),phases:save.map(r=>r?.phase),again,finished,endl})
  }
 }
 function action(l,i,m){
@@ -91,7 +91,7 @@ async function handler(req,res){
    const id=code(),token=key(),data={keys:[hash(token),null],state:make().state()};
    if(p==='/import'){
     if(typeof arg.content!=='string'||!same(arg.signature,mac(arg.content)))return fail(400);
-    data.state=JSON.parse(arg.content);data.state.paused=[false,false];data.state.again=[false,false];data.state.votes=[null,null];
+    data.state=JSON.parse(arg.content);data.state.paused=[false,false];data.state.again=[false,false];data.state.endl=[false,false];data.state.votes=[null,null];
    }
    await query('INSERT INTO grundlicht_lobby(id,payload) VALUES ($1,$2)',[id,JSON.stringify(data)]);
    return signIn(res,session(id,data),0,token);

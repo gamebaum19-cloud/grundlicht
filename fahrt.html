@@ -65,7 +65,7 @@ function send(type,extra={}){
  const body=JSON.stringify({type,session:last.session,round:last.round,...extra});
  queue=queue.then(async()=>{const r=await fetch('aktion'+auth,{method:'POST',body});if(!r.ok)throw Error('Aktion fehlgeschlagen')}).catch(()=>{$('#finish').hidden=false;location.reload()});
 }
-function koSave(run,ops){send('save',{ops,phase:run.phase,alt:!!run.alternativ,done:run.phase!=='kampf',leave:run.phase==='karte'})}
+function koSave(run,ops){send('save',{ops,fl:(run.funde||[]).length,phase:run.phase,alt:!!run.alternativ,done:run.phase!=='kampf',leave:run.phase==='karte'})}
 function koVote(id,run){send('vote',{id})}
 function koSpeed(){return info?.speed||1}
 function koZeit(){return time+(connected&&info?.online.every(Boolean)&&!info.paused.some(Boolean)?Math.min(3*koSpeed()-1,Math.floor((performance.now()-lastTime)*.03*koSpeed())):0)}
@@ -105,7 +105,7 @@ es.addEventListener('sync',e=>{
 });
 es.addEventListener('info',e=>{
  info=JSON.parse(e.data);$('#copy').hidden=!info.invite;time=info.tick;lastTime=performance.now();connected=true;
- document.querySelector('#code').textContent=info.code?'Lobby '+info.code:'';const {online,heroes,again,votes,phases,finished}=info;
+ document.querySelector('#code').textContent=info.code?'Lobby '+info.code:'';const {online,heroes,again,votes,phases,finished}=info,endl=info.endl||[false,false];
  if(active&&G.UI.OPT.tempo!==info.speed){
   G.UI.OPT.tempo=info.speed;
   for(const el of frame.contentDocument.querySelectorAll('.tempo button'))el.classList.toggle('an',+el.dataset.i===info.speed);
@@ -125,13 +125,15 @@ es.addEventListener('info',e=>{
   if(G&&heroes[me]){select(heroes[me]);$('#start').disabled=true;for(const b of $('section').children)b.disabled=true}
  }else if(!online[other])msg='Partner offline · Kampf pausiert';
  else if(phases[me]==='karte')msg=votes[me]?(votes[other]?'Andere Wahl · gleiche Tür antippen':'Deine Wahl steht · warte auf Partner'):votes[other]?'Partner wählt Türkis · gleiche Tür antippen':'Wählt dieselbe Tür';
- if(active&&phases[me]==='ereignis'&&['krabbe','spiegelwrack','laichkammer'].includes(G.UI.A.run?.d?.id)&&G.UI.A.run.d.erg===null){
+ if(active&&phases[me]==='ereignis'&&['krabbe','spiegelwrack','laichkammer','spiegelraum'].includes(G.UI.A.run?.d?.id)&&G.UI.A.run.d.erg===null){
   msg=votes[me]?(votes[other]?'Uneinig · dieselbe Option wählen':'Warte auf Partner'):'Kampf oder Ausweg gemeinsam wählen';
  }
+ {const k=frame.contentDocument?.querySelector('[data-a="endlos"]');if(k){if(endl[me])k.setAttribute('data-stimme','du');else if(endl.some(Boolean))k.setAttribute('data-stimme','partner');else k.removeAttribute('data-stimme')}}
+ if(endl.some(Boolean))msg=endl[me]?'Warte auf Partner für Endless':'Partner möchte in den Endless Mode';
  if(again.some(Boolean))msg=again[me]?'Warte auf Neustartbestätigung':'Partner möchte neu starten';
- if(!active||G.UI.A.ansicht!=='kampf'||!online[other]||again.some(Boolean))$('#status').textContent=msg;
+ if(!active||G.UI.A.ansicht!=='kampf'||!online[other]||again.some(Boolean)||endl.some(Boolean))$('#status').textContent=msg;
  $('#finish').hidden=!finished;
- $('#finish').textContent=finished==='sieg'?'Gemeinsamer Sieg · für eine neue Fahrt beide bestätigen':'Team ausgeschieden · für eine neue Fahrt beide bestätigen';
+ $('#finish').textContent=finished==='sieg'?'Gemeinsamer Sieg · Endless oder neue Fahrt: beide bestätigen':'Team ausgeschieden · für eine neue Fahrt beide bestätigen';
 });
 setInterval(()=>{
  if(!G||!active||!info)return;

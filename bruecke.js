@@ -14,6 +14,8 @@
  }
  GL.koSave=r=>parent.koSave(r,ops.splice(0));
  AKT.tempo=i=>parent.send('tempo',{value:+i});
+ // Endless geht im Koop nur gemeinsam: der Knopf ist eine Stimme, der Server startet beide Runs.
+ AKT.endlos=()=>{if(A.run.phase==='sieg')parent.send('endlos')};
  let stopped=A.pause;
  Object.defineProperty(A,'pause',{configurable:true,get(){return stopped},set(value){
   if(!!value!==!!stopped&&A.ansicht==='kampf'&&A.b?.team)parent.send('pause',{value:!!value});
@@ -22,7 +24,7 @@
  AKT.betrete=id=>{if(A.run.phase==='karte'&&GL.erreichbar(A.run).includes(id))parent.koVote(id,A.run)};
  const soloEvent=AKT.ereignis;
  AKT.ereignis=i=>{
-  if(['krabbe','spiegelwrack','laichkammer'].includes(A.run.d.id)&&A.run.d.erg===null)parent.koVote(String(i),A.run);
+  if(['krabbe','spiegelwrack','laichkammer','spiegelraum'].includes(A.run.d.id)&&A.run.d.erg===null)parent.koVote(String(i),A.run);
   else soloEvent(i)
  };
  GL.pairStart=r=>{
@@ -117,7 +119,7 @@
   }
  };
  const css=document.createElement('style');
- css.textContent='[data-a="beenden"],[data-a="nochmal"],[data-a="hardcore"],[data-a="endlos"],[data-a="hauptmenue"],[data-a="aufgeben"],[data-a="titel"],[data-a="neustart"]{display:none!important}[data-stimme]{outline:3px solid #ffc23d;outline-offset:-3px}[data-stimme="partner"]{outline-color:#65ead4}';
+ css.textContent='[data-a="beenden"],[data-a="nochmal"],[data-a="hardcore"],[data-a="hauptmenue"],[data-a="aufgeben"],[data-a="titel"],[data-a="neustart"]{display:none!important}[data-stimme]{outline:3px solid #ffc23d;outline-offset:-3px}[data-stimme="partner"]{outline-color:#65ead4}';
  document.head.append(css);
  const wait=setInterval(()=>{if(A.szene&&A.ansicht){clearInterval(wait);parent.koInit()}},50);
 })();
